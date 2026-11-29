@@ -141,12 +141,12 @@
                         </div>
 
                         {{-- Aksi --}}
-                        <div style="display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0;">
-                            <details style="position: relative;">
-                                <summary style="list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--primary); font-weight: 600; padding: 6px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--input-bg);">
+                        <div style="display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; flex-wrap: wrap;">
+                            <details style="width: 100%; flex-basis: 100%;">
+                                <summary style="list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--primary); font-weight: 600; padding: 6px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--input-bg); display: inline-block;">
                                     <i class="fas fa-circle-info"></i> Detail
                                 </summary>
-                                <div style="position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 260px; max-width: 320px; padding: var(--space-6); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: var(--text-xs); color: var(--text-muted); line-height: 1.6;">
+                                <div style="margin-top: var(--space-3); padding: var(--space-4); background: var(--input-bg); border-radius: var(--radius-md); font-size: var(--text-xs); color: var(--text-muted); line-height: 1.6;">
                                     @if ($item->nomor_sertifikat)
                                         <div><strong style="color: var(--text-main);">Nomor:</strong> {{ $item->nomor_sertifikat }}</div>
                                     @endif
