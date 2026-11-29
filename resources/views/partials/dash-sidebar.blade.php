@@ -125,6 +125,7 @@
     $hasLayananDigital =
         !in_array($role, ['orang_tua', 'peserta_didik'], true) &&
         ($canRole('menu_formulir') ||
+            $canRole('menu_sertifikat_akreditasi') ||
             $canRole('menu_pengumuman') ||
             $canRole('menu_rfid') ||
             $canRole('menu_kartu_pelajar') ||
@@ -204,6 +205,7 @@
         'menu_jadwal_pelajaran',
         'menu_validasi_berkas',
         'menu_formulir',
+        'menu_sertifikat_akreditasi',
         'menu_pengumuman',
         'menu_rfid',
         'menu_e_izin',
@@ -1688,6 +1690,8 @@
                 (request()->routeIs('dashboard.e-izin.*') && !in_array(request('tab'), ['saya', 'wali', 'security'], true)) ||
                 request()->routeIs('dashboard.formulir.*') ||
                 request()->routeIs('dashboard.formulir') ||
+                request()->routeIs('dashboard.sertifikat-akreditasi.*') ||
+                request()->routeIs('dashboard.sertifikat-akreditasi') ||
                 request()->routeIs('dashboard.pengumuman.*') ||
                 request()->routeIs('dashboard.pengumuman') ||
                 request()->routeIs('dashboard.informasi.*') ||
@@ -1722,6 +1726,14 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.formulir*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-clipboard-list"></i></span>
                         <span class="nav-label">Formulir &amp; Survei</span>
+                    </a>
+                @endif
+
+                @if ($canRole('menu_sertifikat_akreditasi'))
+                    <a href="{{ route('dashboard.sertifikat-akreditasi.index') }}"
+                        class="dash-nav-sublink {{ request()->routeIs('dashboard.sertifikat-akreditasi*') ? 'active' : '' }}">
+                        <span class="nav-icon sub-icon"><i class="fas fa-fw fa-certificate"></i></span>
+                        <span class="nav-label">Sertifikat Akreditasi</span>
                     </a>
                 @endif
 

@@ -293,7 +293,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px; font-size: var(--text-xs, 0.72rem); color: var(--text-muted); flex-wrap: wrap;">
                     <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--success);"></span> Data Valid</span>
-                    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#8b5cf6;"></span> Berkas Valid</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--purple,#8b5cf6);"></span> Berkas Valid</span>
                     <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22d3ee;"></span> Menunggu</span>
                     <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--warning, #f59e0b);"></span> Perbaikan / Tidak Valid</span>
                     <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--danger, #ef4444);"></span> Belum</span>
@@ -355,7 +355,7 @@
                                 <td style="padding: 10px 14px;">
                                     <div style="font-size: var(--text-sm, 0.78rem); margin-bottom: 4px; font-weight: 800; color: #8b5cf6;">{{ $r['persen_berkas'] }}%</div>
                                     <div style="display: flex; width: 100%; height: 6px; background: rgba(0,0,0,0.06); border-radius: var(--radius-pill, 99px); overflow: hidden;">
-                                        <div style="width: {{ $bPct($r['detail']['berkas']['valid']) }}%; background: #8b5cf6;" title="Valid: {{ $r['detail']['berkas']['valid'] }} siswa"></div>
+                                        <div style="width: {{ $bPct($r['detail']['berkas']['valid']) }}%; background: var(--purple, #8b5cf6);" title="Valid: {{ $r['detail']['berkas']['valid'] }} siswa"></div>
                                         <div style="width: {{ $bPct($r['detail']['berkas']['menunggu']) }}%; background: #22d3ee;" title="Menunggu verifikasi: {{ $r['detail']['berkas']['menunggu'] }} siswa"></div>
                                         <div style="width: {{ $bPct($r['detail']['berkas']['tidak_valid']) }}%; background: var(--warning, #f59e0b);" title="Tidak valid: {{ $r['detail']['berkas']['tidak_valid'] }} siswa"></div>
                                         <div style="width: {{ $bPct($r['detail']['berkas']['belum']) }}%; background: var(--danger, #ef4444);" title="Belum unggah: {{ $r['detail']['berkas']['belum'] }} siswa"></div>
@@ -721,13 +721,13 @@
             padding: 16px 18px; border-bottom: 1px solid var(--border-glass);
         }
         .kualitas-modal-close {
-            border: none; background: transparent; font-size: 1.6rem; line-height: 1;
+            border: none; background: transparent; font-size: var(--text-2xl); line-height: 1;
             color: var(--text-muted); cursor: pointer; padding: 0 4px;
         }
         .kualitas-modal-close:hover { color: var(--danger, #ef4444); }
         .kualitas-modal-body { padding: 16px 18px 20px; }
         .km-score-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-        .km-score-val { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--purple, #8b5cf6); }
+        .km-score-val { font-size: var(--text-3xl); font-weight: 800; line-height: 1; color: var(--purple, #8b5cf6); }
         .km-score-lbl { font-size: var(--text-xs, 0.72rem); color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; margin-top: 4px; }
         .km-score-calc {
             font-size: var(--text-sm, 0.8rem); color: var(--text-muted); font-weight: 700;

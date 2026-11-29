@@ -37,6 +37,10 @@ Route::get('/e-izin/kiosk/lock', [\App\Http\Controllers\EIzinController::class, 
 Route::post('/e-izin/kiosk/scan', [\App\Http\Controllers\EIzinController::class, 'kioskScan'])->name('e-izin.kiosk.scan');
 Route::get('/e-izin/kiosk/live-log', [\App\Http\Controllers\EIzinController::class, 'kioskLiveLog'])->name('e-izin.kiosk.live-log');
 
+// SAE Sertifikat Akreditasi — Arsip Publik untuk Alumni
+Route::get('/sertifikat-akreditasi', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'publicIndex'])->name('sertifikat-akreditasi.public');
+Route::get('/sertifikat-akreditasi/{id}/unduh', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'downloadPublic'])->whereNumber('id')->name('sertifikat-akreditasi.download');
+
 // Auth Routes (Multi-User)
 Route::get('/login', [\App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->name('login.post');

@@ -104,7 +104,7 @@ final class MonitoringMenu
                 'icon' => 'fa-mobile-screen-button',
                 'color' => 'var(--warning, #f59e0b)',
                 'bg' => 'rgba(245, 158, 11, 0.12)',
-                'modul' => ['Formulir', 'Pengumuman', 'Presensi', 'RFID', 'Kartu Pelajar', 'E-Izin'],
+                'modul' => ['Formulir', 'Pengumuman', 'Presensi', 'RFID', 'Kartu Pelajar', 'E-Izin', 'Sertifikat Akreditasi'],
             ],
             'Sistem' => [
                 'icon' => 'fa-gears',

@@ -123,6 +123,11 @@ final class PermissionDictionary
                     'icon' => 'fa-clipboard-list',
                     'roles' => ['admin'],
                 ],
+                'menu_sertifikat_akreditasi' => [
+                    'label' => 'Sertifikat Akreditasi',
+                    'icon' => 'fa-certificate',
+                    'roles' => ['admin'],
+                ],
                 'menu_pengumuman' => [
                     'label' => 'Pengumuman & Broadcast',
                     'icon' => 'fa-bullhorn',

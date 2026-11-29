@@ -141,6 +141,7 @@ class AdminAktivitas extends Model
             'Kedisiplinan' => 'Kesiswaan > Kedisiplinan',
             'Dapodik' => 'Utama > Tarik Data Dapodik',
             'Formulir' => 'Layanan Digital > Formulir & Survei',
+            'Sertifikat Akreditasi' => 'Layanan Digital > Sertifikat Akreditasi',
             'Pengumuman' => 'Layanan Digital > Pengumuman',
             'Presensi' => 'Layanan Digital > RFID & Presensi',
             'Hak Akses' => 'Sistem > Hak Akses RBAC',

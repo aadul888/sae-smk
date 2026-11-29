@@ -50,7 +50,7 @@
                 </button>
             </div>
 
-            <!-- Grid Kartu Aplikasi (4 Layanan Publik Utama) -->
+            <!-- Grid Kartu Aplikasi (5 Layanan Publik Utama) -->
             <div class="mega-dropdown-grid">
                 <!-- 1. Presensi Live Scanner (Utama) -->
                 <a href="{{ route('presensi.scan') }}" class="mega-item-card">
@@ -112,6 +112,22 @@
                         </div>
                         <div class="mega-item-desc">
                             Pencatatan kunjungan mandiri tamu sekolah, foto webcam &amp; deteksi orang tua.
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 5. Sertifikat Akreditasi (Arsip Publik Alumni) -->
+                <a href="{{ route('sertifikat-akreditasi.public') }}" class="mega-item-card" target="_blank">
+                    <div class="mega-item-icon" style="background: rgba(59, 130, 246, 0.14); color: var(--primary, #3b82f6); border: 1px solid rgba(59, 130, 246, 0.25);">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div class="mega-item-text">
+                        <div class="mega-item-title">
+                            <span>Sertifikat Akreditasi</span>
+                            <span class="badge-live-dot">PUBLIK</span>
+                        </div>
+                        <div class="mega-item-desc">
+                            Arsip sertifikat akreditasi sekolah yang dapat diunduh langsung oleh alumni.
                         </div>
                     </div>
                 </a>

@@ -260,6 +260,14 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/formulir/{id}/export-csv', [\App\Http\Controllers\FormulirController::class, 'exportExcel'])->name('formulir.export-csv')->middleware('permission:menu_formulir,read');
     Route::delete('/formulir/{id}/respon/{responId}', [\App\Http\Controllers\FormulirController::class, 'deleteResponse'])->name('formulir.delete-response')->middleware('permission:menu_formulir,delete');
 
+    // Layanan Digital — Sertifikat Akreditasi Sekolah
+    Route::get('/sertifikat-akreditasi', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'index'])->name('sertifikat-akreditasi.index')->middleware('permission:menu_sertifikat_akreditasi,read');
+    Route::post('/sertifikat-akreditasi', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'store'])->name('sertifikat-akreditasi.store')->middleware('permission:menu_sertifikat_akreditasi,create');
+    Route::get('/sertifikat-akreditasi/{id}/unduh', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'downloadAdmin'])->whereNumber('id')->name('sertifikat-akreditasi.download')->middleware('permission:menu_sertifikat_akreditasi,read');
+    Route::put('/sertifikat-akreditasi/{id}', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'update'])->whereNumber('id')->name('sertifikat-akreditasi.update')->middleware('permission:menu_sertifikat_akreditasi,update');
+    Route::delete('/sertifikat-akreditasi/{id}', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'destroy'])->whereNumber('id')->name('sertifikat-akreditasi.destroy')->middleware('permission:menu_sertifikat_akreditasi,delete');
+    Route::post('/sertifikat-akreditasi/{id}/toggle', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'toggle'])->whereNumber('id')->name('sertifikat-akreditasi.toggle')->middleware('permission:menu_sertifikat_akreditasi,update');
+
     // Layanan Digital — Presensi & RFID Realtime
     Route::get('/presensi', [\App\Http\Controllers\PresensiController::class, 'index'])->name('presensi.index')->middleware('permission:menu_rfid,read');
     Route::get('/presensi/scan', [\App\Http\Controllers\PresensiController::class, 'scanKiosk'])->name('presensi.scan');
