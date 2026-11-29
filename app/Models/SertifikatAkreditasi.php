@@ -82,6 +82,18 @@ class SertifikatAkreditasi extends Model
     }
 
     /**
+     * URL thumbnail berkas (hanya untuk berkas gambar).
+     */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        if ($this->file_mime && str_starts_with($this->file_mime, 'image/')) {
+            return asset('storage/' . ltrim($this->file_path, '/'));
+        }
+
+        return null;
+    }
+
+    /**
      * Apakah sertifikat sudah melewati tanggal berakhir.
      */
     public function getKedaluwarsaAttribute(): bool
