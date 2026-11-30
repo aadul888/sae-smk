@@ -42,8 +42,44 @@
             . '<span class="berkas-chip-label">' . e($label) . '</span>'
             . $eye . '</div></div>';
     };
-@endphp
+    $renderBerkasIcon = function ($file, $fallbackBool, $title) {
+        $st = $file ? $file->status : ($fallbackBool ? 'valid' : 'belum');
+        $icon = match ($st) {
+            'valid' => 'fa-circle-check',
+            'tidak_valid' => 'fa-circle-xmark',
+            'menunggu' => 'fa-clock',
+            default => 'fa-minus',
+        };
+        $color = match ($st) {
+            'valid' => 'var(--success, #10b981)',
+            'tidak_valid' => 'var(--danger, #ef4444)',
+            'menunggu' => 'var(--warning, #f59e0b)',
+            default => 'var(--text-muted)',
+        };
+        $text = match ($st) {
+            'valid' => 'Valid / Sesuai',
+            'tidak_valid' => 'Ditolak / Tidak Sesuai',
+            'menunggu' => 'Menunggu Verifikasi',
+            default => 'Belum Diunggah',
+        };
 
+        $html = '<span title="' . e($title . ': ' . $text) . '" style="display:inline-flex;align-items:center;justify-content:center;">'
+            . '<i class="fas ' . $icon . '" style="color:' . $color . ';font-size:13px;"></i></span>';
+
+        if (!empty($file?->file_path)) {
+            $html .= '<button type="button" class="btn-preview-pdf-inline berkas-chip-eye"'
+                . ' data-url="' . route('dashboard.berkas.preview', $file->id) . '"'
+                . ' data-title="' . e($title . ' - ' . ($file->nama_berkas ?: '')) . '"'
+                . ' title="Lihat Dokumen PDF ' . e($title) . '"'
+                . ' style="width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--primary);cursor:pointer;">'
+                . '<i class="fas fa-eye" style="font-size:12px;"></i></button>';
+        } elseif ($fallbackBool) {
+            $html .= '<i class="fas fa-check" style="color:var(--success, #10b981);font-size:12px;" title="Fisik Terverifikasi"></i>';
+        }
+
+        return '<div style="display:flex;align-items:center;justify-content:center;gap:4px;">' . $html . '</div>';
+    };
+@endphp
 <div class="table-responsive-stack" style="overflow-x: auto; width: 100%;">
     <table class="table table-pd" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
         <thead>
@@ -66,10 +102,22 @@
                     Konfirmasi</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                    Kartu Keluarga</th>
+                    Akta</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                    Ijazah SMP</th>
+                    KK</th>
+                <th
+                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                    Ijazah</th>
+                <th
+                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                    KTP</th>
+                <th
+                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                    KIP</th>
+                <th
+                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                    KIS</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                     Aksi</th>
@@ -149,16 +197,30 @@
                     </td>
 
                     @php
+                        $aktaF = $item->files['akta_kelahiran'] ?? null;
                         $kkF = $item->files['kartu_keluarga'] ?? null;
                         $ijzF = $item->files['ijazah_smp'] ?? null;
+                        $ktpF = $item->files['ktp_orang_tua'] ?? null;
+                        $kipF = $item->files['kip_pip'] ?? null;
+                        $kisF = $item->files['lainnya'] ?? null;
                     @endphp
-                    <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center;"
-                        data-label="Kartu Keluarga">
-                        {!! $renderBerkasChip('KK', 'Kartu Keluarga (KK)', $kkF, $item->kartu_keluarga) !!}
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akta">
+                        {!! $renderBerkasIcon($aktaF, false, 'Akta Lahir') !!}
                     </td>
-                    <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center;"
-                        data-label="Ijazah SMP">
-                        {!! $renderBerkasChip('Ijazah', 'Ijazah SMP/MTs', $ijzF, $item->ijazah_smp) !!}
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KK">
+                        {!! $renderBerkasIcon($kkF, $item->kartu_keluarga, 'Kartu Keluarga') !!}
+                    </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Ijazah">
+                        {!! $renderBerkasIcon($ijzF, $item->ijazah_smp, 'Ijazah SMP') !!}
+                    </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KTP">
+                        {!! $renderBerkasIcon($ktpF, false, 'KTP Orang Tua') !!}
+                    </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP">
+                        {!! $renderBerkasIcon($kipF, false, 'KIP / PIP') !!}
+                    </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIS">
+                        {!! $renderBerkasIcon($kisF, false, 'Kartu Indonesia Sehat (KIS)') !!}
                     </td>
                     <td class="cell-pd-aksi" style="padding: 14px 18px; text-align: center;" data-label="Aksi">
                         <div class="table-actions"
@@ -179,7 +241,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7"
+                    <td colspan="11"
                         style="padding: 30px; text-align: center; color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
                         <i class="fas fa-folder-open mb-2"
                             style="font-size: var(--text-3xl, 1.875rem); opacity: 0.5;"></i>
