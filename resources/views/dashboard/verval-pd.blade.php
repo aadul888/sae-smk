@@ -310,6 +310,8 @@
         @else
             @if ($page === 'residu')
                 @include('dashboard.verval-pd.partials.tab-riwayat-residu')
+            @elseif ($page === 'berkas')
+                @include('dashboard.verval-pd.partials.tab-riwayat-berkas')
             @else
                 @include('dashboard.verval-pd.partials.tab-riwayat', ['riwayatList' => $riwayatList])
             @endif

@@ -9,6 +9,7 @@ use App\Models\VervalPdResidu;
 use App\Services\KesiswaanBerkasService;
 use App\Services\KesiswaanQueryService;
 use App\Services\KesiswaanUsulanService;
+use App\Services\VervalPdBerkasRiwayatService;
 use App\Services\VervalPdResiduService;
 use App\Support\Table;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,7 @@ class VervalPdController extends Controller
         protected KesiswaanQueryService $queryService,
         protected KesiswaanUsulanService $usulanService,
         protected KesiswaanBerkasService $berkasService,
+        protected VervalPdBerkasRiwayatService $berkasRiwayat,
     ) {}
 
     /** Submenu 1: Residu — daftar hasil import + tab Riwayat residu. */
@@ -107,6 +109,14 @@ class VervalPdController extends Controller
         $data['filterRombel'] = $this->filterRombel();
         $data['page'] = 'berkas';
         $data['isAdmin'] = $this->isAdmin($user);
+
+        // Tab Riwayat Berkas = riwayat PER SISWA (satu NISN satu kartu), bukan log pengguna.
+        if ($data['activeTab'] === 'riwayat') {
+            $data['riwayatSiswa'] = $this->berkasRiwayat->riwayatPerSiswa($request);
+            $data['riwayatQ'] = trim((string) $request->get('rq', ''));
+            $data['riwayatAksi'] = trim((string) $request->get('raksi', ''));
+            $data['riwayatPerPage'] = (int) $request->get('rperPage', 15);
+        }
 
         return view('dashboard.verval-pd', $data + compact('canCreate', 'canRead', 'canUpdate', 'canDelete'));
     }

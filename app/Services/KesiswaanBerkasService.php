@@ -17,6 +17,8 @@ use App\Support\Table;
 
 class KesiswaanBerkasService
 {
+    public function __construct(protected VervalPdBerkasRiwayatService $riwayat) {}
+
     /**
      * Update Checklist Verifikasi Berkas Fisik Siswa Baru.
      */
@@ -82,6 +84,19 @@ class KesiswaanBerkasService
         }
         $identitas->save();
 
+        // Riwayat PER SISWA (bukan per pengguna): konfirmasi identitas tercatat pada NISN siswa.
+        $this->riwayat->catatDokumen(
+            $pd,
+            'konfirmasi_identitas',
+            'konfirmasi',
+            $old,
+            $status,
+            $catatan ?: null,
+            $userName,
+            $modul,
+            'Konfirmasi Identitas'
+        );
+
         if (class_exists(AdminAktivitas::class)) {
             AdminAktivitas::recordCrud(
                 'UPDATE',
@@ -130,6 +145,14 @@ class KesiswaanBerkasService
             $scopeLabel = "Kelas {$rombel}";
         }
 
+        $affectedRows = (clone $query)->get(['peserta_didik_id', 'status_konfirmasi']);
+        $affectedPdMap = (Table::exists('peserta_didik') && $affectedRows->isNotEmpty())
+            ? DB::table('peserta_didik')
+                ->whereIn('peserta_didik_id', $affectedRows->pluck('peserta_didik_id')->all())
+                ->get(['peserta_didik_id', 'nisn', 'nama'])
+                ->keyBy('peserta_didik_id')
+            : collect();
+
         $affected = $query->update([
             'status_konfirmasi' => 'belum_konfirmasi',
             'dikonfirmasi_pada' => null,
@@ -142,6 +165,25 @@ class KesiswaanBerkasService
         }
 
         $userName = is_array($user) ? ($user['nama'] ?? 'Administrator') : ($user->nama ?? 'Administrator');
+
+        // Riwayat PER SISWA: satu baris untuk tiap siswa yang benar-benar tereset.
+        $riwayatRows = $affectedRows->map(function ($r) use ($affectedPdMap) {
+            $pd = $affectedPdMap->get($r->peserta_didik_id);
+
+            return (object) [
+                'peserta_didik_id' => $r->peserta_didik_id,
+                'nisn' => $pd->nisn ?? null,
+                'nama' => $pd->nama ?? null,
+                'status_lama' => $r->status_konfirmasi,
+            ];
+        });
+
+        $this->riwayat->catatResetKonfirmasi(
+            $riwayatRows,
+            "Reset konfirmasi {$scopeLabel} ke 'Belum Konfirmasi' oleh {$userName}.",
+            $userName,
+            $modul
+        );
 
         if (class_exists(AdminAktivitas::class)) {
             AdminAktivitas::recordCrud(
@@ -256,6 +298,9 @@ class KesiswaanBerkasService
 
         $userName = is_array($user) ? ($user['nama'] ?? 'Staf Kesiswaan') : ($user->nama ?? 'Staf Kesiswaan');
 
+        $statusLama = $berkas->status ?: null;
+        $pd = PesertaDidik::where('peserta_didik_id', $id)->first();
+
         $berkas->status = $status;
         $berkas->verified_by = $userName;
         $berkas->verified_at = now();
@@ -272,8 +317,21 @@ class KesiswaanBerkasService
             $kbv->save();
         }
 
+        // Riwayat PER SISWA: status dokumen berubah untuk NISN ini.
+        $this->riwayat->catatDokumen(
+            $pd,
+            (string) $berkas->jenis_berkas,
+            'verifikasi',
+            $statusLama,
+            $status,
+            $status === 'tidak_valid'
+                ? ('Ditolak: ' . ($berkas->catatan_penolakan ?: '-'))
+                : 'Dokumen dinyatakan valid.',
+            $userName,
+            $modul
+        );
+
         if (class_exists(AdminAktivitas::class)) {
-            $pd = PesertaDidik::where('peserta_didik_id', $id)->first();
             $statusLabel = $status === 'valid' ? 'Valid (Sesuai)' : 'Tidak Valid (Tidak Sesuai)';
             AdminAktivitas::record(
                 "Verifikasi Berkas Siswa: {$pd?->nama} - {$berkas->nama_berkas} ({$statusLabel})",
@@ -374,6 +432,18 @@ class KesiswaanBerkasService
             $kbv->verified_at = now();
             $kbv->save();
         }
+
+        // Riwayat PER SISWA: dokumen diunggah ulang / diganti pada NISN ini.
+        $this->riwayat->catatDokumen(
+            $pd,
+            $jenisBerkas,
+            'upload',
+            null,
+            'valid',
+            "Diunggah oleh {$userName} ({$roleLabel}) dan otomatis diverifikasi valid.",
+            $userName,
+            $modul
+        );
 
         if (class_exists(AdminAktivitas::class)) {
             AdminAktivitas::record(

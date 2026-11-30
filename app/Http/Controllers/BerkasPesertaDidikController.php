@@ -8,6 +8,7 @@ use App\Models\PesertaDidikBerkas;
 use App\Models\PesertaDidikMeta;
 use App\Models\RolePermission;
 use App\Services\ImageOptimizerService;
+use App\Services\VervalPdBerkasRiwayatService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,8 @@ use App\Support\Table;
 class BerkasPesertaDidikController extends Controller
 {
     use ChecksAuthenticatedSession;
+
+    public function __construct(protected VervalPdBerkasRiwayatService $riwayatBerkas) {}
 
     
 
@@ -269,6 +272,18 @@ class BerkasPesertaDidikController extends Controller
                     'info'
                 );
             }
+
+            // Riwayat PER SISWA: unggahan menempel pada NISN siswa, bukan pengguna.
+            $this->riwayatBerkas->catatDokumen(
+                $pd,
+                $jenisBerkas,
+                'upload',
+                $existing->status ?? null,
+                'menunggu',
+                "File PDF \"{$file->getClientOriginalName()}\" diunggah oleh {$userName} (" . ucfirst($userRole) . '); menunggu verifikasi.',
+                $userName,
+                'Berkas Peserta Didik'
+            );
         } catch (\Throwable $e) {
             // Kesalahan pemrosesan berkas (jenis/konten ditolak, penyimpanan gagal,
             // nama berkas terlalu panjang, dsb.) harus muncul sebagai pesan validasi —
@@ -362,6 +377,18 @@ class BerkasPesertaDidikController extends Controller
         $user = session('user');
         $userName = is_array($user) ? ($user['nama'] ?? ($user['name'] ?? 'Administrator')) : ($user->nama ?? ($user->name ?? 'Administrator'));
         $pd = PesertaDidik::where('peserta_didik_id', $pdId)->first();
+
+        // Riwayat PER SISWA: penghapusan dokumen tercatat pada NISN siswa.
+        $this->riwayatBerkas->catatDokumen(
+            $pd,
+            $berkas->jenis_berkas,
+            'hapus',
+            $berkas->status,
+            null,
+            "Dokumen \"{$nama}\" dihapus oleh {$userName} (Administrator).",
+            $userName,
+            'Berkas Peserta Didik'
+        );
 
         if (class_exists(AdminAktivitas::class)) {
             AdminAktivitas::record(

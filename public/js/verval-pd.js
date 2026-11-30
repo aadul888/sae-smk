@@ -258,6 +258,43 @@ document.addEventListener('DOMContentLoaded', function () {
         if (caret) caret.style.transform = open ? '' : 'rotate(180deg)';
     });
 
+    // ----------------------------------- Tab Riwayat (Residu & Berkas): pencarian & filter
+    // Atribut data-riwayat-* dipakai kedua partial riwayat per siswa.
+    let riwayatFilterTimer = null;
+    const terapkanFilterRiwayat = (name, value) => {
+        if (!name) return;
+        const url = new URL(location.href);
+        if (value === '') url.searchParams.delete(name);
+        else url.searchParams.set(name, value);
+        // Kembali ke halaman 1 setiap filter berubah.
+        ['riwayat_page', 'berkas_riwayat_page', 'page'].forEach((p) => url.searchParams.delete(p));
+        if (typeof window.refreshLiveTable === 'function') window.refreshLiveTable(url.toString());
+        else window.location.assign(url.toString());
+    };
+
+    document.addEventListener('input', function (e) {
+        const input = e.target.closest('[data-riwayat-search]');
+        if (!input) return;
+        clearTimeout(riwayatFilterTimer);
+        riwayatFilterTimer = setTimeout(() => terapkanFilterRiwayat(input.name || 'rq', input.value.trim()), 350);
+    });
+
+    document.addEventListener('change', function (e) {
+        const sel = e.target.closest('[data-riwayat-tipe], [data-riwayat-aksi], [data-riwayat-perpage]');
+        if (!sel) return;
+        terapkanFilterRiwayat(sel.name, sel.value);
+    });
+
+    // Enter langsung menerapkan tanpa menunggu debounce.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const input = e.target.closest('[data-riwayat-search]');
+        if (!input) return;
+        e.preventDefault();
+        clearTimeout(riwayatFilterTimer);
+        terapkanFilterRiwayat(input.name || 'rq', input.value.trim());
+    });
+
     const btnClear = document.getElementById('btnClearResidu');
     if (btnClear) {
         btnClear.addEventListener('click', async function () {
