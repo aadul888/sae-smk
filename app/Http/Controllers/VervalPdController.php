@@ -547,6 +547,18 @@ class VervalPdController extends Controller
             $ids = \Illuminate\Support\Facades\DB::table('peserta_didik_tidak_aktif')->pluck('peserta_didik_id')->all();
             $totalSiswa = count($ids);
 
+            $uploadedIds = [];
+            $tidakValidIds = [];
+            $menungguIds = [];
+            if (!empty($ids) && Table::exists('peserta_didik_berkas')) {
+                $uploadedIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                    ->whereIn('peserta_didik_id', $ids)->distinct()->pluck('peserta_didik_id')->all();
+                $tidakValidIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                    ->whereIn('peserta_didik_id', $ids)->where('status', 'tidak_valid')->distinct()->pluck('peserta_didik_id')->all();
+                $menungguIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                    ->whereIn('peserta_didik_id', $ids)->where('status', 'menunggu')->distinct()->pluck('peserta_didik_id')->all();
+            }
+
             // Konfirmasi identitas (selaras dengan Home)
             $konfSesuai = 0;
             $konfPerbaikan = 0;
@@ -573,20 +585,27 @@ class VervalPdController extends Controller
                     'konf_sesuai' => $konfSesuai,
                     'konf_perbaikan' => $konfPerbaikan,
                     'konf_belum' => $konfBelum,
+                    'v_valid' => 0,
+                    'v_menunggu' => 0,
+                    'v_tidak_valid' => 0,
+                    'v_belum' => $totalSiswa,
                 ];
             }
 
-            $uploaded = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
-                ->whereIn('peserta_didik_id', $ids)->distinct()->count('peserta_didik_id');
-            $menunggu = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
-                ->whereIn('peserta_didik_id', $ids)->where('status', 'menunggu')->distinct()->count('peserta_didik_id');
-            $tidakValid = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
-                ->whereIn('peserta_didik_id', $ids)->where('status', 'tidak_valid')->distinct()->count('peserta_didik_id');
+            $uploaded = count($uploadedIds);
+            $menunggu = count($menungguIds);
+            $tidakValid = count($tidakValidIds);
             $valid = (int) \Illuminate\Support\Facades\DB::table('kesiswaan_berkas_verifikasi')
-                ->whereIn('peserta_didik_id', $ids)
+                ->whereIn('peserta_didik_id', $ids ?: ['__none__'])
                 ->where('kartu_keluarga', true)
                 ->where('ijazah_smp', true)
                 ->count();
+
+            // Rincian berkas per siswa (Valid / Menunggu / Tidak Valid / Belum)
+            $tidakValidSet = array_flip($tidakValidIds);
+            $menungguOnly = array_values(array_filter($menungguIds, fn ($id) => !isset($tidakValidSet[$id])));
+            $menungguOnlySet = array_flip($menungguOnly);
+            $validIds = array_values(array_filter($uploadedIds, fn ($id) => !isset($tidakValidSet[$id]) && !isset($menungguOnlySet[$id])));
 
             return [
                 'total' => $totalSiswa,
@@ -598,20 +617,29 @@ class VervalPdController extends Controller
                 'konf_sesuai' => $konfSesuai,
                 'konf_perbaikan' => $konfPerbaikan,
                 'konf_belum' => $konfBelum,
+                'v_valid' => count($validIds),
+                'v_menunggu' => count($menungguOnly),
+                'v_tidak_valid' => count($tidakValidIds),
+                'v_belum' => max(0, $totalSiswa - $uploaded),
             ];
 
         }
 
         $totalSiswa = Table::exists('peserta_didik') ? \App\Models\PesertaDidik::count() : 0;
-        $uploaded = Table::exists('peserta_didik_berkas')
-            ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->distinct()->count('peserta_didik_id')
-            : 0;
-        $menunggu = Table::exists('peserta_didik_berkas')
-            ? \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'menunggu')->distinct()->count('peserta_didik_id')
-            : 0;
-        $tidakValid = Table::exists('peserta_didik_berkas')
-            ? \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'tidak_valid')->distinct()->count('peserta_didik_id')
-            : 0;
+        $allIds = Table::exists('peserta_didik') ? \Illuminate\Support\Facades\DB::table('peserta_didik')->pluck('peserta_didik_id')->all() : [];
+
+        $uploadedIds = [];
+        $tidakValidIds = [];
+        $menungguIds = [];
+        if (Table::exists('peserta_didik_berkas')) {
+            $uploadedIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->distinct()->pluck('peserta_didik_id')->all();
+            $tidakValidIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'tidak_valid')->distinct()->pluck('peserta_didik_id')->all();
+            $menungguIds = \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'menunggu')->distinct()->pluck('peserta_didik_id')->all();
+        }
+
+        $uploaded = count($uploadedIds);
+        $menunggu = count($menungguIds);
+        $tidakValid = count($tidakValidIds);
         $valid = Table::exists('kesiswaan_berkas_verifikasi')
             ? (int) \Illuminate\Support\Facades\DB::table('kesiswaan_berkas_verifikasi')
                 ->where('kartu_keluarga', true)
@@ -619,7 +647,12 @@ class VervalPdController extends Controller
                 ->count()
             : 0;
 
-        // Konfirmasi identitas (selaras dengan Home)
+        // Rincian berkas per siswa (Valid / Menunggu / Tidak Valid / Belum) agar jumlah selaras total
+        $tidakValidSet = array_flip($tidakValidIds);
+        $menungguOnly = array_values(array_filter($menungguIds, fn ($id) => !isset($tidakValidSet[$id])));
+        $menungguOnlySet = array_flip($menungguOnly);
+        $validIds = array_values(array_filter($uploadedIds, fn ($id) => !isset($tidakValidSet[$id]) && !isset($menungguOnlySet[$id])));
+
         $konfSesuai = Table::exists('peserta_didik_identitas')
             ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_identitas')
                 ->whereIn('status_konfirmasi', ['sesuai', 'diverifikasi', 'disinkronkan_dapodik'])
@@ -642,6 +675,10 @@ class VervalPdController extends Controller
             'konf_sesuai' => $konfSesuai,
             'konf_perbaikan' => $konfPerbaikan,
             'konf_belum' => $konfBelum,
+            'v_valid' => count($validIds),
+            'v_menunggu' => count($menungguOnly),
+            'v_tidak_valid' => count($tidakValidIds),
+            'v_belum' => max(0, $totalSiswa - $uploaded),
         ];
     }
 
