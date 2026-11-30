@@ -328,7 +328,10 @@ class KesiswaanBerkasService
                 ? ('Ditolak: ' . ($berkas->catatan_penolakan ?: '-'))
                 : 'Dokumen dinyatakan valid.',
             $userName,
-            $modul
+            $modul,
+            null,
+            $berkas->file_name ?: null,
+            $berkas->file_size ? (int) $berkas->file_size : null
         );
 
         if (class_exists(AdminAktivitas::class)) {
@@ -442,7 +445,10 @@ class KesiswaanBerkasService
             'valid',
             "Diunggah oleh {$userName} ({$roleLabel}) dan otomatis diverifikasi valid.",
             $userName,
-            $modul
+            $modul,
+            null,
+            $file->getClientOriginalName(),
+            (int) ($hasil['size'] ?? 0)
         );
 
         if (class_exists(AdminAktivitas::class)) {

@@ -38,7 +38,9 @@ class VervalPdBerkasRiwayatService
         ?string $catatan = null,
         ?string $oleh = null,
         ?string $sumber = null,
-        ?string $jenisLabel = null
+        ?string $jenisLabel = null,
+        ?string $fileName = null,
+        ?int $fileSize = null
     ): void {
         if (!Table::exists(self::TABLE)) {
             return;
@@ -61,6 +63,8 @@ class VervalPdBerkasRiwayatService
             'peserta_didik_id' => $pd->peserta_didik_id ?? null,
             'jenis_berkas' => $jenisBerkas,
             'jenis_label' => $jenisLabel,
+            'file_name' => $fileName,
+            'file_size' => $fileSize,
             'aksi' => $aksi,
             'status_lama' => $statusLama,
             'status_baru' => $statusBaru,

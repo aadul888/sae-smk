@@ -63,6 +63,7 @@ class VervalPdBerkasRiwayatTest extends TestCase
         $this->assertSame('kartu_keluarga', $row->jenis_berkas);
         $this->assertSame('menunggu', $row->status_lama);
         $this->assertSame('valid', $row->status_baru);
+        $this->assertSame('kk.pdf', $row->file_name, 'Nama file harus ikut tercatat sebagai tanda berkas.');
 
         // Satu NISN = satu rangkaian riwayat.
         $riwayat = app(VervalPdBerkasRiwayatService::class)
@@ -86,7 +87,10 @@ class VervalPdBerkasRiwayatTest extends TestCase
             'menunggu',
             'Diunggah untuk uji riwayat.',
             'Admin Uji',
-            'Verval PD Berkas'
+            'Verval PD Berkas',
+            null,
+            'kartu-keluarga.pdf',
+            524288
         );
 
         $res = $this->withSession(['user' => ['nama' => 'Administrator Uji', 'role' => 'admin']])
@@ -97,6 +101,8 @@ class VervalPdBerkasRiwayatTest extends TestCase
         $res->assertSee($nisn);
         $res->assertSee('Siswa Riwayat Berkas');
         $res->assertSee('peristiwa berkas');
+        $res->assertSee('kartu-keluarga.pdf');
+        $res->assertSee('512 KB');
     }
 
     public function test_riwayat_berkas_bisa_difilter_per_aksi(): void

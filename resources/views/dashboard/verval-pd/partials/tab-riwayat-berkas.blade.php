@@ -139,6 +139,29 @@
                                     </span>
                                 </div>
 
+                                {{-- Tanda berkas: nama file asli + ukuran yang diunggah/diverifikasi/dihapus --}}
+                                @if (!empty($ev->file_name))
+                                    @php
+                                        $bytes = (int) $ev->file_size;
+                                        $ukuran = $bytes > 0
+                                            ? ($bytes >= 1048576
+                                                ? number_format($bytes / 1048576, 1, ',', '.') . ' MB'
+                                                : number_format(max(1, (int) round($bytes / 1024)), 0, ',', '.') . ' KB')
+                                            : null;
+                                    @endphp
+                                    <div
+                                        style="display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 8px; border-radius: var(--radius-sm, 6px); background: var(--bg-hover); border: 1px solid var(--border-color); font-size: var(--text-xs, 0.75rem); color: var(--text-color); max-width: 100%;">
+                                        <i class="fas fa-paperclip" style="color: var(--text-muted);"></i>
+                                        <span
+                                            style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px;"
+                                            title="{{ $ev->file_name }}">{{ $ev->file_name }}</span>
+                                        @if ($ukuran)
+                                            <span
+                                                style="color: var(--text-muted); font-family: var(--font-family-mono, monospace);">{{ $ukuran }}</span>
+                                        @endif
+                                    </div>
+                                @endif
+
                                 @if ($lama || $baru)
                                     <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">
                                         Status:

@@ -282,7 +282,10 @@ class BerkasPesertaDidikController extends Controller
                 'menunggu',
                 "File PDF \"{$file->getClientOriginalName()}\" diunggah oleh {$userName} (" . ucfirst($userRole) . '); menunggu verifikasi.',
                 $userName,
-                'Berkas Peserta Didik'
+                'Berkas Peserta Didik',
+                null,
+                $file->getClientOriginalName(),
+                (int) ($hasil['size'] ?? 0)
             );
         } catch (\Throwable $e) {
             // Kesalahan pemrosesan berkas (jenis/konten ditolak, penyimpanan gagal,
@@ -387,7 +390,10 @@ class BerkasPesertaDidikController extends Controller
             null,
             "Dokumen \"{$nama}\" dihapus oleh {$userName} (Administrator).",
             $userName,
-            'Berkas Peserta Didik'
+            'Berkas Peserta Didik',
+            null,
+            $berkas->file_name ?: null,
+            $berkas->file_size ? (int) $berkas->file_size : null
         );
 
         if (class_exists(AdminAktivitas::class)) {
