@@ -494,6 +494,7 @@ class KesiswaanQueryService
     {
         $q = trim($request->get('q', ''));
         $rombel = trim($request->get('rombel', ''));
+        $status = trim($request->get('status', ''));
         $sort = in_array($request->get('sort'), ['nama', 'nisn', 'nipd', 'nama_rombel'], true) ? $request->get('sort') : 'nama';
         $sortDir = $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
 
