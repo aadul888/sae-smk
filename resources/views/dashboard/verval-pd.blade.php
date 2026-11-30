@@ -118,7 +118,7 @@
                 </div>
                 <div class="dash-stat-info">
                     <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--success, #10b981);">{{ number_format($stats['valid'] ?? 0) }}</div>
-                    <div class="dash-stat-label">Sudah Upload & Valid</div>
+                    <div class="dash-stat-label">Berkas Valid (KK &amp; Ijazah)</div>
                 </div>
             </div>
             <div class="dash-stat-card">

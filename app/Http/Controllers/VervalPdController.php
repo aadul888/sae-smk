@@ -564,8 +564,11 @@ class VervalPdController extends Controller
                 ->whereIn('peserta_didik_id', $ids)->where('status', 'menunggu')->distinct()->count('peserta_didik_id');
             $tidakValid = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
                 ->whereIn('peserta_didik_id', $ids)->where('status', 'tidak_valid')->distinct()->count('peserta_didik_id');
-            $valid = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
-                ->whereIn('peserta_didik_id', $ids)->where('status', 'valid')->distinct()->count('peserta_didik_id');
+            $valid = (int) \Illuminate\Support\Facades\DB::table('kesiswaan_berkas_verifikasi')
+                ->whereIn('peserta_didik_id', $ids)
+                ->where('kartu_keluarga', true)
+                ->where('ijazah_smp', true)
+                ->count();
 
             return [
                 'total' => $totalSiswa,
@@ -587,8 +590,11 @@ class VervalPdController extends Controller
         $tidakValid = Table::exists('peserta_didik_berkas')
             ? \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'tidak_valid')->distinct()->count('peserta_didik_id')
             : 0;
-        $valid = Table::exists('peserta_didik_berkas')
-            ? \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'valid')->distinct()->count('peserta_didik_id')
+        $valid = Table::exists('kesiswaan_berkas_verifikasi')
+            ? (int) \Illuminate\Support\Facades\DB::table('kesiswaan_berkas_verifikasi')
+                ->where('kartu_keluarga', true)
+                ->where('ijazah_smp', true)
+                ->count()
             : 0;
 
         return [
