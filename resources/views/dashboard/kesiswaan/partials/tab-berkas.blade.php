@@ -143,8 +143,15 @@
                                             default => 'Belum Diunggah',
                                         };
 
+                                        $class = match ($st) {
+                                            'valid' => 'valid',
+                                            'tidak_valid' => 'tidak_valid',
+                                            'menunggu' => 'menunggu',
+                                            default => 'belum',
+                                        };
+
                                         $html = '<span title="' . e($title . ': ' . $text) . '" style="display:inline-flex;align-items:center;justify-content:center;">'
-                                            . '<i class="fas ' . $icon . '" style="color:' . $color . ';font-size:13px;"></i></span>';
+                                            . '<i class="fas ' . $icon . '" style="font-size:13px;"></i></span>';
 
                                         if (!empty($file?->file_path)) {
                                             $html .= '<button type="button" class="btn-preview-pdf-inline berkas-chip-eye"'
@@ -157,7 +164,7 @@
                                             $html .= '<i class="fas fa-check" style="color:var(--success, #10b981);font-size:12px;" title="Fisik Terverifikasi"></i>';
                                         }
 
-                                        return '<div style="display:flex;align-items:center;justify-content:center;gap:4px;">' . $html . '</div>';
+                                        return '<div class="berkas-chip berkas-chip--' . $class . '" title="' . e($title . ': ' . $text) . '" style="gap:4px;padding:3px 6px;">' . $html . '</div>';
                                     };
                                 @endphp
                                 <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akta">
