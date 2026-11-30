@@ -20,19 +20,22 @@
                             @endforeach
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                Akta Lahir</th>
+                                Akta</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                Kartu Keluarga</th>
+                                KK</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                Ijazah SMP</th>
+                                Ijazah</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                KTP Ortu</th>
+                                KTP</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                KIP / PIP</th>
+                                KIP</th>
+                            <th
+                                style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                                KIS</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: right;">
                                 Aksi</th>
@@ -117,106 +120,63 @@
                                     $ijzF = $item->files['ijazah_smp'] ?? null;
                                     $ktpF = $item->files['ktp_orang_tua'] ?? null;
                                     $kipF = $item->files['kip_pip'] ?? null;
+                                    $kisF = $item->files['lainnya'] ?? null;
+
+                                    $renderBerkasIcon = function ($file, $fallbackBool, $title) {
+                                        $st = $file ? $file->status : ($fallbackBool ? 'valid' : 'belum');
+                                        $icon = match ($st) {
+                                            'valid' => 'fa-circle-check',
+                                            'tidak_valid' => 'fa-circle-xmark',
+                                            'menunggu' => 'fa-clock',
+                                            default => 'fa-minus',
+                                        };
+                                        $color = match ($st) {
+                                            'valid' => 'var(--success, #10b981)',
+                                            'tidak_valid' => 'var(--danger, #ef4444)',
+                                            'menunggu' => 'var(--warning, #f59e0b)',
+                                            default => 'var(--text-muted)',
+                                        };
+                                        $text = match ($st) {
+                                            'valid' => 'Valid / Sesuai',
+                                            'tidak_valid' => 'Ditolak / Tidak Sesuai',
+                                            'menunggu' => 'Menunggu Verifikasi',
+                                            default => 'Belum Diunggah',
+                                        };
+
+                                        $html = '<span title="' . e($title . ': ' . $text) . '" style="display:inline-flex;align-items:center;justify-content:center;">'
+                                            . '<i class="fas ' . $icon . '" style="color:' . $color . ';font-size:13px;"></i></span>';
+
+                                        if (!empty($file?->file_path)) {
+                                            $html .= '<button type="button" class="btn-preview-pdf-inline berkas-chip-eye"'
+                                                . ' data-url="' . route('dashboard.berkas.preview', $file->id) . '"'
+                                                . ' data-title="' . e($title . ' - ' . ($file->nama_berkas ?: '')) . '"'
+                                                . ' title="Lihat Dokumen PDF ' . e($title) . '"'
+                                                . ' style="width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--primary);cursor:pointer;">'
+                                                . '<i class="fas fa-eye" style="font-size:12px;"></i></button>';
+                                        } elseif ($fallbackBool) {
+                                            $html .= '<i class="fas fa-check" style="color:var(--success, #10b981);font-size:12px;" title="Fisik Terverifikasi"></i>';
+                                        }
+
+                                        return '<div style="display:flex;align-items:center;justify-content:center;gap:4px;">' . $html . '</div>';
+                                    };
                                 @endphp
-                                <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center; order: 5;"
-                                    data-label="Akta Lahir">
-                                    @if ($aktaF)
-                                        @if ($aktaF->status === 'valid')
-                                            <span class="badge badge-success" title="Valid / Sesuai"><i
-                                                    class="fas fa-circle-check"></i> Valid</span>
-                                        @elseif ($aktaF->status === 'tidak_valid')
-                                            <span class="badge badge-danger" title="Tidak Valid / Ditolak"><i
-                                                    class="fas fa-circle-xmark"></i> Ditolak</span>
-                                        @else
-                                            <span class="badge badge-warning" title="Menunggu Verifikasi"><i
-                                                    class="fas fa-clock"></i> PDF</span>
-                                        @endif
-                                    @elseif ($item->akta_kelahiran)
-                                        <span class="badge badge-success" title="Fisik Terverifikasi"><i
-                                                class="fas fa-check"></i></span>
-                                    @else
-                                        <span class="text-muted" style="font-size: var(--text-sm, 0.8125rem);">-</span>
-                                    @endif
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akta">
+                                    {!! $renderBerkasIcon($aktaF, $item->akta_kelahiran, 'Akta Lahir') !!}
                                 </td>
-                                <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center; order: 6;"
-                                    data-label="Kartu Keluarga">
-                                    @if ($kkF)
-                                        @if ($kkF->status === 'valid')
-                                            <span class="badge badge-success" title="Valid / Sesuai"><i
-                                                    class="fas fa-circle-check"></i> Valid</span>
-                                        @elseif ($kkF->status === 'tidak_valid')
-                                            <span class="badge badge-danger" title="Tidak Valid / Ditolak"><i
-                                                    class="fas fa-circle-xmark"></i> Ditolak</span>
-                                        @else
-                                            <span class="badge badge-warning" title="Menunggu Verifikasi"><i
-                                                    class="fas fa-clock"></i> PDF</span>
-                                        @endif
-                                    @elseif ($item->kartu_keluarga)
-                                        <span class="badge badge-success" title="Fisik Terverifikasi"><i
-                                                class="fas fa-check"></i></span>
-                                    @else
-                                        <span class="text-muted" style="font-size: var(--text-sm, 0.8125rem);">-</span>
-                                    @endif
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KK">
+                                    {!! $renderBerkasIcon($kkF, $item->kartu_keluarga, 'Kartu Keluarga') !!}
                                 </td>
-                                <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center; order: 7;"
-                                    data-label="Ijazah SMP">
-                                    @if ($ijzF)
-                                        @if ($ijzF->status === 'valid')
-                                            <span class="badge badge-success" title="Valid / Sesuai"><i
-                                                    class="fas fa-circle-check"></i> Valid</span>
-                                        @elseif ($ijzF->status === 'tidak_valid')
-                                            <span class="badge badge-danger" title="Tidak Valid / Ditolak"><i
-                                                    class="fas fa-circle-xmark"></i> Ditolak</span>
-                                        @else
-                                            <span class="badge badge-warning" title="Menunggu Verifikasi"><i
-                                                    class="fas fa-clock"></i> PDF</span>
-                                        @endif
-                                    @elseif ($item->ijazah_smp)
-                                        <span class="badge badge-success" title="Fisik Terverifikasi"><i
-                                                class="fas fa-check"></i></span>
-                                    @else
-                                        <span class="text-muted" style="font-size: var(--text-sm, 0.8125rem);">-</span>
-                                    @endif
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Ijazah">
+                                    {!! $renderBerkasIcon($ijzF, $item->ijazah_smp, 'Ijazah SMP') !!}
                                 </td>
-                                <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center; order: 8;"
-                                    data-label="KTP Ortu">
-                                    @if ($ktpF)
-                                        @if ($ktpF->status === 'valid')
-                                            <span class="badge badge-success" title="Valid / Sesuai"><i
-                                                    class="fas fa-circle-check"></i> Valid</span>
-                                        @elseif ($ktpF->status === 'tidak_valid')
-                                            <span class="badge badge-danger" title="Tidak Valid / Ditolak"><i
-                                                    class="fas fa-circle-xmark"></i> Ditolak</span>
-                                        @else
-                                            <span class="badge badge-warning" title="Menunggu Verifikasi"><i
-                                                    class="fas fa-clock"></i> PDF</span>
-                                        @endif
-                                    @elseif ($item->ktp_orang_tua)
-                                        <span class="badge badge-success" title="Fisik Terverifikasi"><i
-                                                class="fas fa-check"></i></span>
-                                    @else
-                                        <span class="text-muted" style="font-size: var(--text-sm, 0.8125rem);">-</span>
-                                    @endif
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KTP">
+                                    {!! $renderBerkasIcon($ktpF, $item->ktp_orang_tua, 'KTP Orang Tua') !!}
                                 </td>
-                                <td class="cell-pd-berkas-item" style="padding: 14px 18px; text-align: center; order: 9;"
-                                    data-label="KIP / PIP">
-                                    @if ($kipF)
-                                        @if ($kipF->status === 'valid')
-                                            <span class="badge badge-success" title="Valid / Sesuai"><i
-                                                    class="fas fa-circle-check"></i> Valid</span>
-                                        @elseif ($kipF->status === 'tidak_valid')
-                                            <span class="badge badge-danger" title="Tidak Valid / Ditolak"><i
-                                                    class="fas fa-circle-xmark"></i> Ditolak</span>
-                                        @else
-                                            <span class="badge badge-warning" title="Menunggu Verifikasi"><i
-                                                    class="fas fa-clock"></i> PDF</span>
-                                        @endif
-                                    @elseif ($item->kip_pip)
-                                        <span class="badge badge-success" title="Fisik Terverifikasi"><i
-                                                class="fas fa-check"></i></span>
-                                    @else
-                                        <span class="text-muted" style="font-size: var(--text-sm, 0.8125rem);">-</span>
-                                    @endif
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP">
+                                    {!! $renderBerkasIcon($kipF, $item->kip_pip, 'KIP / PIP') !!}
+                                </td>
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIS">
+                                    {!! $renderBerkasIcon($kisF, false, 'Kartu Indonesia Sehat (KIS)') !!}
                                 </td>
                                 <td class="cell-pd-aksi"
                                     style="padding: 14px 18px; text-align: right; order: 10 !important;"
@@ -232,7 +192,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9"
+                                <td colspan="10"
                                     style="padding: 30px; text-align: center; color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
                                     <i class="fas fa-folder-open mb-2" style="font-size: var(--text-3xl, 1.875rem); opacity: 0.5;"></i>
                                     <div>Belum ada data berkas siswa.</div>

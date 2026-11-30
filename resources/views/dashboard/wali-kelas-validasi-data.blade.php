@@ -229,7 +229,7 @@
                             <th class="sortable-th th-berkas {{ $sort === 'berkas' ? 'sorted' : '' }}"
                                 style="padding: 13px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; min-width: 200px;"
                                 data-sort="berkas">
-                                Berkas Persyaratan (KK &bull; Ijazah)
+                                Berkas Persyaratan (Akta·KK·Ijazah·KTP·KIP·KIS)
                                 <span class="sort-icon">{!! $sort === 'berkas' ? ($sortDir === 'asc' ? '&#9650;' : '&#9660;') : '&#9650;&#9660;' !!}</span>
                             </th>
                             <th class="th-aksi"
@@ -247,8 +247,11 @@
 
                                 $kkF = $item->berkas_items->get('kartu_keluarga');
                                 $ijzF = $item->berkas_items->get('ijazah_smp');
+                                $aktaF = $item->berkas_items->get('akta_kelahiran');
+                                $ktpF = $item->berkas_items->get('ktp_orang_tua');
+                                $kipF = $item->berkas_items->get('kip_pip');
+                                $kisF = $item->berkas_items->get('lainnya');
 
-                                // Samakan dgn SQL (MySQL case-insensitive): normalisasi status.
                                 $kkStatus = strtolower(trim((string) ($kkF?->status ?? '')));
                                 $ijzStatus = strtolower(trim((string) ($ijzF?->status ?? '')));
 
@@ -256,6 +259,12 @@
                                 $ijzVal = $ijzStatus === 'valid' || !empty($item->fisik_verif?->ijazah_smp);
 
                                 $berkasSlots = [
+                                    [
+                                        'label' => 'Akta',
+                                        'title' => 'Akta Kelahiran',
+                                        'file' => $aktaF,
+                                        'isValid' => strtolower(trim((string) ($aktaF?->status ?? ''))) === 'valid',
+                                    ],
                                     [
                                         'label' => 'KK',
                                         'title' => 'Kartu Keluarga (KK) (Asli)',
@@ -267,6 +276,24 @@
                                         'title' => 'Ijazah SMP/MTs (Asli)',
                                         'file' => $ijzF,
                                         'isValid' => $ijzVal,
+                                    ],
+                                    [
+                                        'label' => 'KTP',
+                                        'title' => 'KTP Orang Tua',
+                                        'file' => $ktpF,
+                                        'isValid' => strtolower(trim((string) ($ktpF?->status ?? ''))) === 'valid',
+                                    ],
+                                    [
+                                        'label' => 'KIP',
+                                        'title' => 'KIP / PIP',
+                                        'file' => $kipF,
+                                        'isValid' => strtolower(trim((string) ($kipF?->status ?? ''))) === 'valid',
+                                    ],
+                                    [
+                                        'label' => 'KIS',
+                                        'title' => 'Kartu Indonesia Sehat (KIS)',
+                                        'file' => $kisF,
+                                        'isValid' => strtolower(trim((string) ($kisF?->status ?? ''))) === 'valid',
                                     ],
                                 ];
                             @endphp
@@ -394,7 +421,6 @@
                                             <div class="berkas-chip berkas-chip--{{ $bClass }}"
                                                 title="{{ $slot['title'] }}: {{ $bText }}">
                                                 <i class="fas {{ $bIcon }} berkas-chip-status-icon"></i>
-                                                <span class="berkas-chip-label">{{ $slot['label'] }}</span>
                                                 @if (!empty($bFile?->file_path))
                                                     <button type="button" class="btn-preview-pdf-inline berkas-chip-eye"
                                                         data-url="{{ route('dashboard.berkas.preview', $bFile->id) }}"

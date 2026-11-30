@@ -69,14 +69,6 @@
                 @endif
             @endif
 
-            @if (in_array($page, ['residu', 'berkas'], true) && !empty($isAdmin))
-                <button type="button" class="btn btn-outline" id="btnResetKonfirmasiAll"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); color: var(--warning, #f59e0b); border-color: rgba(245,158,11,0.4);"
-                    title="Reset Konfirmasi ke Belum Konfirmasi (semua / per kelas)"
-                    aria-label="Reset Konfirmasi ke Belum Konfirmasi">
-                    <i class="fas fa-rotate-left"></i>
-                </button>
-            @endif
         </div>
     </div>
 
@@ -322,9 +314,6 @@
         @include('dashboard.verval-pd.partials.modal-import-residu')
     @else
         @include('dashboard.verval-pd.partials.modals')
-    @endif
-    @if (in_array($page, ['residu', 'berkas'], true) && !empty($isAdmin))
-        @include('dashboard.verval-pd.partials.modal-reset-konfirmasi')
     @endif
     @include('dashboard.verval-pd.partials.modal-pdf-viewer')
     @include('dashboard.verval-pd.partials.modal-semua-berkas')
