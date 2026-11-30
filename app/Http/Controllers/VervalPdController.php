@@ -547,6 +547,21 @@ class VervalPdController extends Controller
             $ids = \Illuminate\Support\Facades\DB::table('peserta_didik_tidak_aktif')->pluck('peserta_didik_id')->all();
             $totalSiswa = count($ids);
 
+            // Konfirmasi identitas (selaras dengan Home)
+            $konfSesuai = 0;
+            $konfPerbaikan = 0;
+            if (!empty($ids) && Table::exists('peserta_didik_identitas')) {
+                $konfSesuai = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_identitas')
+                    ->whereIn('peserta_didik_id', $ids)
+                    ->whereIn('status_konfirmasi', ['sesuai', 'diverifikasi', 'disinkronkan_dapodik'])
+                    ->distinct()->count('peserta_didik_id');
+                $konfPerbaikan = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_identitas')
+                    ->whereIn('peserta_didik_id', $ids)
+                    ->where('status_konfirmasi', 'perlu_perbaikan')
+                    ->distinct()->count('peserta_didik_id');
+            }
+            $konfBelum = max(0, $totalSiswa - $konfSesuai - $konfPerbaikan);
+
             if (empty($ids) || !Table::exists('peserta_didik_berkas')) {
                 return [
                     'total' => $totalSiswa,
@@ -555,6 +570,9 @@ class VervalPdController extends Controller
                     'tidak_valid' => 0,
                     'uploaded' => 0,
                     'belum_upload' => $totalSiswa,
+                    'konf_sesuai' => $konfSesuai,
+                    'konf_perbaikan' => $konfPerbaikan,
+                    'konf_belum' => $konfBelum,
                 ];
             }
 
@@ -577,7 +595,11 @@ class VervalPdController extends Controller
                 'tidak_valid' => $tidakValid,
                 'uploaded' => $uploaded,
                 'belum_upload' => max(0, $totalSiswa - $uploaded),
+                'konf_sesuai' => $konfSesuai,
+                'konf_perbaikan' => $konfPerbaikan,
+                'konf_belum' => $konfBelum,
             ];
+
         }
 
         $totalSiswa = Table::exists('peserta_didik') ? \App\Models\PesertaDidik::count() : 0;
@@ -597,6 +619,19 @@ class VervalPdController extends Controller
                 ->count()
             : 0;
 
+        // Konfirmasi identitas (selaras dengan Home)
+        $konfSesuai = Table::exists('peserta_didik_identitas')
+            ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_identitas')
+                ->whereIn('status_konfirmasi', ['sesuai', 'diverifikasi', 'disinkronkan_dapodik'])
+                ->distinct()->count('peserta_didik_id')
+            : 0;
+        $konfPerbaikan = Table::exists('peserta_didik_identitas')
+            ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_identitas')
+                ->where('status_konfirmasi', 'perlu_perbaikan')
+                ->distinct()->count('peserta_didik_id')
+            : 0;
+        $konfBelum = max(0, $totalSiswa - $konfSesuai - $konfPerbaikan);
+
         return [
             'total' => $totalSiswa,
             'valid' => $valid,
@@ -604,6 +639,9 @@ class VervalPdController extends Controller
             'tidak_valid' => $tidakValid,
             'uploaded' => $uploaded,
             'belum_upload' => max(0, $totalSiswa - $uploaded),
+            'konf_sesuai' => $konfSesuai,
+            'konf_perbaikan' => $konfPerbaikan,
+            'konf_belum' => $konfBelum,
         ];
     }
 
