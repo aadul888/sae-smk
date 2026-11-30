@@ -109,9 +109,9 @@ class VervalPdController extends Controller
             $data['filterRombel'] = $this->filterRombelTidakAktif();
         } else {
             $data['berkasList'] = $this->queryService->getBerkasTab($request);
+            $data['filterRombel'] = $this->filterRombel();
         }
-        $data['stats'] = $this->berkasStats();
-        $data['filterRombel'] = $this->filterRombel();
+        $data['stats'] = $this->berkasStats($data['activeTab'] === 'tidak_aktif');
         $data['page'] = 'berkas';
         $data['isAdmin'] = $this->isAdmin($user);
 
@@ -537,8 +537,46 @@ class VervalPdController extends Controller
         ];
     }
 
-    protected function berkasStats(): array
+    protected function berkasStats(bool $tidakAktif = false): array
     {
+        if ($tidakAktif) {
+            if (!Table::exists('peserta_didik_tidak_aktif')) {
+                return ['total' => 0, 'valid' => 0, 'menunggu' => 0, 'tidak_valid' => 0, 'uploaded' => 0, 'belum_upload' => 0];
+            }
+
+            $ids = \Illuminate\Support\Facades\DB::table('peserta_didik_tidak_aktif')->pluck('peserta_didik_id')->all();
+            $totalSiswa = count($ids);
+
+            if (empty($ids) || !Table::exists('peserta_didik_berkas')) {
+                return [
+                    'total' => $totalSiswa,
+                    'valid' => 0,
+                    'menunggu' => 0,
+                    'tidak_valid' => 0,
+                    'uploaded' => 0,
+                    'belum_upload' => $totalSiswa,
+                ];
+            }
+
+            $uploaded = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                ->whereIn('peserta_didik_id', $ids)->distinct()->count('peserta_didik_id');
+            $menunggu = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                ->whereIn('peserta_didik_id', $ids)->where('status', 'menunggu')->distinct()->count('peserta_didik_id');
+            $tidakValid = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                ->whereIn('peserta_didik_id', $ids)->where('status', 'tidak_valid')->distinct()->count('peserta_didik_id');
+            $valid = (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')
+                ->whereIn('peserta_didik_id', $ids)->where('status', 'valid')->distinct()->count('peserta_didik_id');
+
+            return [
+                'total' => $totalSiswa,
+                'valid' => $valid,
+                'menunggu' => $menunggu,
+                'tidak_valid' => $tidakValid,
+                'uploaded' => $uploaded,
+                'belum_upload' => max(0, $totalSiswa - $uploaded),
+            ];
+        }
+
         $totalSiswa = Table::exists('peserta_didik') ? \App\Models\PesertaDidik::count() : 0;
         $uploaded = Table::exists('peserta_didik_berkas')
             ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->distinct()->count('peserta_didik_id')
