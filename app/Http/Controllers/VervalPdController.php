@@ -104,7 +104,11 @@ class VervalPdController extends Controller
         [$canCreate, $canRead, $canUpdate, $canDelete] = $this->permissions($user);
 
         $data = $this->pageData($request, 'berkas');
-        $data['berkasList'] = $this->queryService->getBerkasTab($request);
+        if ($data['activeTab'] === 'tidak_aktif') {
+            $data['berkasList'] = $this->queryService->getBerkasTabTidakAktif($request);
+        } else {
+            $data['berkasList'] = $this->queryService->getBerkasTab($request);
+        }
         $data['stats'] = $this->berkasStats();
         $data['filterRombel'] = $this->filterRombel();
         $data['page'] = 'berkas';
@@ -391,7 +395,8 @@ class VervalPdController extends Controller
         $perPageVal = $request->get('perPage', $request->get('per_page', '25'));
         $perPage = in_array($perPageVal, ['10', '15', '25', '50', '100'], true) ? (int) $perPageVal : 25;
 
-        $activeTab = $request->get('tab', 'data') === 'riwayat' ? 'riwayat' : 'data';
+        $tab = $request->get('tab', 'data');
+        $activeTab = in_array($tab, ['data', 'riwayat', 'tidak_aktif'], true) ? $tab : 'data';
 
         return [
             'activeTab' => $activeTab,
@@ -534,6 +539,9 @@ class VervalPdController extends Controller
     protected function berkasStats(): array
     {
         $totalSiswa = Table::exists('peserta_didik') ? \App\Models\PesertaDidik::count() : 0;
+        $uploaded = Table::exists('peserta_didik_berkas')
+            ? (int) \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->distinct()->count('peserta_didik_id')
+            : 0;
         $menunggu = Table::exists('peserta_didik_berkas')
             ? \Illuminate\Support\Facades\DB::table('peserta_didik_berkas')->where('status', 'menunggu')->distinct()->count('peserta_didik_id')
             : 0;
@@ -549,6 +557,8 @@ class VervalPdController extends Controller
             'valid' => $valid,
             'menunggu' => $menunggu,
             'tidak_valid' => $tidakValid,
+            'uploaded' => $uploaded,
+            'belum_upload' => max(0, $totalSiswa - $uploaded),
         ];
     }
 

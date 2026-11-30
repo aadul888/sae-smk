@@ -487,6 +487,92 @@ class KesiswaanQueryService
     }
 
     /**
+     * Data tab Berkas Siswa Tidak Aktif (dipakai Verval PD).
+     * Struktur sama dengan getBerkasTab agar partial tab-berkas bisa dipakai ulang.
+     */
+    public function getBerkasTabTidakAktif(Request $request): LengthAwarePaginator
+    {
+        $q = trim($request->get('q', ''));
+        $rombel = trim($request->get('rombel', ''));
+        $sort = in_array($request->get('sort'), ['nama', 'nisn', 'nipd', 'nama_rombel'], true) ? $request->get('sort') : 'nama';
+        $sortDir = $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
+
+        $perPageVal = $request->get('perPage', $request->get('per_page', '25'));
+        $perPage = in_array($perPageVal, ['10', '15', '25', '50', '100']) ? (int) $perPageVal : 25;
+
+        $query = DB::table('peserta_didik_tidak_aktif as pd')
+            ->select(
+                'pd.peserta_didik_id',
+                'pd.nama',
+                'pd.nisn',
+                'pd.nipd',
+                'pd.nik',
+                'pd.nama_rombel_terakhir as rombel_nama',
+                'pd.jenis_kelamin',
+                DB::raw('NULL as berkas_id'),
+                DB::raw('NULL as akta_kelahiran'),
+                DB::raw('NULL as kartu_keluarga'),
+                DB::raw('NULL as ijazah_smp'),
+                DB::raw('NULL as ktp_orang_tua'),
+                DB::raw('NULL as kip_pip'),
+                DB::raw('NULL as catatan_verifikasi'),
+                DB::raw('NULL as verified_by'),
+                DB::raw('NULL as verified_at'),
+                DB::raw('NULL as status_konfirmasi')
+            );
+
+        if ($q !== '') {
+            $query->where(function ($b) use ($q) {
+                $b->where('pd.nama', 'like', "%{$q}%")
+                  ->orWhere('pd.nisn', 'like', "%{$q}%")
+                  ->orWhere('pd.nipd', 'like', "%{$q}%")
+                  ->orWhere('pd.nik', 'like', "%{$q}%");
+            });
+        }
+        if ($rombel !== '') {
+            $query->where('pd.nama_rombel_terakhir', $rombel);
+        }
+
+        if ($request->has('sort')) {
+            if ($sort === 'nama') {
+                $query->orderByRaw("LOWER(TRIM(pd.nama)) {$sortDir}");
+            } elseif ($sort === 'nisn') {
+                $query->orderBy('pd.nisn', $sortDir);
+            } elseif ($sort === 'nipd') {
+                $query->orderBy('pd.nipd', $sortDir);
+            } elseif ($sort === 'nama_rombel') {
+                $query->orderBy('pd.nama_rombel_terakhir', $sortDir);
+            }
+        } else {
+            $query->orderBy('pd.nama', 'asc');
+        }
+
+        $berkasList = $query->paginate($perPage, ['*'], 'berkas_page')->withQueryString();
+
+        $pdIds = $berkasList->pluck('peserta_didik_id')->filter()->values()->all();
+        $uploadedBerkasMap = collect();
+        if (!empty($pdIds) && Table::exists('peserta_didik_berkas')) {
+            $uploadedBerkasMap = PesertaDidikBerkas::whereIn('peserta_didik_id', $pdIds)
+                ->get()
+                ->groupBy('peserta_didik_id');
+        }
+
+        foreach ($berkasList as $item) {
+            $item->rombel_nama = $item->rombel_nama ?: '-';
+            $item->foto_url = !empty($item->foto_path) ? null : null;
+            $studentFiles = $uploadedBerkasMap[$item->peserta_didik_id] ?? collect();
+            $item->files = $studentFiles->keyBy('jenis_berkas');
+            $item->total_uploaded = $studentFiles->count();
+            $item->valid_count = $studentFiles->where('status', 'valid')->count();
+            $item->tidak_valid_count = $studentFiles->where('status', 'tidak_valid')->count();
+            $item->menunggu_count = $studentFiles->where('status', 'menunggu')->count();
+            $item->status_konfirmasi = $item->status_konfirmasi ?: 'belum_konfirmasi';
+        }
+
+        return $berkasList;
+    }
+
+    /**
      * Data tab Usulan Perubahan Data (dipakai Verval PD).
      */
     public function getUsulanTab(Request $request): LengthAwarePaginator

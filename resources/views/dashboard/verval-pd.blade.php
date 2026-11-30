@@ -113,12 +113,21 @@
             </div>
         @elseif ($page === 'berkas')
             <div class="dash-stat-card">
-                <div class="dash-stat-icon" style="background: rgba(59,130,246,0.15); color: var(--primary, #3b82f6);">
-                    <i class="fas fa-users"></i>
+                <div class="dash-stat-icon" style="background: rgba(16,185,129,0.15); color: var(--success, #10b981);">
+                    <i class="fas fa-circle-check"></i>
                 </div>
                 <div class="dash-stat-info">
-                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['total'] ?? 0) }}</div>
-                    <div class="dash-stat-label">Total Peserta Didik</div>
+                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--success, #10b981);">{{ number_format($stats['valid'] ?? 0) }}</div>
+                    <div class="dash-stat-label">Sudah Upload & Valid</div>
+                </div>
+            </div>
+            <div class="dash-stat-card">
+                <div class="dash-stat-icon" style="background: rgba(148,163,184,0.15); color: var(--text-muted);">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                </div>
+                <div class="dash-stat-info">
+                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['belum_upload'] ?? 0) }}</div>
+                    <div class="dash-stat-label">Belum Upload Sama Sekali</div>
                 </div>
             </div>
             <div class="dash-stat-card">
@@ -128,15 +137,6 @@
                 <div class="dash-stat-info">
                     <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--warning, #f59e0b);">{{ number_format($stats['menunggu'] ?? 0) }}</div>
                     <div class="dash-stat-label">Menunggu Validasi</div>
-                </div>
-            </div>
-            <div class="dash-stat-card">
-                <div class="dash-stat-icon" style="background: rgba(16,185,129,0.15); color: var(--success, #10b981);">
-                    <i class="fas fa-circle-check"></i>
-                </div>
-                <div class="dash-stat-info">
-                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--success, #10b981);">{{ number_format($stats['valid'] ?? 0) }}</div>
-                    <div class="dash-stat-label">Berkas Valid</div>
                 </div>
             </div>
             <div class="dash-stat-card">
@@ -199,6 +199,12 @@
                 class="periode-nav-tab {{ $activeTab === 'riwayat' ? 'active' : '' }}">
                 <i class="fas fa-clock-rotate-left"></i> Riwayat
             </a>
+            @if ($page === 'berkas')
+                <a href="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'tidak_aktif']) }}"
+                    class="periode-nav-tab {{ $activeTab === 'tidak_aktif' ? 'active' : '' }}">
+                    <i class="fas fa-user-slash"></i> Tidak Aktif
+                </a>
+            @endif
         </div>
         <div class="periode-nav-mobile">
             <div class="periode-mobile-select-box" style="margin-bottom: 0;">
@@ -212,6 +218,11 @@
                     <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'riwayat']) }}" {{ $activeTab === 'riwayat' ? 'selected' : '' }}>
                         🕘 Riwayat Aktivitas
                     </option>
+                    @if ($page === 'berkas')
+                        <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'tidak_aktif']) }}" {{ $activeTab === 'tidak_aktif' ? 'selected' : '' }}>
+                            🚫 Berkas Siswa Tidak Aktif
+                        </option>
+                    @endif
                 </select>
             </div>
         </div>
@@ -219,7 +230,7 @@
 
     <!-- 4. Datatable Card -->
     <div class="card datatable-card-wrapper" id="tableDataContainer">
-        @if ($activeTab === 'data')
+        @if (in_array($activeTab, ['data', 'tidak_aktif']))
             <div class="datatable-toolbar">                <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
                     <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
                         <div class="toolbar-entries">
