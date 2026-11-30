@@ -117,12 +117,11 @@
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="dash-stat-info">
-                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['total'] ?? 0) }}</div>
-                    <div class="dash-stat-label">Konfirmasi</div>
+                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['konf_belum'] ?? 0) }}</div>
+                    <div class="dash-stat-label">Belum Konfirmasi</div>
                     <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; min-height: 16px; align-items: center;">
                         <span style="color: var(--success, #10b981);" title="Konfirmasi Sesuai"><i class="fas fa-circle-check"></i> {{ number_format($stats['konf_sesuai'] ?? 0) }}</span>
                         <span style="color: var(--warning, #f59e0b);" title="Perlu Perbaikan"><i class="fas fa-triangle-exclamation"></i> {{ number_format($stats['konf_perbaikan'] ?? 0) }}</span>
-                        <span title="Belum Konfirmasi"><i class="fas fa-clock"></i> {{ number_format($stats['konf_belum'] ?? 0) }}</span>
                     </div>
                 </div>
             </div>
@@ -131,13 +130,12 @@
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="dash-stat-info">
-                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['total'] ?? 0) }}</div>
-                    <div class="dash-stat-label">Berkas</div>
+                    <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['v_belum'] ?? 0) }}</div>
+                    <div class="dash-stat-label">Belum Upload</div>
                     <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap;">
                         <span style="color: var(--success, #10b981);" title="Valid"><i class="fas fa-circle-check"></i> {{ number_format($stats['v_valid'] ?? 0) }}</span>
                         <span style="color: var(--warning, #f59e0b);" title="Menunggu"><i class="fas fa-clock"></i> {{ number_format($stats['v_menunggu'] ?? 0) }}</span>
                         <span style="color: var(--danger, #ef4444);" title="Tidak Valid"><i class="fas fa-circle-xmark"></i> {{ number_format($stats['v_tidak_valid'] ?? 0) }}</span>
-                        <span title="Belum"><i class="fas fa-minus"></i> {{ number_format($stats['v_belum'] ?? 0) }}</span>
                     </div>
                 </div>
             </div>
