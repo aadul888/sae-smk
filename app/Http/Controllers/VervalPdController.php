@@ -106,6 +106,7 @@ class VervalPdController extends Controller
         $data = $this->pageData($request, 'berkas');
         if ($data['activeTab'] === 'tidak_aktif') {
             $data['berkasList'] = $this->queryService->getBerkasTabTidakAktif($request);
+            $data['filterRombel'] = $this->filterRombelTidakAktif();
         } else {
             $data['berkasList'] = $this->queryService->getBerkasTab($request);
         }
@@ -587,6 +588,17 @@ class VervalPdController extends Controller
         return \Illuminate\Support\Facades\DB::table('peserta_didik')
             ->whereNotNull('nama_rombel')->where('nama_rombel', '<>', '')
             ->distinct()->orderBy('nama_rombel')->pluck('nama_rombel');
+    }
+
+    protected function filterRombelTidakAktif(): \Illuminate\Support\Collection
+    {
+        if (!Table::exists('peserta_didik_tidak_aktif')) {
+            return collect();
+        }
+
+        return \Illuminate\Support\Facades\DB::table('peserta_didik_tidak_aktif')
+            ->whereNotNull('nama_rombel_terakhir')->where('nama_rombel_terakhir', '<>', '')
+            ->distinct()->orderBy('nama_rombel_terakhir')->pluck('nama_rombel_terakhir');
     }
 
     /** Ambil [create, read, update, delete] dari hak akses menu. */

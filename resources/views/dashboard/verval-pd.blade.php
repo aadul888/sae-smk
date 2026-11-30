@@ -193,11 +193,7 @@
         <div class="periode-nav-desktop">
             <a href="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'data']) }}"
                 class="periode-nav-tab {{ $activeTab === 'data' ? 'active' : '' }}">
-                <i class="fas fa-table-list"></i> Data
-            </a>
-            <a href="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'riwayat']) }}"
-                class="periode-nav-tab {{ $activeTab === 'riwayat' ? 'active' : '' }}">
-                <i class="fas fa-clock-rotate-left"></i> Riwayat
+                <i class="fas fa-table-list"></i> Aktif
             </a>
             @if ($page === 'berkas')
                 <a href="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'tidak_aktif']) }}"
@@ -205,6 +201,10 @@
                     <i class="fas fa-user-slash"></i> Tidak Aktif
                 </a>
             @endif
+            <a href="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'riwayat']) }}"
+                class="periode-nav-tab {{ $activeTab === 'riwayat' ? 'active' : '' }}">
+                <i class="fas fa-clock-rotate-left"></i> Riwayat
+            </a>
         </div>
         <div class="periode-nav-mobile">
             <div class="periode-mobile-select-box" style="margin-bottom: 0;">
@@ -213,16 +213,16 @@
                     onchange="if(this.value) window.location.href=this.value;"
                     style="font-size: var(--text-base, 0.875rem); height: 40px; border-radius: var(--radius-md, 8px);">
                     <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'data']) }}" {{ $activeTab === 'data' ? 'selected' : '' }}>
-                        📋 Data
-                    </option>
-                    <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'riwayat']) }}" {{ $activeTab === 'riwayat' ? 'selected' : '' }}>
-                        🕘 Riwayat Aktivitas
+                        📋 Aktif
                     </option>
                     @if ($page === 'berkas')
                         <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'tidak_aktif']) }}" {{ $activeTab === 'tidak_aktif' ? 'selected' : '' }}>
-                            🚫 Berkas Siswa Tidak Aktif
+                            🚫 Tidak Aktif
                         </option>
                     @endif
+                    <option value="{{ route('dashboard.verval-pd.' . $page, ['tab' => 'riwayat']) }}" {{ $activeTab === 'riwayat' ? 'selected' : '' }}>
+                        🕘 Riwayat
+                    </option>
                 </select>
             </div>
         </div>

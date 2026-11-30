@@ -533,6 +533,24 @@ class KesiswaanQueryService
             $query->where('pd.nama_rombel_terakhir', $rombel);
         }
 
+        if ($status !== '') {
+            if ($status === 'menunggu') {
+                $query->whereExists(function ($sq) {
+                    $sq->select(DB::raw(1))
+                        ->from('peserta_didik_berkas')
+                        ->whereColumn('peserta_didik_berkas.peserta_didik_id', 'pd.peserta_didik_id')
+                        ->where('peserta_didik_berkas.status', 'menunggu');
+                });
+            } elseif ($status === 'tidak_valid') {
+                $query->whereExists(function ($sq) {
+                    $sq->select(DB::raw(1))
+                        ->from('peserta_didik_berkas')
+                        ->whereColumn('peserta_didik_berkas.peserta_didik_id', 'pd.peserta_didik_id')
+                        ->where('peserta_didik_berkas.status', 'tidak_valid');
+                });
+            }
+        }
+
         if ($request->has('sort')) {
             if ($sort === 'nama') {
                 $query->orderByRaw("LOWER(TRIM(pd.nama)) {$sortDir}");
@@ -544,7 +562,34 @@ class KesiswaanQueryService
                 $query->orderBy('pd.nama_rombel_terakhir', $sortDir);
             }
         } else {
-            $query->orderBy('pd.nama', 'asc');
+            $query->orderByRaw("CASE
+                WHEN EXISTS (
+                    SELECT 1 FROM peserta_didik_berkas pdb
+                    WHERE pdb.peserta_didik_id = pd.peserta_didik_id
+                      AND pdb.status = 'menunggu'
+                ) THEN 1
+                WHEN EXISTS (
+                    SELECT 1 FROM peserta_didik_berkas pdb
+                    WHERE pdb.peserta_didik_id = pd.peserta_didik_id
+                      AND pdb.status = 'tidak_valid'
+                ) THEN 2
+                ELSE 3
+            END ASC")
+            ->orderByRaw("(
+                SELECT MAX(pdb.uploaded_at)
+                FROM peserta_didik_berkas pdb
+                WHERE pdb.peserta_didik_id = pd.peserta_didik_id
+                  AND pdb.file_path IS NOT NULL
+                  AND pdb.file_path <> ''
+            ) IS NULL ASC")
+            ->orderByRaw("(
+                SELECT MAX(pdb.uploaded_at)
+                FROM peserta_didik_berkas pdb
+                WHERE pdb.peserta_didik_id = pd.peserta_didik_id
+                  AND pdb.file_path IS NOT NULL
+                  AND pdb.file_path <> ''
+            ) ASC")
+            ->orderBy('pd.nama', 'asc');
         }
 
         $berkasList = $query->paginate($perPage, ['*'], 'berkas_page')->withQueryString();
