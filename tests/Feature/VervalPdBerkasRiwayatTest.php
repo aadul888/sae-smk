@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PesertaDidikBerkas;
 use App\Services\KesiswaanBerkasService;
 use App\Services\VervalPdBerkasRiwayatService;
+use App\Support\ActorLabel;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,7 @@ class VervalPdBerkasRiwayatTest extends TestCase
         $res = app(KesiswaanBerkasService::class)->verifikasiBerkasItem(
             new Request(['jenis_berkas' => 'kartu_keluarga', 'status' => 'valid']),
             $pdId,
-            ['nama' => 'Admin Uji'],
+            ['nama' => 'Bu Ani', 'role' => 'guru'],
             'Verval PD Berkas'
         );
 
@@ -63,6 +64,7 @@ class VervalPdBerkasRiwayatTest extends TestCase
         $this->assertSame('kartu_keluarga', $row->jenis_berkas);
         $this->assertSame('menunggu', $row->status_lama);
         $this->assertSame('valid', $row->status_baru);
+        $this->assertSame('Wali Kelas', $row->oleh_role, 'Peran pelaku harus tercatat agar jelas siapa yang memvalidasi.');
         $this->assertSame('kk.pdf', $row->file_name, 'Nama file harus ikut tercatat sebagai tanda berkas.');
 
         // Satu NISN = satu rangkaian riwayat.
@@ -90,7 +92,8 @@ class VervalPdBerkasRiwayatTest extends TestCase
             'Verval PD Berkas',
             null,
             'kartu-keluarga.pdf',
-            524288
+            524288,
+            'Administrasi Kesiswaan'
         );
 
         $res = $this->withSession(['user' => ['nama' => 'Administrator Uji', 'role' => 'admin']])
@@ -103,6 +106,7 @@ class VervalPdBerkasRiwayatTest extends TestCase
         $res->assertSee('peristiwa berkas');
         $res->assertSee('kartu-keluarga.pdf');
         $res->assertSee('512 KB');
+        $res->assertSee('Administrasi Kesiswaan');
     }
 
     public function test_riwayat_berkas_bisa_difilter_per_aksi(): void
@@ -120,5 +124,22 @@ class VervalPdBerkasRiwayatTest extends TestCase
 
         $verifikasi = $service->riwayatPerSiswa(new Request(['rq' => $nisn, 'raksi' => 'verifikasi']));
         $this->assertSame(1, $verifikasi->first()->total);
+    }
+
+    public function test_label_peran_pelaku_dikenali_dari_jenis_pengguna(): void
+    {
+        $this->assertSame('Administrator', ActorLabel::for(['role' => 'admin']));
+        $this->assertSame('Wali Kelas', ActorLabel::for(['role' => 'guru']));
+        $this->assertSame('Koordinator Kelas', ActorLabel::for([
+            'role' => 'peserta_didik',
+            'is_koordinator' => true,
+            'jabatan_koordinator' => 'Koordinator Kelas',
+        ]));
+        $this->assertSame('Peserta Didik', ActorLabel::for(['role' => 'peserta_didik']));
+        $this->assertSame('Administrasi Kesiswaan', ActorLabel::for([
+            'role' => 'tendik',
+            'mapel' => 'Staf Administrasi Kesiswaan (Urusan Kesiswaan)',
+        ]));
+        $this->assertSame('Administrasi Kesiswaan', ActorLabel::for(['role' => 'tendik']));
     }
 }

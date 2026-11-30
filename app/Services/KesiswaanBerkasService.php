@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 
+use App\Support\ActorLabel;
 use App\Support\Table;
 
 class KesiswaanBerkasService
@@ -61,6 +62,7 @@ class KesiswaanBerkasService
 
         $identitas = \App\Models\PesertaDidikIdentitas::getOrCreateFromPd($pd);
         $userName = is_array($user) ? ($user['nama'] ?? 'Administrator') : ($user->nama ?? 'Administrator');
+        $roleLabel = ActorLabel::for($user);
 
         $labelMap = [
             'belum_konfirmasi' => 'Belum Dikonfirmasi',
@@ -77,7 +79,7 @@ class KesiswaanBerkasService
 
         $identitas->status_konfirmasi = $status;
         $identitas->dikonfirmasi_pada = now();
-        $identitas->dikonfirmasi_oleh = $userName . ' (Administrator)';
+        $identitas->dikonfirmasi_oleh = $userName . ' (' . $roleLabel . ')';
         $identitas->terakhir_diubah_oleh = 'admin';
         if ($catatan !== null && $catatan !== '') {
             $identitas->catatan_kesiswaan = $catatan;
@@ -94,7 +96,10 @@ class KesiswaanBerkasService
             $catatan ?: null,
             $userName,
             $modul,
-            'Konfirmasi Identitas'
+            'Konfirmasi Identitas',
+            null,
+            null,
+            $roleLabel
         );
 
         if (class_exists(AdminAktivitas::class)) {
@@ -165,6 +170,7 @@ class KesiswaanBerkasService
         }
 
         $userName = is_array($user) ? ($user['nama'] ?? 'Administrator') : ($user->nama ?? 'Administrator');
+        $roleLabel = ActorLabel::for($user);
 
         // Riwayat PER SISWA: satu baris untuk tiap siswa yang benar-benar tereset.
         $riwayatRows = $affectedRows->map(function ($r) use ($affectedPdMap) {
@@ -182,7 +188,8 @@ class KesiswaanBerkasService
             $riwayatRows,
             "Reset konfirmasi {$scopeLabel} ke 'Belum Konfirmasi' oleh {$userName}.",
             $userName,
-            $modul
+            $modul,
+            $roleLabel
         );
 
         if (class_exists(AdminAktivitas::class)) {
@@ -297,12 +304,13 @@ class KesiswaanBerkasService
         }
 
         $userName = is_array($user) ? ($user['nama'] ?? 'Staf Kesiswaan') : ($user->nama ?? 'Staf Kesiswaan');
+        $roleLabel = ActorLabel::for($user);
 
         $statusLama = $berkas->status ?: null;
         $pd = PesertaDidik::where('peserta_didik_id', $id)->first();
 
         $berkas->status = $status;
-        $berkas->verified_by = $userName;
+        $berkas->verified_by = $userName . ' (' . $roleLabel . ')';
         $berkas->verified_at = now();
         $berkas->catatan_penolakan = $status === 'tidak_valid' ? ($catatan ?: $rekomendasi) : null;
         $berkas->rekomendasi_penolakan = $status === 'tidak_valid' ? $rekomendasi : null;
@@ -331,7 +339,8 @@ class KesiswaanBerkasService
             $modul,
             null,
             $berkas->file_name ?: null,
-            $berkas->file_size ? (int) $berkas->file_size : null
+            $berkas->file_size ? (int) $berkas->file_size : null,
+            $roleLabel
         );
 
         if (class_exists(AdminAktivitas::class)) {
@@ -397,12 +406,7 @@ class KesiswaanBerkasService
         $savedPath = $directory . '/' . $hasil['filename'];
 
         $userName = is_array($user) ? ($user['nama'] ?? 'Staf Kesiswaan') : ($user->nama ?? 'Staf Kesiswaan');
-        $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
-        $roleLabel = match ($role) {
-            'admin' => 'Administrator',
-            'tendik' => 'Tendik Kesiswaan',
-            default => 'Wali Kelas',
-        };
+        $roleLabel = ActorLabel::for($user);
 
         $berkas = PesertaDidikBerkas::updateOrCreate(
             [
@@ -448,7 +452,8 @@ class KesiswaanBerkasService
             $modul,
             null,
             $file->getClientOriginalName(),
-            (int) ($hasil['size'] ?? 0)
+            (int) ($hasil['size'] ?? 0),
+            $roleLabel
         );
 
         if (class_exists(AdminAktivitas::class)) {

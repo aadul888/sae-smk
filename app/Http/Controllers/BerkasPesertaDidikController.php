@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 
 
 use App\Http\Controllers\Concerns\ChecksAuthenticatedSession;
+use App\Support\ActorLabel;
 use App\Support\Table;
 
 class BerkasPesertaDidikController extends Controller
@@ -166,6 +167,7 @@ class BerkasPesertaDidikController extends Controller
         $pd = $ctx['pd'];
         $userName = $ctx['userName'];
         $userRole = $ctx['userRole'];
+        $actorLabel = ActorLabel::for(session('user'));
 
         if (!$pd) {
             return back()->with('error', 'Peserta didik tidak ditemukan.');
@@ -257,7 +259,7 @@ class BerkasPesertaDidikController extends Controller
                     'rekomendasi_penolakan' => null,
                     'verified_by' => null,
                     'verified_at' => null,
-                    'uploaded_by' => mb_substr($userName . ' (' . ucfirst($userRole) . ')', 0, 100),
+                    'uploaded_by' => mb_substr($userName . ' (' . $actorLabel . ')', 0, 100),
                     // Waktu unggah bergeser tiap ganti berkas → memindahkan siswa
                     // ke bawah antrean validasi (lihat KesiswaanQueryService::getBerkasTab).
                     'uploaded_at' => now(),
@@ -280,12 +282,13 @@ class BerkasPesertaDidikController extends Controller
                 'upload',
                 $existing->status ?? null,
                 'menunggu',
-                "File PDF \"{$file->getClientOriginalName()}\" diunggah oleh {$userName} (" . ucfirst($userRole) . '); menunggu verifikasi.',
+                "File PDF \"{$file->getClientOriginalName()}\" diunggah oleh {$userName} ({$actorLabel}); menunggu verifikasi.",
                 $userName,
                 'Berkas Peserta Didik',
                 null,
                 $file->getClientOriginalName(),
-                (int) ($hasil['size'] ?? 0)
+                (int) ($hasil['size'] ?? 0),
+                $actorLabel
             );
         } catch (\Throwable $e) {
             // Kesalahan pemrosesan berkas (jenis/konten ditolak, penyimpanan gagal,
@@ -379,6 +382,7 @@ class BerkasPesertaDidikController extends Controller
 
         $user = session('user');
         $userName = is_array($user) ? ($user['nama'] ?? ($user['name'] ?? 'Administrator')) : ($user->nama ?? ($user->name ?? 'Administrator'));
+        $actorLabel = ActorLabel::for($user);
         $pd = PesertaDidik::where('peserta_didik_id', $pdId)->first();
 
         // Riwayat PER SISWA: penghapusan dokumen tercatat pada NISN siswa.
@@ -388,12 +392,13 @@ class BerkasPesertaDidikController extends Controller
             'hapus',
             $berkas->status,
             null,
-            "Dokumen \"{$nama}\" dihapus oleh {$userName} (Administrator).",
+            "Dokumen \"{$nama}\" dihapus oleh {$userName} ({$actorLabel}).",
             $userName,
             'Berkas Peserta Didik',
             null,
             $berkas->file_name ?: null,
-            $berkas->file_size ? (int) $berkas->file_size : null
+            $berkas->file_size ? (int) $berkas->file_size : null,
+            $actorLabel
         );
 
         if (class_exists(AdminAktivitas::class)) {

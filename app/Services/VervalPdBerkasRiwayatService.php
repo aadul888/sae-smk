@@ -40,7 +40,8 @@ class VervalPdBerkasRiwayatService
         ?string $sumber = null,
         ?string $jenisLabel = null,
         ?string $fileName = null,
-        ?int $fileSize = null
+        ?int $fileSize = null,
+        ?string $olehRole = null
     ): void {
         if (!Table::exists(self::TABLE)) {
             return;
@@ -70,6 +71,7 @@ class VervalPdBerkasRiwayatService
             'status_baru' => $statusBaru,
             'catatan' => $catatan,
             'admin_name' => $oleh,
+            'oleh_role' => $olehRole,
             'sumber' => $sumber,
             'created_at' => now(),
             'updated_at' => now(),
@@ -81,7 +83,7 @@ class VervalPdBerkasRiwayatService
      *
      * @param iterable $pds  Koleksi objek dengan peserta_didik_id, nisn, nama.
      */
-    public function catatResetKonfirmasi(iterable $pds, string $catatan, ?string $oleh = null, ?string $sumber = null): void
+    public function catatResetKonfirmasi(iterable $pds, string $catatan, ?string $oleh = null, ?string $sumber = null, ?string $olehRole = null): void
     {
         if (!Table::exists(self::TABLE)) {
             return;
@@ -107,6 +109,7 @@ class VervalPdBerkasRiwayatService
                 'status_baru' => 'belum_konfirmasi',
                 'catatan' => $catatan,
                 'admin_name' => $oleh,
+                'oleh_role' => $olehRole,
                 'sumber' => $sumber,
                 'created_at' => $now,
                 'updated_at' => $now,

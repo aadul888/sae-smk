@@ -20,6 +20,17 @@
         'diverifikasi' => 'Diverifikasi',
         'disinkronkan_dapodik' => 'Tersinkron Dapodik',
     ];
+
+    // Peran pelaku → ikon + warna, agar jelas siapa yang memvalidasi.
+    $roleMeta = [
+        'Administrator' => ['fa-user-shield', '#7c3aed', 'rgba(124,58,237,0.12)'],
+        'Wali Kelas' => ['fa-chalkboard-user', '#0284c7', 'rgba(2,132,199,0.12)'],
+        'Koordinator Kelas' => ['fa-users-rectangle', '#0d9488', 'rgba(13,148,136,0.12)'],
+        'Administrasi Kesiswaan' => ['fa-user-tie', '#d97706', 'rgba(217,119,6,0.12)'],
+        'Peserta Didik' => ['fa-user-graduate', '#64748b', 'rgba(100,116,139,0.12)'],
+        'Orang Tua' => ['fa-user-group', '#64748b', 'rgba(100,116,139,0.12)'],
+    ];
+    $roleDefault = ['fa-user', 'var(--text-muted)', 'rgba(148,163,184,0.15)'];
 @endphp
 
 <div class="datatable-toolbar">
@@ -180,9 +191,22 @@
                                     {{ $ev->catatan ?: $aksiLabel }}
                                 </div>
 
-                                @if ($ev->admin_name)
-                                    <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">
-                                        <i class="fas fa-user-shield me-1"></i> oleh {{ $ev->admin_name }}
+                                @if ($ev->admin_name || $ev->oleh_role)
+                                    @php
+                                        $roleInfo = $roleMeta[$ev->oleh_role ?? ''] ?? $roleDefault;
+                                    @endphp
+                                    <div
+                                        style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 4px;">
+                                        <span>
+                                            <i class="fas fa-user-shield me-1"></i> oleh
+                                            <strong style="color: var(--text-color);">{{ $ev->admin_name ?: 'Pengguna' }}</strong>
+                                        </span>
+                                        @if ($ev->oleh_role)
+                                            <span class="badge"
+                                                style="background: {{ $roleInfo[2] }}; color: {{ $roleInfo[1] }}; font-size: var(--text-2xs, 0.6875rem); padding: 2px 8px; border-radius: var(--radius-pill, 999px); font-weight: 700;">
+                                                <i class="fas {{ $roleInfo[0] }} me-1"></i>{{ $ev->oleh_role }}
+                                            </span>
+                                        @endif
                                     </div>
                                 @endif
                             </div>
