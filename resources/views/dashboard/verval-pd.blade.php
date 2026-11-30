@@ -119,6 +119,8 @@
                 <div class="dash-stat-info">
                     <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem);">{{ number_format($stats['total'] ?? 0) }}</div>
                     <div class="dash-stat-label">Konfirmasi</div>
+                    <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; min-height: 16px; align-items: center;">
+                        <span style="color: var(--success, #10b981);" title="Konfirmasi Sesuai">{{ number_format($stats['konf_sesuai'] ?? 0) }}</span>
                         <span style="color: var(--warning, #f59e0b);" title="Perlu Perbaikan">{{ number_format($stats['konf_perbaikan'] ?? 0) }}</span>
                         <span title="Belum Konfirmasi">{{ number_format($stats['konf_belum'] ?? 0) }}</span>
                     </div>
@@ -146,6 +148,7 @@
                 <div class="dash-stat-info">
                     <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--warning, #f59e0b);">{{ number_format($stats['menunggu'] ?? 0) }}</div>
                     <div class="dash-stat-label">Menunggu Validasi</div>
+                    <div style="min-height: 16px; margin-top: 4px;"></div>
                 </div>
             </div>
             <div class="dash-stat-card">
@@ -155,6 +158,7 @@
                 <div class="dash-stat-info">
                     <div class="dash-stat-value" style="font-size: var(--text-2xl, 1.5rem); color: var(--danger, #ef4444);">{{ number_format($stats['tidak_valid'] ?? 0) }}</div>
                     <div class="dash-stat-label">Berkas Ditolak</div>
+                    <div style="min-height: 16px; margin-top: 4px;"></div>
                 </div>
             </div>
         @else
