@@ -418,16 +418,24 @@
                                                     default => 'Belum Diunggah',
                                                 };
                                             @endphp
-                                            <div class="berkas-chip berkas-chip--{{ $bClass }}"
+                                            <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;"
                                                 title="{{ $slot['title'] }}: {{ $bText }}">
-                                                <i class="fas {{ $bIcon }} berkas-chip-status-icon"></i>
+                                                <span style="display:inline-flex;align-items:center;justify-content:center;">
+                                                    <i class="fas {{ $bIcon }}"
+                                                        style="color:{{ $bClass === 'valid' ? 'var(--success, #10b981)' : ($bClass === 'tidak_valid' ? 'var(--danger, #ef4444)' : ($bClass === 'menunggu' ? 'var(--warning, #f59e0b)' : 'var(--text-muted)')) }};font-size:13px;"></i>
+                                                </span>
                                                 @if (!empty($bFile?->file_path))
                                                     <button type="button" class="btn-preview-pdf-inline berkas-chip-eye"
                                                         data-url="{{ route('dashboard.berkas.preview', $bFile->id) }}"
                                                         data-title="{{ $slot['title'] }} - {{ $item->nama }}"
-                                                        title="Lihat Dokumen PDF {{ $slot['title'] }}">
-                                                        <i class="fas fa-eye"></i>
+                                                        title="Lihat Dokumen PDF {{ $slot['title'] }}"
+                                                        style="width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--primary);cursor:pointer;">
+                                                        <i class="fas fa-eye" style="font-size:12px;"></i>
                                                     </button>
+                                                @elseif ($slot['isValid'] && empty($bFile))
+                                                    <i class="fas fa-check"
+                                                        style="color:var(--success, #10b981);font-size:12px;"
+                                                        title="Fisik Terverifikasi"></i>
                                                 @endif
                                             </div>
                                         @endforeach
