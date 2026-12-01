@@ -136,6 +136,11 @@
             <div style="padding: 40px; text-align: center; color: var(--text-muted);">
                 <i class="fas fa-chalkboard-user" style="font-size: var(--text-3xl, 2rem); opacity: 0.3; margin-bottom: 12px; display: block;\"></i>
                 <div style="font-weight: 700; font-size: var(--text-md, 1rem);">Belum ada kelas pada kriteria ini.</div>
+                @if (empty($kelasList))
+                    <div style="font-size: var(--text-xs, 0.75rem); margin-top: 6px;">
+                        Tahun kelulusan {{ $tahunLulus ?? '' }} belum memiliki data rombel. Pilih tahun lain pada filter di atas.
+                    </div>
+                @endif
             </div>
         @else
             {{-- Form Tabel Nilai Manual --}}
@@ -350,9 +355,9 @@ function syncModalImportParams() {
     const subSem = document.getElementById('modalImportSubSemester');
     const targetKelas = document.getElementById('modalImportTargetKelas');
 
-    const kId = selectKelas ? selectKelas.value : '{{ $kelasId }}';
-    const semVal = selectSem ? selectSem.value : '{{ $semester }}';
-    const kNama = (selectKelas && selectKelas.selectedOptions[0]) ? (selectKelas.selectedOptions[0].getAttribute('data-nama') || selectKelas.selectedOptions[0].textContent.trim()) : '{{ $kelas['nama'] }}';
+    const kId = selectKelas ? selectKelas.value : @json($kelasId);
+    const semVal = selectSem ? selectSem.value : @json((int) $semester);
+    const kNama = (selectKelas && selectKelas.selectedOptions[0]) ? (selectKelas.selectedOptions[0].getAttribute('data-nama') || selectKelas.selectedOptions[0].textContent.trim()) : @json($kelas['nama'] ?? '');
 
     if (hiddenKelas) hiddenKelas.value = kId;
     if (hiddenSem) hiddenSem.value = semVal;
