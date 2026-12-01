@@ -230,6 +230,7 @@
                                 <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Siswa</th>
                                 <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Aturan Dilanggar</th>
                                 <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; width: 180px;">Lokasi Kejadian</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; width: 90px;">Bukti Foto</th>
                                 <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; width: 90px;">Poin</th>
                                 <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; width: 140px; text-align: center;">Status</th>
                             </tr>
@@ -264,6 +265,27 @@
                                     <td style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);" data-label="Lokasi">
                                         <i class="fas fa-location-dot me-1"></i> {{ $item->tempat_kejadian }}
                                     </td>
+                                    <td style="padding: 12px 16px; text-align: center;" data-label="Bukti Foto">
+                                        @if ($item->foto_bukti)
+                                            <button type="button" class="btn-foto-bukti"
+                                                data-foto="{{ asset($item->foto_bukti) }}"
+                                                data-siswa="{{ $item->siswa?->nama }}"
+                                                data-aturan="{{ $item->aturan?->nama_aturan }}"
+                                                data-tanggal="{{ $item->tanggal_kejadian ? date('d/m/Y', strtotime($item->tanggal_kejadian)) : '-' }}"
+                                                data-lokasi="{{ $item->tempat_kejadian }}"
+                                                title="Klik untuk melihat foto bukti pelanggaran"
+                                                style="background: none; border: none; padding: 0; cursor: zoom-in; line-height: 0;">
+                                                <img src="{{ asset($item->foto_bukti) }}"
+                                                    alt="Foto bukti {{ $item->siswa?->nama }}"
+                                                    loading="lazy"
+                                                    style="width: 52px; height: 52px; object-fit: cover; border-radius: var(--radius-md, 8px); border: 2px solid rgba(239,68,68,0.35); box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                                            </button>
+                                        @else
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--radius-md, 8px); background: rgba(255,255,255,0.04); border: 1px dashed var(--border-color); color: var(--text-muted);" title="Tidak ada foto bukti">
+                                                <i class="fas fa-image" style="opacity: 0.4;"></i>
+                                            </span>
+                                        @endif
+                                    </td>
                                     <td style="padding: 12px 16px; text-align: center;" data-label="Poin">
                                         @if ($item->sanggah_status)
                                             <span style="text-decoration: line-through; font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">+{{ $item->poin }}</span>
@@ -289,7 +311,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" style="text-align: center; padding: 40px 16px; color: var(--text-muted);">
+                                    <td colspan="7" style="text-align: center; padding: 40px 16px; color: var(--text-muted);">
                                         <i class="fas fa-folder-open" style="font-size: var(--text-3xl, 2rem); opacity: 0.3; margin-bottom: 10px; display: block;"></i>
                                         Belum ada catatan pelanggaran siswa dari pos satpam.
                                     </td>
@@ -567,6 +589,34 @@
         'cetakRoute' => route('dashboard.keamanan.pelanggaran.cetak'),
         'modulJudul' => 'Pelanggaran Siswa',
     ])
+
+    {{-- Modal Preview Foto Bukti Pelanggaran --}}
+    <div id="modalFotoPelanggaran"
+        style="display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.78); z-index: 99999 !important; justify-content: center; align-items: center; padding: 20px;">
+        <div class="card" style="width: 100%; max-width: 640px; padding: 20px; border-radius: var(--radius-xl, 16px); background: var(--card-bg, #1e293b);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 14px;">
+                <div style="min-width: 0;">
+                    <h3 id="modalFotoPelanggaranTitle" style="font-size: var(--text-base, 1rem); font-weight: 800; margin: 0; color: var(--text-heading);">
+                        Foto Bukti Pelanggaran
+                    </h3>
+                    <div id="modalFotoPelanggaranMeta" style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 3px;"></div>
+                </div>
+                <button type="button" onclick="closeModalFotoPelanggaran()"
+                    style="background: none; border: none; font-size: var(--text-2xl, 1.5rem); line-height: 1; cursor: pointer; color: var(--text-muted);">&times;</button>
+            </div>
+            <div style="max-height: 70vh; overflow: auto; border-radius: var(--radius-md, 8px); background: #000; display: flex; align-items: center; justify-content: center;">
+                <img id="modalFotoPelanggaranImg" src="" alt="Foto Bukti Pelanggaran" style="max-width: 100%; max-height: 70vh; object-fit: contain; display: block;">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px;">
+                <a id="modalFotoPelanggaranOpen" href="#" target="_blank" rel="noopener" class="btn btn-outline"
+                    style="font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-up-right-from-square"></i> Buka di Tab Baru
+                </a>
+                <button type="button" class="btn btn-outline" onclick="closeModalFotoPelanggaran()"
+                    style="font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-md, 8px);">Tutup</button>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -766,6 +816,50 @@
                 document.getElementById('filterFormTatib').submit();
             });
         }
+
+        // Preview Foto Bukti Pelanggaran
+        const modalFoto = document.getElementById('modalFotoPelanggaran');
+        const modalFotoImg = document.getElementById('modalFotoPelanggaranImg');
+        const modalFotoTitle = document.getElementById('modalFotoPelanggaranTitle');
+        const modalFotoMeta = document.getElementById('modalFotoPelanggaranMeta');
+        const modalFotoOpen = document.getElementById('modalFotoPelanggaranOpen');
+
+        document.addEventListener('click', function (e) {
+            const btnFoto = e.target.closest('.btn-foto-bukti');
+            if (!btnFoto || !modalFoto || !modalFotoImg) return;
+
+            e.preventDefault();
+            const src = btnFoto.getAttribute('data-foto') || '';
+            const siswa = btnFoto.getAttribute('data-siswa') || 'Siswa';
+            const aturan = btnFoto.getAttribute('data-aturan') || '-';
+            const tanggal = btnFoto.getAttribute('data-tanggal') || '-';
+            const lokasi = btnFoto.getAttribute('data-lokasi') || '-';
+
+            modalFotoImg.src = src;
+            if (modalFotoTitle) modalFotoTitle.textContent = 'Foto Bukti: ' + siswa;
+            if (modalFotoMeta) modalFotoMeta.textContent = `${aturan} • ${tanggal} • ${lokasi}`;
+            if (modalFotoOpen) modalFotoOpen.href = src;
+            modalFoto.style.display = 'flex';
+        });
+
+        if (modalFoto) {
+            modalFoto.addEventListener('click', function (e) {
+                if (e.target === modalFoto) closeModalFotoPelanggaran();
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modalFoto && modalFoto.style.display === 'flex') {
+                closeModalFotoPelanggaran();
+            }
+        });
     });
+
+    function closeModalFotoPelanggaran() {
+        const modal = document.getElementById('modalFotoPelanggaran');
+        const img = document.getElementById('modalFotoPelanggaranImg');
+        if (modal) modal.style.display = 'none';
+        if (img) img.src = '';
+    }
 </script>
 @endpush

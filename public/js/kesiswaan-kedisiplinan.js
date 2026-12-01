@@ -843,5 +843,51 @@ document.addEventListener('DOMContentLoaded', function () {
 
         renderSelectedTatib();
     }
+
+    // Preview Foto Bukti Pelanggaran
+    const modalFoto = document.getElementById('modalFotoPelanggaran');
+    const modalFotoImg = document.getElementById('modalFotoPelanggaranImg');
+    const modalFotoTitle = document.getElementById('modalFotoPelanggaranTitle');
+    const modalFotoMeta = document.getElementById('modalFotoPelanggaranMeta');
+    const modalFotoOpen = document.getElementById('modalFotoPelanggaranOpen');
+
+    function closeModalFotoPelanggaran() {
+        if (modalFoto) modalFoto.style.display = 'none';
+        if (modalFotoImg) modalFotoImg.src = '';
+    }
+
+    document.addEventListener('click', function (e) {
+        const btnFoto = e.target.closest('.btn-foto-bukti');
+        if (!btnFoto || !modalFoto || !modalFotoImg) return;
+
+        e.preventDefault();
+        const src = btnFoto.getAttribute('data-foto') || '';
+        const siswa = btnFoto.getAttribute('data-siswa') || 'Siswa';
+        const aturan = btnFoto.getAttribute('data-aturan') || '-';
+        const tanggal = btnFoto.getAttribute('data-tanggal') || '-';
+        const lokasi = btnFoto.getAttribute('data-lokasi') || '-';
+
+        modalFotoImg.src = src;
+        if (modalFotoTitle) modalFotoTitle.textContent = 'Foto Bukti: ' + siswa;
+        if (modalFotoMeta) modalFotoMeta.textContent = aturan + ' • ' + tanggal + ' • ' + lokasi;
+        if (modalFotoOpen) modalFotoOpen.href = src;
+        modalFoto.style.display = 'flex';
+    });
+
+    document.querySelectorAll('.close-modal-foto').forEach(function (btn) {
+        btn.addEventListener('click', closeModalFotoPelanggaran);
+    });
+
+    if (modalFoto) {
+        modalFoto.addEventListener('click', function (e) {
+            if (e.target === modalFoto) closeModalFotoPelanggaran();
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalFoto && modalFoto.style.display === 'flex') {
+            closeModalFotoPelanggaran();
+        }
+    });
 });
 

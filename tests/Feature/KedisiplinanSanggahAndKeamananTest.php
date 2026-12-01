@@ -171,6 +171,81 @@ class KedisiplinanSanggahAndKeamananTest extends TestCase
         $this->assertDatabaseMissing('kedisiplinan_pelanggaran', ['id' => $pelanggaran->id]);
     }
 
+    public function test_foto_bukti_thumbnail_renders_on_pelanggaran_tables(): void
+    {
+        $tatib = KedisiplinanTataTertib::first();
+        $siswa = PesertaDidik::first();
+        if (!$tatib || !$siswa) {
+            $this->markTestSkipped('Tatib or siswa not available.');
+        }
+
+        $fotoPath = 'uploads/keamanan/pelanggaran/uji-bukti-pelanggaran.jpg';
+
+        $aktif = KedisiplinanPelanggaran::create([
+            'peserta_didik_id' => $siswa->peserta_didik_id,
+            'tata_tertib_id' => $tatib->id,
+            'tanggal_kejadian' => date('Y-m-d'),
+            'tempat_kejadian' => 'Pos Gerbang Uji',
+            'poin' => 10,
+            'status_tindak_lanjut' => 'pending',
+            'foto_bukti' => $fotoPath,
+        ]);
+
+        $selesai = KedisiplinanPelanggaran::create([
+            'peserta_didik_id' => $siswa->peserta_didik_id,
+            'tata_tertib_id' => $tatib->id,
+            'tanggal_kejadian' => date('Y-m-d'),
+            'tempat_kejadian' => 'Kantin Uji',
+            'poin' => 10,
+            'status_tindak_lanjut' => 'selesai',
+            'foto_bukti' => $fotoPath,
+        ]);
+
+        $fotoUrl = asset($fotoPath);
+
+        // Keamanan pelanggaran tab
+        $this->withSession([
+            'user' => [
+                'id' => 1,
+                'role' => 'admin',
+                'nama' => 'Pak Joko Satpam',
+                'permissions' => ['menu_keamanan' => ['read' => true]],
+            ],
+        ])->get(route('dashboard.keamanan.pelanggaran.index'))
+            ->assertStatus(200)
+            ->assertSee('btn-foto-bukti', false)
+            ->assertSee($fotoUrl, false);
+
+        // Kesiswaan tab poin
+        $this->withSession([
+            'user' => [
+                'id' => 1,
+                'role' => 'admin',
+                'nama' => 'Guru BK Tester',
+                'permissions' => ['menu_kesiswaan_kedisiplinan' => ['read' => true]],
+            ],
+        ])->get(route('dashboard.kesiswaan.kedisiplinan.index', ['tab' => 'poin']))
+            ->assertStatus(200)
+            ->assertSee('btn-foto-bukti', false)
+            ->assertSee($fotoUrl, false);
+
+        // Kesiswaan tab riwayat
+        $this->withSession([
+            'user' => [
+                'id' => 1,
+                'role' => 'admin',
+                'nama' => 'Guru BK Tester',
+                'permissions' => ['menu_kesiswaan_kedisiplinan' => ['read' => true]],
+            ],
+        ])->get(route('dashboard.kesiswaan.kedisiplinan.index', ['tab' => 'riwayat']))
+            ->assertStatus(200)
+            ->assertSee('btn-foto-bukti', false)
+            ->assertSee($fotoUrl, false);
+
+        $aktif->delete();
+        $selesai->delete();
+    }
+
     public function test_keamanan_pelanggaran_tata_tertib_tab_readonly(): void
     {
         $session = [

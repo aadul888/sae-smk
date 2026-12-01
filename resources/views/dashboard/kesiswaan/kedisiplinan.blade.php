@@ -564,21 +564,40 @@
                                     <div style="font-size: var(--text-2xs, 0.7rem); color: var(--text-muted);">{{ $selisihHari }} hari lalu</div>
                                 </td>
                                 <td style="padding: 12px 16px; font-size: var(--text-base, 0.875rem);" data-label="Pelanggaran">
-                                    <strong>{{ $item->aturan?->nama_aturan ?: 'Pelanggaran Khusus' }}</strong>
-                                    @if ($item->aturan?->tingkat)
-                                        <span class="badge {{ $item->aturan->tingkat === 'berat' ? 'badge-danger' : ($item->aturan->tingkat === 'sedang' ? 'badge-warning' : 'badge-success') }}" style="font-size: var(--text-2xs, 0.65rem); margin-left: 4px;">
-                                            {{ strtoupper($item->aturan->tingkat) }}
-                                        </span>
-                                    @endif
-                                    @if ($item->aturan?->sanksi_rekomendasi)
-                                        <div style="font-size: var(--text-xs, 0.75rem); color: #059669; margin-top: 2px;">
-                                            <i class="fas fa-hand-holding-hand me-1"></i>Sanksi: {{ $item->aturan->sanksi_rekomendasi }}
+                                    <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                        @if ($item->foto_bukti)
+                                            <button type="button" class="btn-foto-bukti"
+                                                data-foto="{{ asset($item->foto_bukti) }}"
+                                                data-siswa="{{ $item->siswa?->nama }}"
+                                                data-aturan="{{ $item->aturan?->nama_aturan }}"
+                                                data-tanggal="{{ $item->tanggal_kejadian ? date('d/m/Y', strtotime($item->tanggal_kejadian)) : '-' }}"
+                                                data-lokasi="{{ $item->tempat_kejadian ?: '-' }}"
+                                                title="Klik untuk melihat foto bukti pelanggaran"
+                                                style="background: none; border: none; padding: 0; cursor: zoom-in; line-height: 0; flex-shrink: 0;">
+                                                <img src="{{ asset($item->foto_bukti) }}"
+                                                    alt="Foto bukti {{ $item->siswa?->nama }}"
+                                                    loading="lazy"
+                                                    style="width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-md, 8px); border: 2px solid rgba(239,68,68,0.35); box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                                            </button>
+                                        @endif
+                                        <div style="min-width: 0;">
+                                            <strong>{{ $item->aturan?->nama_aturan ?: 'Pelanggaran Khusus' }}</strong>
+                                            @if ($item->aturan?->tingkat)
+                                                <span class="badge {{ $item->aturan->tingkat === 'berat' ? 'badge-danger' : ($item->aturan->tingkat === 'sedang' ? 'badge-warning' : 'badge-success') }}" style="font-size: var(--text-2xs, 0.65rem); margin-left: 4px;">
+                                                    {{ strtoupper($item->aturan->tingkat) }}
+                                                </span>
+                                            @endif
+                                            @if ($item->aturan?->sanksi_rekomendasi)
+                                                <div style="font-size: var(--text-xs, 0.75rem); color: #059669; margin-top: 2px;">
+                                                    <i class="fas fa-hand-holding-hand me-1"></i>Sanksi: {{ $item->aturan->sanksi_rekomendasi }}
+                                                </div>
+                                            @endif
+                                            @if ($item->keterangan)
+                                                <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">Ket:
+                                                    {{ $item->keterangan }}</div>
+                                            @endif
                                         </div>
-                                    @endif
-                                    @if ($item->keterangan)
-                                        <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">Ket:
-                                            {{ $item->keterangan }}</div>
-                                    @endif
+                                    </div>
                                 </td>
                                 <td style="padding: 12px 16px; text-align: center;" data-label="Poin">
                                     <div style="font-weight: 800; color: var(--danger, #ef4444); font-size: var(--text-lg, 1.125rem);">
@@ -736,16 +755,35 @@
                                     @endif
                                 </td>
                                 <td style="padding: 12px 16px; font-size: var(--text-base, 0.875rem);" data-label="Pelanggaran">
-                                    <strong>{{ $item->aturan?->nama_aturan ?: 'Pelanggaran Khusus' }}</strong>
-                                    @if ($item->aturan?->tingkat)
-                                        <span class="badge {{ $item->aturan->tingkat === 'berat' ? 'badge-danger' : ($item->aturan->tingkat === 'sedang' ? 'badge-warning' : 'badge-success') }}" style="font-size: var(--text-2xs, 0.65rem); margin-left: 4px;">
-                                            {{ strtoupper($item->aturan->tingkat) }}
-                                        </span>
-                                    @endif
-                                    @if ($item->keterangan)
-                                        <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">Ket:
-                                            {{ $item->keterangan }}</div>
-                                    @endif
+                                    <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                        @if ($item->foto_bukti)
+                                            <button type="button" class="btn-foto-bukti"
+                                                data-foto="{{ asset($item->foto_bukti) }}"
+                                                data-siswa="{{ $item->siswa?->nama }}"
+                                                data-aturan="{{ $item->aturan?->nama_aturan }}"
+                                                data-tanggal="{{ $item->tanggal_kejadian ? date('d/m/Y', strtotime($item->tanggal_kejadian)) : '-' }}"
+                                                data-lokasi="{{ $item->tempat_kejadian ?: '-' }}"
+                                                title="Klik untuk melihat foto bukti pelanggaran"
+                                                style="background: none; border: none; padding: 0; cursor: zoom-in; line-height: 0; flex-shrink: 0;">
+                                                <img src="{{ asset($item->foto_bukti) }}"
+                                                    alt="Foto bukti {{ $item->siswa?->nama }}"
+                                                    loading="lazy"
+                                                    style="width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-md, 8px); border: 2px solid rgba(239,68,68,0.35); box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                                            </button>
+                                        @endif
+                                        <div style="min-width: 0;">
+                                            <strong>{{ $item->aturan?->nama_aturan ?: 'Pelanggaran Khusus' }}</strong>
+                                            @if ($item->aturan?->tingkat)
+                                                <span class="badge {{ $item->aturan->tingkat === 'berat' ? 'badge-danger' : ($item->aturan->tingkat === 'sedang' ? 'badge-warning' : 'badge-success') }}" style="font-size: var(--text-2xs, 0.65rem); margin-left: 4px;">
+                                                    {{ strtoupper($item->aturan->tingkat) }}
+                                                </span>
+                                            @endif
+                                            @if ($item->keterangan)
+                                                <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">Ket:
+                                                    {{ $item->keterangan }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
                                 <td style="padding: 12px 16px; text-align: center;" data-label="Poin Netto">
                                     @if ($item->sanggah_status)
@@ -1890,6 +1928,36 @@
             <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" class="btn btn-outline close-modal" data-target="#modalDetailSanggah"
                     style="border-radius: var(--radius-md, 8px);">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Preview Foto Bukti Pelanggaran --}}
+    <div id="modalFotoPelanggaran" class="modal-backdrop"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 99999 !important; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 20px;">
+        <div class="card" style="width: 100%; max-width: 640px; padding: 20px; border-radius: var(--radius-xl, 16px); margin: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 14px;">
+                <div style="min-width: 0;">
+                    <h3 id="modalFotoPelanggaranTitle" style="font-size: var(--text-base, 1rem); font-weight: 800; margin: 0; color: var(--text-color);">
+                        Foto Bukti Pelanggaran
+                    </h3>
+                    <div id="modalFotoPelanggaranMeta" style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 3px;"></div>
+                </div>
+                <button type="button" class="close-modal-foto"
+                    style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: var(--text-2xl, 1.5rem); line-height: 1; padding: 0;" aria-label="Tutup">
+                    &times;
+                </button>
+            </div>
+            <div style="max-height: 70vh; overflow: auto; border-radius: var(--radius-md, 8px); background: #000; display: flex; align-items: center; justify-content: center;">
+                <img id="modalFotoPelanggaranImg" src="" alt="Foto Bukti Pelanggaran" style="max-width: 100%; max-height: 70vh; object-fit: contain; display: block;">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px;">
+                <a id="modalFotoPelanggaranOpen" href="#" target="_blank" rel="noopener" class="btn btn-outline"
+                    style="font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-up-right-from-square"></i> Buka di Tab Baru
+                </a>
+                <button type="button" class="btn btn-outline close-modal-foto"
+                    style="font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-md, 8px);">Tutup</button>
             </div>
         </div>
     </div>
