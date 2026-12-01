@@ -340,12 +340,24 @@ class SuratMasukController extends Controller
     /**
      * Cetak Lembar Disposisi Resmi Ber-Kop Sekolah
      */
-    public function cetakDisposisi($id)
+    public function cetakDisposisi(Request $request, $id)
     {
         $surat = Persuratan::where('jenis_surat', 'masuk')->findOrFail($id);
-        $disposisi = PersuratanDisposisi::where('persuratan_id', $id)->orderByDesc('id')->get();
         $sekolah = DB::table('sekolah')->first();
         $sekolahMeta = \App\Models\SekolahMeta::first();
+
+        $orientasi = in_array(strtolower($request->get('orientasi', 'portrait')), ['portrait', 'landscape'])
+            ? strtolower($request->get('orientasi', 'portrait'))
+            : 'portrait';
+
+        // Ambil data disposisi terakhir (view mengharapkan satu model, bukan collection)
+        $disposisi = PersuratanDisposisi::where('persuratan_id', $surat->id)->orderByDesc('id')->first();
+
+        $disposisiTujuan = $disposisi ? explode(',', (string) $disposisi->disposisi_ke) : [];
+        $disposisiTujuan = array_map('trim', $disposisiTujuan);
+        $disposisiTujuanLain = $disposisi?->disposisi_ke;
+        $disposisiInstruksi = $disposisi?->instruksi ?: 'Tanggapi / Tindak Lanjuti';
+        $disposisiCatatan = $disposisi?->catatan;
 
         $kepsek = DB::table('gtk')
             ->where(function ($q) {
@@ -354,16 +366,30 @@ class SuratMasukController extends Controller
             })
             ->first();
 
+        $kepalaTas = DB::table('ptk_tugas_tambahan as ptt')
+            ->join('ref_tugas_tambahan as rtt', 'ptt.tugas_tambahan_id', '=', 'rtt.id')
+            ->join('gtk', 'ptt.ptk_id', '=', 'gtk.ptk_id')
+            ->where('rtt.kode', 'KEPALA_TAS')
+            ->where('ptt.is_active', true)
+            ->select('gtk.nama', 'gtk.nip', 'gtk.nuptk')
+            ->first();
+
         $docId = 'SAE-DISP-' . $surat->id;
         $qrVerifyUrl = url('/v/doc/' . $docId);
         $qrUri = \App\Services\QrCodeService::generateDataUri($qrVerifyUrl, 140, 1);
 
         return view('dashboard.persuratan.cetak-disposisi', compact(
             'surat',
-            'disposisi',
             'sekolah',
             'sekolahMeta',
+            'orientasi',
+            'disposisi',
+            'disposisiTujuan',
+            'disposisiTujuanLain',
+            'disposisiInstruksi',
+            'disposisiCatatan',
             'kepsek',
+            'kepalaTas',
             'docId',
             'qrUri'
         ));

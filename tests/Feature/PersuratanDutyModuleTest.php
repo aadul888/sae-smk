@@ -227,6 +227,63 @@ class PersuratanDutyModuleTest extends TestCase
         }
     }
 
+    public function test_cetak_disposisi_surat_masuk_tidak_error_dan_menampilkan_instruksi(): void
+    {
+        $admin = [
+            'id' => 'admin-disp-01',
+            'pengguna_id' => 'admin-disp-01',
+            'username' => 'admin',
+            'nama' => 'Administrator Sistem',
+            'role' => 'admin',
+        ];
+
+        $surat = Persuratan::create([
+            'nomor_surat'     => 'TEST/DISP/0001',
+            'kode_indeks'     => 'TU.01',
+            'jenis_surat'     => 'masuk',
+            'perihal'         => 'Undangan Rapat Koordinasi Dinas',
+            'pengirim_asal'   => 'Dinas Pendidikan Provinsi',
+            'tujuan_penerima' => 'Kepala Sekolah',
+            'tanggal_surat'   => '2026-11-20',
+            'tanggal_diterima' => '2026-11-21',
+            'status'          => 'diproses',
+            'keterangan'      => 'Mohon dihadiri tepat waktu.',
+        ]);
+
+        try {
+            \App\Models\PersuratanDisposisi::create([
+                'persuratan_id'    => $surat->id,
+                'disposisi_dari'   => 'Kepala Sekolah',
+                'disposisi_ke'     => 'Waka Kurikulum, Kepala TAS',
+                'instruksi'        => 'Koordinasikan',
+                'catatan'          => 'Mohon ditindaklanjuti segera.',
+                'tanggal_disposisi' => '2026-11-22',
+                'status'           => 'diproses',
+            ]);
+
+            $res = $this->withSession(['user' => $admin])
+                ->get(route('dashboard.persuratan.masuk.disposisi.cetak', $surat->id));
+
+            $res->assertStatus(200);
+            $res->assertSee('LEMBAR DISPOSISI SURAT DINAS', false);
+            $res->assertSee('Mohon ditindaklanjuti segera.', false);
+            $res->assertSee('Waka Kurikulum', false);
+            $res->assertSee('data:image/svg+xml;base64,', false);
+
+            $resLandscape = $this->withSession(['user' => $admin])
+                ->get(route('dashboard.persuratan.masuk.disposisi.cetak', [
+                    'id' => $surat->id,
+                    'orientasi' => 'landscape',
+                ]));
+
+            $resLandscape->assertStatus(200);
+            $resLandscape->assertSee('Format A4 Landscape', false);
+        } finally {
+            \App\Models\PersuratanDisposisi::where('persuratan_id', $surat->id)->delete();
+            $surat->delete();
+        }
+    }
+
     public function test_cetak_spt_menghasilkan_tiga_halaman_spt_sppd_laporan(): void
     {
         $admin = [
