@@ -515,7 +515,7 @@
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-pen"></i></span>
                             <span class="nav-label">Perubahan</span>
                         </a>
-                        <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
+                        <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi', 'ctx' => 'verval-pd']) }}"
                             class="dash-nav-sublink {{ $isVervalPdMutasiActive ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-arrow-right-arrow-left"></i></span>
                             <span class="nav-label">Mutasi</span>

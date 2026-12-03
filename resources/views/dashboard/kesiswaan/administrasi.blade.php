@@ -87,22 +87,28 @@
     </div>
 
     <!-- 3. Navigation Tabs Wrapper -->
-    <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
-        <div class="periode-nav-desktop">
-            <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']) }}"
-                class="periode-nav-tab {{ $activeTab === 'klaper' ? 'active' : '' }}">
-                <i class="fas fa-address-book"></i> Buku Klaper
-            </a>
-            <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
-                class="periode-nav-tab {{ $activeTab === 'mutasi' ? 'active' : '' }}">
-                <i class="fas fa-right-left"></i> Mutasi Siswa
-            </a>
-            <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'kelulusan']) }}"
-                class="periode-nav-tab {{ $activeTab === 'kelulusan' ? 'active' : '' }}">
-                <i class="fas fa-graduation-cap"></i> Kelulusan &amp; SKL
-            </a>
+    @php
+        // Dibuka dari submenu Verval PD: hanya tab Mutasi yang ditampilkan.
+        $vervalPdMutasiOnly = $activeTab === 'mutasi' && request('ctx') === 'verval-pd';
+    @endphp
+    @unless ($vervalPdMutasiOnly)
+        <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
+            <div class="periode-nav-desktop">
+                <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']) }}"
+                    class="periode-nav-tab {{ $activeTab === 'klaper' ? 'active' : '' }}">
+                    <i class="fas fa-address-book"></i> Buku Klaper
+                </a>
+                <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
+                    class="periode-nav-tab {{ $activeTab === 'mutasi' ? 'active' : '' }}">
+                    <i class="fas fa-right-left"></i> Mutasi Siswa
+                </a>
+                <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'kelulusan']) }}"
+                    class="periode-nav-tab {{ $activeTab === 'kelulusan' ? 'active' : '' }}">
+                    <i class="fas fa-graduation-cap"></i> Kelulusan &amp; SKL
+                </a>
+            </div>
         </div>
-    </div>
+    @endunless
 
     <!-- 4. Content Sesuai Tab Aktif -->
     @if ($activeTab === 'klaper')
@@ -278,7 +284,7 @@
                         </div>
 
                         @if (!empty($q))
-                            <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
+                            <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi'] + (request('ctx') ? ['ctx' => request('ctx')] : [])) }}"
                                 class="btn btn-outline btn-reset-filter"
                                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
                                 title="Reset filter" data-live-reset>
