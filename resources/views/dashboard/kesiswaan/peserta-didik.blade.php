@@ -212,6 +212,9 @@
             <a href="{{ route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']) }}"
                 class="periode-nav-tab {{ $activeTab === 'berkas' ? 'active' : '' }}">
                 <i class="fas fa-folder-open"></i> Berkas
+                @if (($nb = \App\Services\SystemNotificationService::badgeCount(session('user'), route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']))) > 0)
+                    <span class="badge badge-danger" style="margin-left: 6px;">{{ $nb }}</span>
+                @endif
             </a>
             <a href="{{ route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'alumni']) }}"
                 class="periode-nav-tab {{ $activeTab === 'alumni' ? 'active' : '' }}">

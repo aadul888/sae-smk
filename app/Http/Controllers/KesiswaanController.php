@@ -11,6 +11,7 @@ use App\Models\Persuratan;
 use App\Models\PesertaDidik;
 use App\Models\PesertaDidikTidakAktif;
 use App\Models\RolePermission;
+use App\Services\MutasiNotificationService;
 use App\Services\PersuratanHddService;
 use App\Services\QrCodeService;
 use Carbon\Carbon;
@@ -327,6 +328,8 @@ class KesiswaanController extends Controller
         KesiswaanBukuKlaper::where('peserta_didik_id', $siswa->peserta_didik_id)
             ->update(['status_klaper' => 'mutasi_keluar']);
 
+        MutasiNotificationService::notifySuratPenerimaan($mutasi, $user);
+
         return response()->json([
             'status' => 'success',
             'message' => "Catatan mutasi a.n {$siswa->nama} berhasil disimpan dan otomatis dicatat di Surat Masuk persuratan.",
@@ -428,6 +431,8 @@ class KesiswaanController extends Controller
         $mutasi->status_proses = 'selesai';
         $mutasi->save();
 
+        MutasiNotificationService::notifySuratDapodik($mutasi, $user);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Surat mutasi Dapodik berhasil diunggah, nomor surat keluar resmi diterbitkan, dan otomatis dicatat di Surat Keluar.',
@@ -507,6 +512,12 @@ class KesiswaanController extends Controller
 
         $mutasi->save();
 
+        if ($jenis === 'dapodik') {
+            MutasiNotificationService::notifySuratDapodik($mutasi, $user, 'diperbarui');
+        } else {
+            MutasiNotificationService::notifySuratPenerimaan($mutasi, $user, 'diperbarui');
+        }
+
         AdminAktivitas::recordCrud(
             'UPDATE',
             'Unggah Berkas Mutasi: ' . ($jenis === 'dapodik' ? 'Surat Dapodik' : 'Surat Penerimaan'),
@@ -549,6 +560,9 @@ class KesiswaanController extends Controller
         ]);
 
         $mutasi = KesiswaanMutasi::findOrFail($id);
+
+        $uploadedS1 = $request->hasFile('file_surat_penerimaan') && $request->file('file_surat_penerimaan')->isValid();
+        $uploadedS2 = $request->hasFile('file_surat_mutasi') && $request->file('file_surat_mutasi')->isValid();
 
         $mutasi->jenis_mutasi           = $validated['jenis_mutasi'];
         $mutasi->tanggal_mutasi         = $validated['tanggal_mutasi'];
@@ -622,6 +636,13 @@ class KesiswaanController extends Controller
         }
 
         $mutasi->save();
+
+        if ($uploadedS1) {
+            MutasiNotificationService::notifySuratPenerimaan($mutasi, $user, 'diperbarui');
+        }
+        if ($uploadedS2) {
+            MutasiNotificationService::notifySuratDapodik($mutasi, $user, 'diperbarui');
+        }
 
         return response()->json([
             'status'  => 'success',

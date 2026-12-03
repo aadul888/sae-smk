@@ -90,6 +90,7 @@
     @php
         // Dibuka dari submenu Verval PD: hanya tab Mutasi yang ditampilkan.
         $vervalPdMutasiOnly = $activeTab === 'mutasi' && request('ctx') === 'verval-pd';
+        $mutasiNotifCount = \App\Services\MutasiNotificationService::unreadCount(session('user'));
     @endphp
     @unless ($vervalPdMutasiOnly)
         <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
@@ -97,10 +98,16 @@
                 <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']) }}"
                     class="periode-nav-tab {{ $activeTab === 'klaper' ? 'active' : '' }}">
                     <i class="fas fa-address-book"></i> Buku Klaper
+                    @if (($nb = \App\Services\SystemNotificationService::badgeCount(session('user'), route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']))) > 0)
+                        <span class="badge badge-danger" style="margin-left: 6px;">{{ $nb }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
                     class="periode-nav-tab {{ $activeTab === 'mutasi' ? 'active' : '' }}">
                     <i class="fas fa-right-left"></i> Mutasi Siswa
+                    @if ($mutasiNotifCount > 0)
+                        <span class="badge badge-danger" style="margin-left: 6px; font-size: var(--text-2xs, 11px); padding: 2px 6px; border-radius: 999px; vertical-align: middle;">{{ $mutasiNotifCount }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'kelulusan']) }}"
                     class="periode-nav-tab {{ $activeTab === 'kelulusan' ? 'active' : '' }}">

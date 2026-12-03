@@ -34,28 +34,16 @@
         ? route($routeName)
         : $fallback;
 
-    // Badge notifikasi sidebar: jumlah item belum dibaca per URL menu tujuan
-    $notifUnreadPaths = collect();
-    try {
-        $notifData = \App\Services\SystemNotificationService::getSystemNotifications($user);
-        $notifUnreadPaths = collect($notifData['items'] ?? [])
-            ->reject(fn($n) => !empty($n->is_read))
-            ->map(fn($n) => rtrim((string) parse_url($n->url ?? '', PHP_URL_PATH), '/'))
-            // Buang path root/dashboard agar badge tidak bocor ke semua menu
-            ->filter(fn($path) => substr_count(ltrim($path, '/'), '/') >= 1)
-            ->countBy();
-    } catch (\Throwable $e) {
-        // Sidebar tetap tampil walau notifikasi gagal dimuat
-    }
-
-    $notifBadge = function (?string $url) use ($notifUnreadPaths): int {
-        $path = rtrim((string) parse_url($url ?? '', PHP_URL_PATH), '/');
-        if ($path === '' || $path === '#' || $notifUnreadPaths->isEmpty()) {
+    // Badge notifikasi sidebar: cocokkan halaman tujuan secara persis (path + tab).
+    // Badge tidak diwariskan dari submenu ke grup induk agar tidak dobel.
+    // Sumber tunggal: SystemNotificationService::badgeCount().
+    $notifBadge = function (?string $url, bool $matchAnyTab = true) use ($user): int {
+        try {
+            return \App\Services\SystemNotificationService::badgeCount($user, $url, $matchAnyTab);
+        } catch (\Throwable $e) {
+            // Sidebar tetap tampil walau notifikasi gagal dimuat
             return 0;
         }
-        return (int) $notifUnreadPaths
-            ->filter(fn($count, $p) => $p === $path || str_starts_with($p, $path . '/'))
-            ->sum();
     };
 
     // Ambil daftar tugas tambahan aktif pengguna saat ini untuk badge/info sidebar
@@ -404,6 +392,9 @@
                                 class="dash-nav-sublink {{ request()->routeIs('dashboard.kalender-pendidikan*') ? 'active' : '' }}">
                                 <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-days"></i></span>
                                 <span class="nav-label">Kalender Pendidikan</span>
+                                @if (($n = $notifBadge(route('dashboard.kalender-pendidikan.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
                             </a>
                         @endif
 
@@ -504,21 +495,33 @@
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.verval-pd.residu*') ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-circle-exclamation"></i></span>
                             <span class="nav-label">Residu</span>
+                            @if (($n = $notifBadge(route('dashboard.verval-pd.residu'))) > 0)
+                                <span class="dash-nav-count">{{ $n }}</span>
+                            @endif
                         </a>
                         <a href="{{ route('dashboard.verval-pd.berkas') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.verval-pd.berkas*') ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-folder-open"></i></span>
                             <span class="nav-label">Data &amp; Berkas</span>
+                            @if (($n = $notifBadge(route('dashboard.verval-pd.berkas'))) > 0)
+                                <span class="dash-nav-count">{{ $n }}</span>
+                            @endif
                         </a>
                         <a href="{{ route('dashboard.verval-pd.perubahan') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.verval-pd.perubahan*') ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-pen"></i></span>
                             <span class="nav-label">Perubahan</span>
+                            @if (($n = $notifBadge(route('dashboard.verval-pd.perubahan'))) > 0)
+                                <span class="dash-nav-count">{{ $n }}</span>
+                            @endif
                         </a>
                         <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi', 'ctx' => 'verval-pd']) }}"
                             class="dash-nav-sublink {{ $isVervalPdMutasiActive ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-arrow-right-arrow-left"></i></span>
                             <span class="nav-label">Mutasi</span>
+                            @if (($n = $notifBadge(route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']))) > 0)
+                                <span class="dash-nav-count">{{ $n }}</span>
+                            @endif
                         </a>
                     </div>
                 </div>
@@ -789,9 +792,6 @@
                 <div class="dash-nav-toggle-main">
                     <span class="nav-icon"><i class="fas fa-fw fa-id-card-alt"></i></span>
                     <span class="nav-label">Kepegawaian</span>
-                    @if (($n = $notifBadge(route('dashboard.kepegawaian.index'))) > 0)
-                        <span class="dash-nav-count">{{ $n }}</span>
-                    @endif
                 </div>
                 <i class="fas fa-chevron-right arrow-icon"></i>
             </button>
@@ -805,21 +805,33 @@
                     class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && (request()->query('tab') === 'pegawai' || request()->query('tab') === 'guru' || (!request()->query('tab') && !request()->routeIs('dashboard.tendik'))) ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-users"></i></span>
                     <span class="nav-label">Pegawai</span>
+                    @if (($n = $notifBadge(route('dashboard.kepegawaian.index', ['tab' => 'pegawai']))) > 0)
+                        <span class="dash-nav-count">{{ $n }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'berkas']) }}"
                     class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && (request()->query('tab') === 'berkas' || request()->query('tab') === 'tendik') ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-folder-open"></i></span>
                     <span class="nav-label">Berkas Pegawai</span>
+                    @if (($n = $notifBadge(route('dashboard.kepegawaian.index', ['tab' => 'berkas']))) > 0)
+                        <span class="dash-nav-count">{{ $n }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'kgb']) }}"
                     class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'kgb' ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-business-time"></i></span>
                     <span class="nav-label">KGB Tracker</span>
+                    @if (($n = $notifBadge(route('dashboard.kepegawaian.index', ['tab' => 'kgb']))) > 0)
+                        <span class="dash-nav-count">{{ $n }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'cuti']) }}"
                     class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'cuti' ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-plane-departure"></i></span>
                     <span class="nav-label">Cuti &amp; Izin</span>
+                    @if (($n = $notifBadge(route('dashboard.kepegawaian.index', ['tab' => 'cuti']))) > 0)
+                        <span class="dash-nav-count">{{ $n }}</span>
+                    @endif
                 </a>
             </div>
         </div>
@@ -839,9 +851,6 @@
                 <div class="dash-nav-toggle-main">
                     <span class="nav-icon"><i class="fas fa-fw fa-envelope-open-text"></i></span>
                     <span class="nav-label">Persuratan</span>
-                    @if (($n = $notifBadge(route('dashboard.persuratan.index'))) > 0)
-                        <span class="dash-nav-count">{{ $n }}</span>
-                    @endif
                 </div>
                 <i class="fas fa-chevron-right arrow-icon"></i>
             </button>
@@ -851,6 +860,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.tendik') && request()->query('bidang') === 'persuratan' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-gauge-high"></i></span>
                         <span class="nav-label">Dashboard Persuratan</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_surat_keluar') || $can('menu_persuratan'))
@@ -858,6 +870,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.keluar*') && (request('tab') === 'template' || request('tab') === 'autocrat') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-wand-magic-sparkles"></i></span>
                         <span class="nav-label">Buat Surat</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.keluar.index', ['tab' => 'template']))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_surat_masuk') || $can('menu_persuratan'))
@@ -865,6 +880,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.masuk*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-inbox"></i></span>
                         <span class="nav-label">Surat Masuk</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.masuk.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_surat_keluar') || $can('menu_persuratan'))
@@ -872,11 +890,17 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.keluar*') && request('tab') !== 'ekspedisi' && request('tab') !== 'template' && request('tab') !== 'autocrat' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-paper-plane"></i></span>
                         <span class="nav-label">Surat Keluar</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.keluar.index'), false)) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('dashboard.persuratan.keluar.index', ['tab' => 'ekspedisi']) }}"
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.keluar*') && request('tab') === 'ekspedisi' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-truck-fast"></i></span>
                         <span class="nav-label">Buku Ekspedisi</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.keluar.index', ['tab' => 'ekspedisi']))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_pengaturan_persuratan') || $can('menu_persuratan'))
@@ -884,6 +908,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.pengaturan*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-sliders"></i></span>
                         <span class="nav-label">Pengaturan &amp; Arsip HDD</span>
+                        @if (($n = $notifBadge(route('dashboard.persuratan.pengaturan.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
             </div>
@@ -907,9 +934,6 @@
                 <div class="dash-nav-toggle-main">
                     <span class="nav-icon"><i class="fas fa-fw fa-user-graduate"></i></span>
                     <span class="nav-label">Kesiswaan</span>
-                    @if (($n = $notifBadge(route('dashboard.kesiswaan.index'))) > 0)
-                        <span class="dash-nav-count">{{ $n }}</span>
-                    @endif
                 </div>
                 <i class="fas fa-chevron-right arrow-icon"></i>
             </button>
@@ -926,6 +950,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.peserta-didik.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-users"></i></span>
                         <span class="nav-label">Peserta Didik</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.peserta-didik.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_buku_induk') || $can('menu_kesiswaan'))
@@ -933,6 +960,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.buku-induk.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-address-book"></i></span>
                         <span class="nav-label">Buku Induk</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.buku-induk.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_kesiswaan_administrasi') || $can('menu_kesiswaan'))
@@ -940,6 +970,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.administrasi.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-book-bookmark"></i></span>
                         <span class="nav-label">Administrasi</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.administrasi.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_kesiswaan_kedisiplinan') || $can('menu_kesiswaan'))
@@ -947,6 +980,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.kedisiplinan.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-shield-halved"></i></span>
                         <span class="nav-label">Kedisiplinan</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.kedisiplinan.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_kesiswaan_kegiatan') || $can('menu_kesiswaan'))
@@ -954,6 +990,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.kegiatan.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-people-group"></i></span>
                         <span class="nav-label">Kegiatan Siswa</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.kegiatan.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_kesiswaan_prestasi') || $can('menu_kesiswaan'))
@@ -961,6 +1000,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.kesiswaan.prestasi.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-trophy"></i></span>
                         <span class="nav-label">Prestasi</span>
+                        @if (($n = $notifBadge(route('dashboard.kesiswaan.prestasi.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
             </div>
@@ -1373,6 +1415,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi-mengajar*') && request('ref') === 'piket' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-check"></i></span>
                         <span class="nav-label">Presensi Guru Mengajar</span>
+                        @if (($n = $notifBadge(route('dashboard.presensi-mengajar.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_presensi_peserta_didik') || $can('menu_piket'))
@@ -1387,6 +1432,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.agenda-kbm*') && request('ref') === 'piket' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-book-open-reader"></i></span>
                         <span class="nav-label">Jurnal &amp; Agenda KBM</span>
+                        @if (($n = $notifBadge(route('dashboard.agenda-kbm.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
                 @if ($can('menu_e_izin') || $can('menu_piket'))
@@ -1394,6 +1442,9 @@
                         class="dash-nav-sublink {{ (request()->routeIs('dashboard.e-izin*') && request('tab') === 'piket') || request()->routeIs('dashboard.piket.izin*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-ticket-alt"></i></span>
                         <span class="nav-label">e-Izin Keluar Masuk Siswa</span>
+                        @if (($n = $notifBadge(route('dashboard.e-izin.index', ['tab' => 'piket']))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('dashboard.piket.jurnal.index') }}"
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.piket.jurnal*') ? 'active' : '' }}">
@@ -1451,6 +1502,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.identitas.*') || request()->routeIs('dashboard.identitas') || request()->routeIs('dashboard.peserta-didik.identitas*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-id-card-clip"></i></span>
                         <span class="nav-label">Identitas Lengkap</span>
+                        @if (($n = $notifBadge(route('dashboard.identitas.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
 
@@ -1467,6 +1521,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.peserta-didik.izin*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-envelope-open-text"></i></span>
                         <span class="nav-label">Surat Izin &amp; Sakit</span>
+                        @if (($n = $notifBadge(route('dashboard.peserta-didik.izin.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
 
@@ -1475,6 +1532,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.e-izin*') && (request('tab') === 'saya' || ($role === 'peserta_didik' && !request('tab'))) ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-signature"></i></span>
                         <span class="nav-label">e-Izin Keluar &amp; Pulang</span>
+                        @if (($n = $notifBadge(route('dashboard.e-izin.index', ['tab' => 'saya']))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
 
@@ -1483,6 +1543,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.peserta-didik.presensi*') || request()->routeIs('dashboard.presensi.riwayat-saya*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-check"></i></span>
                         <span class="nav-label">Riwayat Presensi Harian</span>
+                        @if (($n = $notifBadge(route('dashboard.peserta-didik.presensi.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
 
@@ -1520,6 +1583,9 @@
                 class="dash-nav-link {{ request()->routeIs('dashboard.orang-tua.kehadiran*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-fw fa-calendar-check text-success"></i></span>
                 <span class="nav-label">Riwayat Kehadiran</span>
+                @if (($n = $notifBadge(route('dashboard.orang-tua.kehadiran'))) > 0)
+                    <span class="dash-nav-count">{{ $n }}</span>
+                @endif
             </a>
         @endif
 
@@ -1536,6 +1602,9 @@
                 class="dash-nav-link {{ request()->routeIs('dashboard.orang-tua.izin*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-fw fa-ticket-alt text-warning"></i></span>
                 <span class="nav-label">e-Izin &amp; Surat Sakit</span>
+                @if (($n = $notifBadge(route('dashboard.orang-tua.izin'))) > 0)
+                    <span class="dash-nav-count">{{ $n }}</span>
+                @endif
             </a>
         @endif
 
@@ -1544,6 +1613,9 @@
                 class="dash-nav-link {{ request()->routeIs('dashboard.identitas.*') || request()->routeIs('dashboard.identitas') || request()->routeIs('dashboard.peserta-didik.identitas*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-fw fa-id-card-clip text-info"></i></span>
                 <span class="nav-label">Identitas Lengkap Siswa</span>
+                @if (($n = $notifBadge(route('dashboard.identitas.index'))) > 0)
+                    <span class="dash-nav-count">{{ $n }}</span>
+                @endif
             </a>
         @endif
     @endif
@@ -1646,6 +1718,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.e-izin*') && request('tab') === 'wali' ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-signature"></i></span>
                         <span class="nav-label">e-Izin Siswa</span>
+                        @if (($n = $notifBadge(route('dashboard.e-izin.index', ['tab' => 'wali']))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
             </div>
@@ -1767,6 +1842,9 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi.*') && !request()->routeIs('dashboard.presensi.kelas*') && !request()->routeIs('dashboard.presensi.riwayat-saya*') && !request()->routeIs('dashboard.presensi-mengajar.*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-id-card"></i></span>
                         <span class="nav-label">RFID &amp; Presensi</span>
+                        @if (($n = $notifBadge(route('dashboard.presensi.index'))) > 0)
+                            <span class="dash-nav-count">{{ $n }}</span>
+                        @endif
                     </a>
                 @endif
 

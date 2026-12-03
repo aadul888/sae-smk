@@ -10,7 +10,7 @@ $request = Illuminate\Http\Request::create('/');
 $app->instance('request', $request);
 $kernel->bootstrap();
 
-$user = ['role' => 'admin', 'username' => 'admin', 'id' => 'sidebar-badge-check'];
+$user = ['role' => 'guru', 'username' => 'guru', 'id' => 'sidebar-badge-check'];
 session(['user' => $user]);
 
 $item = fn(bool $read, string $url, string $id) => (object) [
@@ -25,8 +25,8 @@ $prop->setAccessible(true);
 $prop->setValue(null, [
     'sidebar-badge-check' => [
         'items' => collect([
-            $item(false, '/dashboard/persuratan?status=menunggu_disposisi', '1'),
-            $item(false, '/dashboard/presensi-mengajar', '2'),
+            $item(false, '/dashboard/presensi-mengajar', '1'),
+            $item(false, '/dashboard/agenda-kbm', '2'),
             $item(true, '/dashboard/kesiswaan?tab=berkas', '3'),
             $item(false, '/dashboard', '4'), // path root tidak boleh membocorkan badge
         ]),
@@ -38,8 +38,8 @@ $prop->setValue(null, [
 
 $html = view('partials.dash-sidebar', [
     'user' => $user,
-    'role' => 'admin',
-    'userName' => 'Admin',
+    'role' => 'guru',
+    'userName' => 'Guru',
     'waliKelasRombelName' => null,
 ])->render();
 
@@ -48,7 +48,7 @@ $counts = array_map('intval', $m[1]);
 
 $checks = [
     'badge tampil' => count($counts) >= 2,
-    'badge persuratan & presensi' => in_array(1, $counts, true),
+    'badge presensi & agenda' => count(array_filter($counts, fn($c) => $c === 1)) >= 2,
     'item sudah dibaca tidak dihitung' => count(array_filter($counts, fn($c) => $c > 2)) === 0,
     'path root /dashboard tidak bocor' => substr_count($html, 'dash-nav-count') === count($counts),
 ];

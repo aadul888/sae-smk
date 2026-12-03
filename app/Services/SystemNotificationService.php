@@ -170,6 +170,72 @@ class SystemNotificationService
     }
 
     /**
+     * Daftar target notifikasi belum dibaca: pasangan path + tab halaman tujuan.
+     * Dipakai bersama oleh badge sidebar dan badge tab halaman.
+     *
+     * @return Collection<int, array{path: string, tab: ?string}>
+     */
+    public static function unreadTargets(mixed $currentUser): Collection
+    {
+        $data = static::getSystemNotifications($currentUser);
+
+        return collect($data['items'] ?? [])
+            ->reject(fn($n) => !empty($n->is_read))
+            ->map(function ($n) {
+                $url = (string) ($n->url ?? '');
+                $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+                parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+                return [
+                    'path' => $path,
+                    'tab'  => isset($query['tab']) ? (string) $query['tab'] : null,
+                ];
+            })
+            // Buang path root/dashboard agar badge tidak bocor ke semua menu
+            ->filter(fn($n) => $n['path'] !== '' && substr_count(ltrim($n['path'], '/'), '/') >= 1)
+            ->values();
+    }
+
+    /**
+     * Jumlah notifikasi belum dibaca yang menunjuk tepat ke URL tertentu.
+     *
+     * Cocokkan path persis (tanpa pewarisan prefix). Bila URL punya `?tab=...`,
+     * hanya notifikasi dengan tab sama yang dihitung. Untuk menu tanpa tab,
+     * semua notifikasi pada path itu dihitung kecuali `$matchAnyTab = false`.
+     */
+    public static function badgeCount(mixed $currentUser, ?string $url, bool $matchAnyTab = true): int
+    {
+        $path = rtrim((string) parse_url($url ?? '', PHP_URL_PATH), '/');
+        if ($path === '' || $path === '#') {
+            return 0;
+        }
+
+        $targets = static::unreadTargets($currentUser);
+        if ($targets->isEmpty()) {
+            return 0;
+        }
+
+        parse_str((string) parse_url($url ?? '', PHP_URL_QUERY), $query);
+        $tab = isset($query['tab']) ? (string) $query['tab'] : null;
+
+        return (int) $targets
+            ->filter(function ($n) use ($path, $tab, $matchAnyTab) {
+                if ($n['path'] !== $path) {
+                    return false;
+                }
+
+                if ($tab !== null) {
+                    return $n['tab'] === $tab;
+                }
+
+                // Menu tanpa tab = badge level halaman (semua tab halaman itu),
+                // kecuali pemanggil meminta hanya notifikasi tanpa tab.
+                return $matchAnyTab || $n['tab'] === null;
+            })
+            ->count();
+    }
+
+    /**
      * Peringatan & Pengingat Dinamis untuk Guru
      */
     protected static function getGuruDynamicReminders($currentUser, ?string $ptkId): Collection
@@ -461,7 +527,7 @@ class SystemNotificationService
                             'kategori'   => 'kesiswaan',
                             'tipe'       => 'warning',
                             'icon'       => 'fas fa-folder-open',
-                            'url'        => route('dashboard.kesiswaan.index', ['tab' => 'berkas']),
+                            'url'        => route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']),
                             'created_at' => now(),
                             'time_diff'  => 'Perlu Verifikasi',
                             'is_read'    => false,
@@ -481,7 +547,7 @@ class SystemNotificationService
                             'kategori'   => 'kesiswaan',
                             'tipe'       => 'info',
                             'icon'       => 'fas fa-address-book',
-                            'url'        => route('dashboard.kesiswaan.index', ['tab' => 'klaper']),
+                            'url'        => route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']),
                             'created_at' => now(),
                             'time_diff'  => 'Belum Sinkron',
                             'is_read'    => false,
@@ -557,7 +623,7 @@ class SystemNotificationService
                         'kategori'   => 'piket',
                         'tipe'       => 'warning',
                         'icon'       => 'fas fa-person-walking-dashed-line-arrow-right',
-                        'url'        => route('dashboard.peserta-didik.izin.index'),
+                        'url'        => route('dashboard.e-izin.index', ['tab' => 'piket']),
                         'created_at' => now(),
                         'time_diff'  => 'Hari Ini',
                         'is_read'    => false,

@@ -145,6 +145,9 @@
             <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'cuti']) }}"
                 class="periode-nav-tab {{ $tab === 'cuti' ? 'active' : '' }}">
                 <i class="fas fa-plane-departure"></i> Cuti &amp; Izin
+                @if (($nb = \App\Services\SystemNotificationService::badgeCount(session('user'), route('dashboard.kepegawaian.index', ['tab' => 'cuti']))) > 0)
+                    <span class="badge badge-danger" style="margin-left: 6px;">{{ $nb }}</span>
+                @endif
             </a>
         </div>
     </div>
