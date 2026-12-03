@@ -76,87 +76,96 @@ Dijaga otomatis oleh `DesignConsistencyTest`.
 
 ---
 
-## 🛠️ Panduan Instalasi (Fresh Install)
+## 🛠️ Instalasi (Fresh Install)
 
-> **⚠️ PERHATIAN KEAMANAN PENTING (DocumentRoot):**
-> Titik masuk publik (_entry point_) aplikasi Laravel berada di folder **`public/`**.
-> Konfigurasikan **DocumentRoot** web server Anda agar mengarah langsung ke folder **`public/`** (contoh: `/var/www/sae/public`).
-> Jangan pernah membuka akses root proyek langsung ke internet. Root `.htaccess` hanya berlaku di Apache/LiteSpeed; di **nginx** proteksi wajib lewat server block (lihat bagian **Hardening Nginx** di bawah).
+> **⚠️ DocumentRoot wajib ke `public/`.** Entry point Laravel ada di folder `public/`.
+> Jangan buka root proyek langsung ke internet. Di nginx proteksi wajib lewat server
+> block (lihat **Hardening Nginx**). Root `.htaccess` hanya berlaku di Apache/LiteSpeed.
 
----
-
-### Skenario A: Instalasi di VPS (aaPanel / CyberPanel / CLI Ubuntu / Debian)
-
-#### 1. Setup Melalui Panel Hosting (aaPanel / CyberPanel) — Paling Mudah:
-
-1. **Tambah Situs Web (Add Website):**
-    - Domain: `sae.smakpal.sch.id` (sesuaikan domain Anda).
-    - PHP Version: `PHP 8.2` atau `PHP 8.3`.
-2. **Kloning Kode Sumber:**
-   Masuk ke menu **Files** atau Terminal panel, clone repositori ke root direktori situs:
-    ```bash
-    cd /www/wwwroot/sae.smakpal.sch.id
-    git clone https://github.com/aadul888/sae-smk.git .
-    composer install --no-dev --optimize-autoloader
-    chmod +x deploy.sh && ./deploy.sh
-    ```
-3. **⚠️ Konfigurasi Nginx Web Server (KUNCI MENCEGAH ERROR 404):**
-    - Buka menu **Website** -> Klik nama domain Anda.
-    - Tab **Site Directory**: Ubah **Running directory** dari `/` menjadi **`/public`** -> Klik **Save**.
-    - Tab **URL Rewrite**: Pilih preset **Laravel 5** -> Klik **Save**.
-      (setara dengan `location / { try_files $uri $uri/ /index.php?$query_string; }`)
-    - Tab **Web Server**: pastikan **WebEngine = Nginx**.
-4. **PENTING — batasi eksekusi PHP (anti RCE berkas unggahan):**
-   aaPanel bawaan memakai handler generik `location ~ [^/]\.php(/|$)` yang mengeksekusi
-   berkas `.php` **di mana saja**, termasuk di folder unggahan. Ganti menjadi hanya
-   `/index.php`. Lihat bagian **aaPanel: Menutup Eksekusi PHP di Folder Unggahan**.
-5. **Buka Browser:**
-   Akses `https://domain-anda.sch.id` (otomatis redirect ke `/install`), masukkan info database, selesai!
+> **Urutan penting:** buat `.env` + `APP_KEY` **sebelum** membuka browser. Tanpa
+> `APP_KEY`, Laravel membalas **HTTP 500** (termasuk pada halaman `/install`).
 
 ---
 
-#### 2. Setup Manual via Terminal VPS (Nginx Standalone):
+### Skenario Utama: VPS dengan aaPanel
 
-1. **Clone Repositori & Install Dependensi:**
-    ```bash
-    cd /var/www
-    git clone https://github.com/aadul888/sae-smk.git
-    cd sae-smk
-    composer install --no-dev --optimize-autoloader
-    chmod +x deploy.sh && ./deploy.sh
-    ```
-2. **Konfigurasi Virtual Host Nginx:**
-   Jangan tulis manual — pakai template yang sudah dikurasi di repo (`nginx.conf`), lalu sesuaikan `server_name` + `fastcgi_pass`:
+#### 1. Prasyarat (App Store aaPanel)
 
-    ```bash
-    cp nginx.conf /etc/nginx/conf.d/sae.conf
-    # edit server_name dan fastcgi_pass di dalamnya
-    nginx -t && systemctl reload nginx
-    ```
+- **PHP 8.3** — pasang ekstensi: `pdo_mysql`, `zip`, `gd`.
+- **MySQL 8.0+** atau **MariaDB 10.4+** (App Store > MySQL/Database).
+- **Nginx** (WebEngine situs = Nginx).
+- **Composer** (App Store > *Composer Installer*, atau pakai `composer.phar`).
 
-   Isi pentingnya (nilai minimum yang wajib ada):
+> **PHP CLI:** pastikan versi default CLI = 8.3. Cek: `php -v`. Bila masih versi lain,
+> set lewat aaPanel > App Store > PHP 8.3 > *Set as CLI default*, atau jalankan
+> perintah dengan `php83` bila tersedia.
 
-    ```nginx
-    root /var/www/sae/public;
-    index index.php;
+#### 2. Buat Situs & Database
 
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
+1. **Website > Add Site:** domain (`sae.smakpal.sch.id`), PHP `8.3`, MySQL: buat
+   database + user baru (catat nama DB, user, password).
+2. **Website > <domain> > Site Directory:** ubah **Running directory** dari `/`
+   menjadi **`/public`** → Save.
+3. **Website > <domain> > URL Rewrite:** pilih preset **Laravel 5** → Save.
+4. **Website > <domain> > Web Server:** pastikan **WebEngine = Nginx**.
 
-    # PHP hanya untuk entry point. Berkas .php lain (termasuk di folder unggahan) ditolak.
-    location = /index.php {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-        include fastcgi_params;
-    }
-    location ~ \.php$ { deny all; }
-    ```
+#### 3. Kloning Kode & Siapkan `.env` (Terminal aaPanel)
 
-    Lihat **Hardening Nginx** di bagian akhir dokumen untuk aturan lengkap.
+```bash
+cd /www/wwwroot/sae.smakpal.sch.id
+git clone https://github.com/aadul888/sae-smk.git .
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+php artisan key:generate
 
-3. **Buka Web Wizard:**
-   Akses `https://domain-anda.sch.id` di browser untuk menyelesaikan setup via GUI.
+# Beri kepemilikan ke user web server agar wizard bisa menulis .env & migrasi
+chown -R www:www /www/wwwroot/sae.smakpal.sch.id
+chmod -R 775 storage bootstrap/cache
+```
+
+> Jangan jalankan `deploy.sh` di sini. Migrasi dijalankan oleh web wizard setelah
+> database dikonfigurasi dari browser; `deploy.sh` butuh `.env` yang sudah berisi
+> kredensial DB (lihat **Pembaruan Sistem**).
+
+#### 4. Selesaikan via Web Wizard
+
+Buka `https://domain-anda.sch.id` di browser → otomatis masuk `/install` → isi host,
+nama database, user, password MySQL → **Mulai Instalasi & Migrasi** → selesai, login.
+
+Setelah berhasil, jalankan `./deploy.sh` untuk merapikan izin berkas & cache (opsional,
+aman diulang):
+
+```bash
+cd /www/wwwroot/sae.smakpal.sch.id && chmod +x deploy.sh && ./deploy.sh
+```
+
+> **PENTING (keamanan berkas unggahan):** admin menu **Website > <domain>** ubah juga
+> PHP handler agar hanya `/index.php` yang dieksekusi. Lihat
+> **aaPanel: Menutup Eksekusi PHP di Folder Unggahan**.
+
+---
+
+### Skenario Lain: CyberPanel / cPanel / DirectAdmin / Hostinger / VPS Nginx polos
+
+Prinsipnya identik dengan aaPanel — hanya **lokasi menu** yang berbeda:
+
+| Hal yang wajib sama | Keterangan |
+|---|---|
+| DocumentRoot → `public/` | Set di panel (CyberPanel: *vHost Conf*; cPanel addon domain: Document Root; DirectAdmin: *Domain Setup*) |
+| URL Rewrite Laravel | `try_files $uri $uri/ /index.php?$query_string;` (nginx) atau `.htaccess` (Apache/LiteSpeed) |
+| PHP `>= 8.3` + `pdo_mysql`, `zip`, `gd` | via panel *Select PHP Version* / *MultiPHP* |
+| `.env` + `APP_KEY` sebelum akses browser | `cp .env.example .env && php artisan key:generate` |
+| Kepemilikan folder ke user web server | `chown -R www-data:www-data .` (Debian/Ubuntu) — cPanel: user akun hosting |
+
+- **VPS nginx polos (Ubuntu/Debian):** pakai template `nginx.conf` di repo:
+  ```bash
+  cp nginx.conf /etc/nginx/conf.d/sae.conf   # sesuaikan server_name & fastcgi_pass
+  nginx -t && systemctl reload nginx
+  ```
+- **Shared hosting cPanel tanpa SSH:** upload/clone ke `public_html`, arahkan Document
+  Root ke `public_html/public`, lalu jalankan Composer via menu *PHP Composer* panel,
+  atau unggah `vendor/` dari instalasi lokal.
+- **Pengembangan / CLI lokal (Windows/Laragon):** lihat **Instalasi CLI (Pengembang)**.
 
 ---
 
@@ -242,74 +251,39 @@ curl -I https://domain-anda.sch.id/storage/assets/sekolah/<nama-file-logo>
 
 ---
 
-### Skenario B: Instalasi di Shared Hosting (cPanel / DirectAdmin / Hostinger)
+### Instalasi CLI (Pengembang / Pengujian Lokal)
 
-1. **Buat Database MySQL di Panel Hosting**
-    - Buka menu **MySQL Databases** di cPanel.
-    - Buat database baru (misal: `sekolah_sae`) dan buat user MySQL beserta passwordnya.
-    - Sambungkan user ke database dengan mencentang izin **ALL PRIVILEGES**.
+Untuk pengembangan lokal (Windows/Laragon, macOS, Linux) tanpa panel web:
 
-2. **Upload / Clone Kode Sumber**
-    - **Opsi 1 (Paling Aman - Subdomain / Addon Domain):**
-      Saat menambahkan domain di cPanel, atur Document Root ke folder `public_html/public` atau folder khusus seperti `sae/public`.
-    - **Opsi 2 (Domain Utama `public_html`):**
-      Ekstrak/clone file ke dalam `public_html`. Root `.htaccess` khusus (berlaku hanya di **Apache/LiteSpeed**) memproteksi file sensitif (`.env`, `storage`, `database/`) dan mengalihkan request pengunjung ke `/public`. Bila server Anda **nginx**, gunakan server block dari `nginx.conf` (lihat **Hardening Nginx**).
+```bash
+git clone https://github.com/aadul888/sae-smk.git
+cd sae-smk
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-3. **Install Dependensi via Terminal cPanel (atau Upload Vendor)**
-   Jika hosting menyediakan akses SSH / Terminal:
+Sesuaikan kredensial database di `.env` lalu migrasi:
 
-    ```bash
-    composer install --no-dev --optimize-autoloader
-    chmod -R 775 storage bootstrap/cache
-    ```
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_sae
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-4. **Selesaikan Instalasi via Web Wizard**
-    - Akses `https://domain-anda.sch.id` di browser.
-    - Masukkan nama database, username, dan password MySQL yang sudah dibuat pada Langkah 1.
-    - Klik **Mulai Instalasi & Migrasi**.
+```bash
+php artisan migrate --force
+php artisan storage:link
+php artisan serve
+```
 
----
-
-### Skenario C: Instalasi Manual via Terminal / CLI (Pengembang / Pengujian)
-
-1. **Clone & Install Dependensi**
-
-    ```bash
-    git clone https://github.com/aadul888/sae-smk.git
-    cd sae-smk
-    composer install
-    ```
-
-2. **Konfigurasi Environment**
-
-    ```bash
-    cp .env.example .env
-    php artisan key:generate
-    ```
-
-    Sesuaikan parameter database di file `.env`:
-
-    ```env
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=db_sae
-    DB_USERNAME=root
-    DB_PASSWORD=
-    ```
-
-3. **Migrasi Database & Storage Symlink**
-
-    ```bash
-    # Impor database awal atau migrasi:
-    php artisan migrate --force
-    php artisan storage:link
-    ```
-
-4. **Jalankan Server Lokal**
-    ```bash
-    php artisan serve
-    ```
+Alternatif tanpa CLI: hapus saja `.env` lalu buka `http://localhost/install` agar web
+wizard mengisi `.env` otomatis. **CATATAN:** untuk itu `APP_KEY` harus sudah ada
+sebelumnya — jalankan `php artisan key:generate` lebih dulu, atau buat `.env` kosong
+berisi `APP_KEY=base64:...` yang valid.
 
 ---
 
@@ -330,8 +304,13 @@ curl -I https://domain-anda.sch.id/storage/assets/sekolah/<nama-file-logo>
 Jika ingin mengulang proses instalasi atau mengganti database server:
 
 1. Hapus file `.env` di root folder (`rm .env`).
-2. Akses kembali halaman installer melalui browser: `http://domain-anda/install`.
-3. Masukkan kredensial database baru dan klik tombol instalasi.
+2. Buat ulang `.env` + kunci agar halaman installer bisa boot (jika tidak, `/install`
+   membalas **HTTP 500**):
+   ```bash
+   cp .env.example .env && php artisan key:generate
+   ```
+3. Akses kembali halaman installer melalui browser: `http://domain-anda/install`.
+4. Masukkan kredensial database baru dan klik tombol instalasi.
 
 ---
 
