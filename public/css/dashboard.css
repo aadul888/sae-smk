@@ -1572,6 +1572,34 @@
         padding-right: max(12px, env(safe-area-inset-right, 0px));
         padding-bottom: calc(105px + env(safe-area-inset-bottom, 16px));
     }
+    /* Banner impersonasi: keluar dari balik header tetap, selalu terjangkau */
+    .dash-impersonate-banner {
+        position: sticky !important;
+        top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+        z-index: 950 !important;
+        margin: calc(64px + env(safe-area-inset-top, 0px) + 8px) 12px 0 !important;
+        padding: 10px 12px !important;
+        border-radius: var(--radius-md, 8px) !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+    }
+    .dash-impersonate-banner span {
+        justify-content: center;
+        text-align: center;
+    }
+    .dash-impersonate-banner form {
+        width: 100%;
+    }
+    .dash-impersonate-banner .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+    /* Banner sudah menutup jarak header, kurangi padding ganda dash-body */
+    .dash-main:has(.dash-impersonate-banner) .dash-body {
+        padding-top: 10px;
+    }
     .dash-banner {
         padding: 16px 14px;
         flex-direction: column;
