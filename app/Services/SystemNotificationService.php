@@ -60,6 +60,13 @@ class SystemNotificationService
         // 1. Ambil Notifikasi Tersimpan dari Database (Tabel notifikasi_transaksi)
         if (Table::exists('notifikasi_transaksi')) {
             try {
+                // Notifikasi mutasi yang sudah berstatus 'selesai' ditandai
+                // sudah dibaca agar badge & lonceng ikut hilang otomatis.
+                MutasiNotificationService::resolveSelesai();
+                // Notifikasi usulan identitas yang siswanya tidak lagi punya
+                // usulan menunggu ikut ditandai selesai (hilang otomatis).
+                static::resolveUsulanIdentitasSelesai();
+
                 $dbItems = NotifikasiTransaksi::forUser($userId, $pdId)
                     ->orderBy('created_at', 'desc')
                     ->take(10)
@@ -145,6 +152,8 @@ class SystemNotificationService
             default:
                 $dynamicItems = static::getAdminDynamicReminders($currentUser);
                 $items = $dynamicItems->merge($items);
+                // Admin juga melihat antrean kesiswaan (berkas & buku klaper).
+                $items = static::getKesiswaanReminders()->merge($items);
                 $footerUrl = route('dashboard.admin');
                 $footerText = 'Buka Dashboard Admin';
                 break;
@@ -155,8 +164,9 @@ class SystemNotificationService
             return ($item->kategori ?? '') . '|' . ($item->judul ?? '') . '|' . substr($item->pesan ?? '', 0, 20);
         })->take(10)->values();
 
-        // Hitung unread count
-        $unreadCount = $uniqueList->filter(fn($n) => !$n->is_read)->count();
+        // Hitung unread count: item agregat menambah sejumlah data yang
+        // diwakilinya (mis. 22 berkas), item biasa menambah 1.
+        $unreadCount = $uniqueList->filter(fn($n) => !$n->is_read)->sum(fn($n) => max(1, (int) ($n->jumlah ?? 1)));
 
         $result = [
             'items'        => $uniqueList,
@@ -189,6 +199,9 @@ class SystemNotificationService
                 return [
                     'path' => $path,
                     'tab'  => isset($query['tab']) ? (string) $query['tab'] : null,
+                    // Bobot badge: item agregat mewakili banyak data (mis. 22
+                    // berkas menunggu validasi), item lain dihitung 1.
+                    'jumlah' => max(1, (int) ($n->jumlah ?? 1)),
                 ];
             })
             // Buang path root/dashboard agar badge tidak bocor ke semua menu
@@ -232,7 +245,7 @@ class SystemNotificationService
                 // kecuali pemanggil meminta hanya notifikasi tanpa tab.
                 return $matchAnyTab || $n['tab'] === null;
             })
-            ->count();
+            ->sum('jumlah');
     }
 
     /**
@@ -431,6 +444,117 @@ class SystemNotificationService
     }
 
     /**
+     * Pengingat antrean Kesiswaan (berkas menunggu validasi & buku klaper).
+     * Dipakai bersama oleh role tendik (bidang kesiswaan) dan admin.
+     */
+    protected static function getKesiswaanReminders(): Collection
+    {
+        $list = collect();
+
+        try {
+            // Jumlah data = berkas yang benar-benar menunggu validasi, sumber
+            // sama dengan kartu "Menunggu Validasi" di halaman Berkas. Item ini
+            // otomatis hilang begitu tidak ada lagi berkas berstatus 'menunggu'.
+            if (Table::exists('peserta_didik_berkas')) {
+                $menungguValidasi = (int) \DB::table('peserta_didik_berkas')
+                    ->where('status', 'menunggu')
+                    ->distinct()
+                    ->count('peserta_didik_id');
+
+                if ($menungguValidasi > 0) {
+                    $list->push((object) [
+                        'id'         => 'dyn_tendik_berkas_unverified',
+                        'judul'      => 'Verifikasi Berkas Siswa',
+                        'pesan'      => "Terdapat {$menungguValidasi} siswa dengan berkas yang menunggu divalidasi.",
+                        'kategori'   => 'kesiswaan',
+                        'tipe'       => 'warning',
+                        'icon'       => 'fas fa-folder-open',
+                        'url'        => route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']),
+                        'created_at' => now(),
+                        'time_diff'  => 'Perlu Verifikasi',
+                        'is_read'    => false,
+                        'is_dynamic' => true,
+                        'jumlah'     => $menungguValidasi,
+                    ]);
+                }
+            }
+
+            // Notifikasi siswa aktif yang belum tercatat di buku klaper.
+            if (Table::exists('peserta_didik') && Table::exists('kesiswaan_buku_klaper')) {
+                $unregisteredKlaper = \App\Models\PesertaDidik::whereDoesntHave('klaper')->count();
+                if ($unregisteredKlaper > 0) {
+                    $list->push((object) [
+                        'id'         => 'dyn_tendik_klaper_unsynced',
+                        'judul'      => 'Sinkronisasi Buku Klaper',
+                        'pesan'      => "Ada {$unregisteredKlaper} siswa aktif belum terdaftar pada Buku Klaper sekolah.",
+                        'kategori'   => 'kesiswaan',
+                        'tipe'       => 'info',
+                        'icon'       => 'fas fa-address-book',
+                        'url'        => route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']),
+                        'created_at' => now(),
+                        'time_diff'  => 'Belum Sinkron',
+                        'is_read'    => false,
+                        'is_dynamic' => true,
+                        'jumlah'     => $unregisteredKlaper,
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {}
+
+        return $list;
+    }
+
+    /**
+     * Tandai notifikasi usulan identitas (khusus admin/tendik, ditandai `?pd=`)
+     * sudah dibaca bila siswa tsb tidak lagi punya usulan berstatus 'menunggu'.
+     * Membuat lonceng & badge hilang otomatis begitu usulan tervalidasi.
+     */
+    protected static function resolveUsulanIdentitasSelesai(): void
+    {
+        if (!Table::exists('notifikasi_transaksi') || !Table::exists('siswa_usulan_perubahan')) {
+            return;
+        }
+
+        try {
+            $unread = NotifikasiTransaksi::query()
+                ->where('kategori', 'usulan_identitas')
+                ->where('is_read', false)
+                ->where('url', 'like', '%pd=%')
+                ->get(['id', 'url']);
+
+            if ($unread->isEmpty()) {
+                return;
+            }
+
+            // Kumpulkan id siswa yang masih punya usulan menunggu.
+            $pdIds = $unread->map(function ($n) {
+                parse_str((string) parse_url((string) $n->url, PHP_URL_QUERY), $query);
+
+                return isset($query['pd']) ? $query['pd'] : null;
+            })->filter()->unique()->values();
+
+            $masihMenunggu = \DB::table('siswa_usulan_perubahan')
+                ->whereIn('peserta_didik_id', $pdIds->all())
+                ->where('status', 'menunggu')
+                ->pluck('peserta_didik_id')
+                ->flip();
+
+            $idsToRead = $unread->filter(function ($n) use ($masihMenunggu) {
+                parse_str((string) parse_url((string) $n->url, PHP_URL_QUERY), $query);
+                $pdId = $query['pd'] ?? null;
+
+                return $pdId !== null && !isset($masihMenunggu[$pdId]);
+            })->pluck('id');
+
+            if ($idsToRead->isNotEmpty()) {
+                NotifikasiTransaksi::whereIn('id', $idsToRead)->update(['is_read' => true]);
+            }
+        } catch (\Throwable $e) {
+            // Biarkan notifikasi tampil bila sweep gagal.
+        }
+    }
+
+    /**
      * Peringatan & Pengingat Dinamis untuk Tendik (Disesuaikan Per Bidang Tugas Terkait)
      */
     protected static function getTendikDynamicReminders($currentUser, ?string $ptkId, int $existingDbCount): Collection
@@ -510,52 +634,7 @@ class SystemNotificationService
 
         // 2. BIDANG KESISWAAN: Notifikasi berkas fisik siswa baru & buku klaper
         if ($isKesiswaan) {
-            try {
-                // Notifikasi berkas fisik yang belum lengkap
-                if (Table::exists('kesiswaan_berkas_verifikasi')) {
-                    $unverifiedBerkas = \App\Models\KesiswaanBerkasVerifikasi::where(function ($q) {
-                        $q->where('akta_kelahiran', false)
-                          ->orWhere('kartu_keluarga', false)
-                          ->orWhere('ijazah_smp', false);
-                    })->count();
-
-                    if ($unverifiedBerkas > 0) {
-                        $list->push((object) [
-                            'id'         => 'dyn_tendik_berkas_unverified',
-                            'judul'      => 'Verifikasi Berkas Siswa Baru',
-                            'pesan'      => "Terdapat {$unverifiedBerkas} siswa baru yang berkas persyaratannya belum lengkap terverifikasi.",
-                            'kategori'   => 'kesiswaan',
-                            'tipe'       => 'warning',
-                            'icon'       => 'fas fa-folder-open',
-                            'url'        => route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']),
-                            'created_at' => now(),
-                            'time_diff'  => 'Perlu Verifikasi',
-                            'is_read'    => false,
-                            'is_dynamic' => true,
-                        ]);
-                    }
-                }
-
-                // Notifikasi siswa aktif yang belum tercatat di buku klaper
-                if (Table::exists('peserta_didik') && Table::exists('kesiswaan_buku_klaper')) {
-                    $unregisteredKlaper = \App\Models\PesertaDidik::whereDoesntHave('klaper')->count();
-                    if ($unregisteredKlaper > 0) {
-                        $list->push((object) [
-                            'id'         => 'dyn_tendik_klaper_unsynced',
-                            'judul'      => 'Sinkronisasi Buku Klaper',
-                            'pesan'      => "Ada {$unregisteredKlaper} siswa aktif belum terdaftar pada Buku Klaper sekolah.",
-                            'kategori'   => 'kesiswaan',
-                            'tipe'       => 'info',
-                            'icon'       => 'fas fa-address-book',
-                            'url'        => route('dashboard.kesiswaan.administrasi.index', ['tab' => 'klaper']),
-                            'created_at' => now(),
-                            'time_diff'  => 'Belum Sinkron',
-                            'is_read'    => false,
-                            'is_dynamic' => true,
-                        ]);
-                    }
-                }
-            } catch (\Throwable $e) {}
+            $list = $list->merge(static::getKesiswaanReminders());
         }
 
         // 3. BIDANG KEPEGAWAIAN GTK: Notifikasi KGB & Cuti

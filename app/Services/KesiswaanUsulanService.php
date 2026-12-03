@@ -75,7 +75,7 @@ class KesiswaanUsulanService
      * Kirim notifikasi in-app ke seluruh pengguna yang berhak mengelola
      * (menu Kesiswaan → Peserta Didik) terkait transaksi usulan identitas.
      */
-    private function notifyKesiswaanAdmins(string $judul, string $pesan, string $tipe, string $icon, ?string $excludePenggunaId = null): void
+    private function notifyKesiswaanAdmins(string $judul, string $pesan, string $tipe, string $icon, ?string $excludePenggunaId = null, ?string $pdId = null): void
     {
         try {
             if (!Table::exists('notifikasi_transaksi') || !Table::exists('pengguna')) return;
@@ -88,7 +88,9 @@ class KesiswaanUsulanService
                 })
                 ->get();
 
-            $url = route('dashboard.verval-pd.perubahan');
+            // Penanda `pd` dipakai untuk auto-hilang notifikasi usulan saat
+            // usulan siswa tsb tidak lagi berstatus menunggu.
+            $url = route('dashboard.verval-pd.perubahan') . ($pdId ? '?pd=' . urlencode($pdId) : '');
 
             foreach ($kandidat as $admin) {
                 if ($excludePenggunaId && (string) $admin->pengguna_id === (string) $excludePenggunaId) {

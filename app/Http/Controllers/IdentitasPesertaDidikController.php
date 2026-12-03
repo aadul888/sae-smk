@@ -24,7 +24,7 @@ class IdentitasPesertaDidikController extends Controller
      * Kirim notifikasi in-app ke seluruh pengguna yang berhak mengelola
      * (menu Kesiswaan → Peserta Didik) ketika ada pengajuan usulan baru.
      */
-    private function notifyKesiswaanAdmins(string $judul, string $pesan, string $tipe, string $icon, ?string $excludePenggunaId = null): void
+    private function notifyKesiswaanAdmins(string $judul, string $pesan, string $tipe, string $icon, ?string $excludePenggunaId = null, ?string $pdId = null): void
     {
         if (!Table::exists('notifikasi_transaksi') || !Table::exists('pengguna')) {
             return;
@@ -39,7 +39,9 @@ class IdentitasPesertaDidikController extends Controller
                 })
                 ->get();
 
-            $url = route('dashboard.verval-pd.perubahan');
+            // Penanda `pd` dipakai untuk auto-hilang notifikasi usulan saat
+            // usulan siswa tsb tidak lagi berstatus menunggu.
+            $url = route('dashboard.verval-pd.perubahan') . ($pdId ? '?pd=' . urlencode($pdId) : '');
 
             foreach ($kandidat as $admin) {
                 if ($excludePenggunaId && (string) $admin->pengguna_id === (string) $excludePenggunaId) {
@@ -970,7 +972,8 @@ class IdentitasPesertaDidikController extends Controller
                 "{$pd->nama} (NISN: {$pd->nisn}) mengajukan {$totalUsulanCreated} butir perubahan data identitas. Menunggu verifikasi.",
                 'warning',
                 'fas fa-file-pen',
-                $actorId
+                $actorId,
+                (string) $pd->peserta_didik_id
             );
         }
 

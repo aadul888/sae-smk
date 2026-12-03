@@ -179,6 +179,30 @@ class MutasiNotificationTest extends TestCase
         $this->assertSame(1, $jumlah, 'Notifikasi tahap yang sama tidak boleh digandakan.');
     }
 
+    public function test_notifikasi_mutasi_hilang_otomatis_saat_status_selesai(): void
+    {
+        $adminId = $this->buatPengguna('Administrator', 'Administrator Uji');
+        $mutasi = $this->buatMutasi();
+
+        MutasiNotificationService::notifySuratPenerimaan($mutasi, [
+            'pengguna_id' => 'aktor-lain',
+            'role'        => 'tendik',
+            'nama'        => 'Staf Kesiswaan Uji',
+        ]);
+
+        $this->assertSame(1, NotifikasiTransaksi::where('pengguna_id', $adminId)
+            ->where('kategori', 'mutasi')->where('is_read', false)->count());
+
+        // Berkas selesai → notifikasi terkait hilang dari badge/lonceng.
+        $mutasi->status_proses = 'selesai';
+        $mutasi->save();
+        MutasiNotificationService::resolveSelesai();
+
+        $this->assertSame(0, NotifikasiTransaksi::where('pengguna_id', $adminId)
+            ->where('kategori', 'mutasi')->where('is_read', false)->count());
+        $this->assertSame(0, MutasiNotificationService::unreadCount(['pengguna_id' => $adminId, 'role' => 'admin']));
+    }
+
     public function test_unread_count_dipakai_badge_tab_mutasi(): void
     {
         $adminId = $this->buatPengguna('Administrator', 'Administrator Uji');
@@ -321,6 +345,49 @@ class MutasiNotificationTest extends TestCase
             '/<span class="nav-label">Kesiswaan<\/span>\s*<span class="dash-nav-count"/',
             $html,
             'Grup induk Kesiswaan tidak boleh memiliki badge.'
+        );
+    }
+
+    public function test_badge_berkas_menampilkan_jumlah_data_bukan_jumlah_baris(): void
+    {
+        $tendikId = $this->buatPengguna('Tenaga Kependidikan', 'Staf Kesiswaan Uji');
+        $this->tempelDutyKesiswaan($tendikId);
+
+        // 3 siswa dengan berkas berstatus 'menunggu' → harus dihitung 3 data,
+        // bukan 1 baris notifikasi agregat.
+        foreach (range(1, 3) as $i) {
+            DB::table('peserta_didik_berkas')->insert([
+                'peserta_didik_id' => 'pd-badge-' . $i . '-' . Str::random(6),
+                'jenis_berkas'     => 'kartu_keluarga',
+                'nama_berkas'      => 'Kartu Keluarga',
+                'file_path'        => '',
+                'file_name'        => 'uji.pdf',
+                'mime_type'        => 'application/pdf',
+                'status'           => 'menunggu',
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+        }
+
+        $expected = (int) DB::table('peserta_didik_berkas')
+            ->where('status', 'menunggu')
+            ->distinct()
+            ->count('peserta_didik_id');
+
+        $res = $this->withSession(['user' => [
+            'pengguna_id' => $tendikId,
+            'role'        => 'tendik',
+            'nama'        => 'Staf Kesiswaan Uji',
+        ]])->get(route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']));
+
+        $res->assertStatus(200);
+        $html = $res->getContent();
+
+        // Badge submenu Peserta Didik = jumlah data menunggu validasi.
+        $this->assertMatchesRegularExpression(
+            '/<span class="nav-label">Peserta Didik<\/span>\s*<span class="dash-nav-count">' . $expected . '<\/span>/',
+            $html,
+            'Badge harus menampilkan jumlah data menunggu validasi (' . $expected . ').'
         );
     }
 

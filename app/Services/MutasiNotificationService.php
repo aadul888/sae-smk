@@ -57,6 +57,8 @@ class MutasiNotificationService
         }
 
         try {
+            static::resolveSelesai($userId);
+
             return (int) NotifikasiTransaksi::query()
                 ->where('pengguna_id', $userId)
                 ->where('kategori', self::KATEGORI)
@@ -64,6 +66,57 @@ class MutasiNotificationService
                 ->count();
         } catch (\Throwable $e) {
             return 0;
+        }
+    }
+
+    /**
+     * Tandai notifikasi mutasi sudah dibaca begitu berkas mutasi berstatus
+     * 'selesai', agar badge & lonceng tidak menyisakan tumpukan lama.
+     * Berjalan otomatis saat badge dimuat (tanpa perlu scheduler).
+     */
+    public static function resolveSelesai(?string $userId = null): void
+    {
+        if (!Table::exists('notifikasi_transaksi') || !Table::exists('kesiswaan_mutasi')) {
+            return;
+        }
+
+        try {
+            $selesaiIds = KesiswaanMutasi::query()
+                ->where('status_proses', 'selesai')
+                ->pluck('id')
+                ->map(fn($id) => (int) $id)
+                ->all();
+
+            if (empty($selesaiIds)) {
+                return;
+            }
+            $selesaiSet = array_flip($selesaiIds);
+
+            $unread = NotifikasiTransaksi::query()
+                ->where('kategori', self::KATEGORI)
+                ->where('is_read', false)
+                ->when($userId !== null, fn($q) => $q->where('pengguna_id', $userId))
+                ->get(['id', 'url']);
+
+            $idsToRead = $unread->filter(function ($n) use ($selesaiSet) {
+                // Notifikasi penyelesaian (tahap=2) adalah pemberitahuan "berkas
+                // selesai" untuk pihak seberang — biarkan terbaca sekali, jangan
+                // ikut dihapus oleh sweep.
+                if (str_contains((string) $n->url, 'tahap=2')) {
+                    return false;
+                }
+
+                parse_str((string) parse_url((string) $n->url, PHP_URL_QUERY), $query);
+                $mutasiId = isset($query['mutasi']) ? (int) $query['mutasi'] : 0;
+
+                return $mutasiId > 0 && isset($selesaiSet[$mutasiId]);
+            })->pluck('id');
+
+            if ($idsToRead->isNotEmpty()) {
+                NotifikasiTransaksi::whereIn('id', $idsToRead)->update(['is_read' => true]);
+            }
+        } catch (\Throwable $e) {
+            // Biarkan badge tetap tampil bila sweep gagal.
         }
     }
 
