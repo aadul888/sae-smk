@@ -35,6 +35,19 @@ class PesertaDidikTidakAktifController extends Controller
         $canDelete = RolePermission::canAccess($user, 'menu_peserta_didik_tidak_aktif', 'delete');
         $isAdmin   = ($role === 'admin');
 
+        // Scope jurusan Kaprog: arsip PD tidak aktif dibatasi pada rombel reguler jurusannya
+        // (nama rombel terakhir disimpan sebagai teks, bukan id).
+        $kaprogJurusanIds = \App\Support\LaboranScope::scopedJurusanIds();
+        $kaprogRombelNames = !empty($kaprogJurusanIds)
+            ? \App\Support\RombelScope::query()
+                ->whereIn('jurusan_id', $kaprogJurusanIds)
+                ->pluck('nama')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all()
+            : null;
+
         $q       = trim($request->get('q', ''));
         $status  = trim($request->get('status', ''));
         $tahun   = trim($request->get('tahun', ''));
@@ -69,6 +82,11 @@ class PesertaDidikTidakAktifController extends Controller
         $baseTidakAktif = DB::table('peserta_didik_tidak_aktif');
         if (!empty($activePdIds)) {
             $baseTidakAktif->whereNotIn('peserta_didik_id', $activePdIds);
+        }
+
+        // Scope jurusan Kaprog pada arsip PD tidak aktif.
+        if ($kaprogRombelNames !== null) {
+            $baseTidakAktif->whereIn('nama_rombel_terakhir', $kaprogRombelNames ?: ['__none__']);
         }
 
         // Summary counts

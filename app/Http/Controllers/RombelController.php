@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Support\Table;
 use App\Support\ProgramKeahlian;
+use App\Support\LaboranScope;
 
 class RombelController extends Controller
 {
@@ -35,7 +36,7 @@ class RombelController extends Controller
         $user = session('user');
         if (!$user) return redirect()->route('login');
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
-        if (!\App\Models\RolePermission::canAccess($role, 'menu_rombel')) {
+        if (!\App\Models\RolePermission::canAccess($user, 'menu_rombel')) {
             return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'))->with('error', 'Akses ke menu Rombel dinonaktifkan oleh Administrator.');
         }
 
@@ -140,8 +141,7 @@ class RombelController extends Controller
             );
 
         // Global search
-        if ($q !== '') {
-            $baseQuery->where(function ($sub) use ($q) {
+        if ($q !== '') {            $baseQuery->where(function ($sub) use ($q) {
                 $sub->where('rombongan_belajar.nama', 'LIKE', "%{$q}%")
                     ->orWhere('rombongan_belajar.jurusan_id_str', 'LIKE', "%{$q}%")
                     ->orWhere('rombongan_belajar.ptk_id_str', 'LIKE', "%{$q}%")
@@ -165,6 +165,11 @@ class RombelController extends Controller
         }
         if ($jurusan !== '') {
             $baseQuery->whereIn('rombongan_belajar.jurusan_id_str', ProgramKeahlian::jurusanNamesOf($jurusan));
+        }
+
+        // Scope jurusan: Kaprog hanya melihat rombel jurusannya (P2).
+        if ($jIds = LaboranScope::scopedJurusanIds()) {
+            $baseQuery->whereIn('rombongan_belajar.jurusan_id', $jIds);
         }
 
         $allResults = $baseQuery->get()->map(function ($item) use ($pdCounts, $arCounts) {
@@ -233,7 +238,7 @@ class RombelController extends Controller
         $user = session('user');
         if (!$user) return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
-        if (!\App\Models\RolePermission::canAccess($role, 'menu_rombel')) {
+        if (!\App\Models\RolePermission::canAccess($user, 'menu_rombel')) {
             return response()->json(['status' => 'error', 'message' => 'Akses ditolak oleh Administrator.'], 403);
         }
 
@@ -243,6 +248,11 @@ class RombelController extends Controller
 
         if (!$rombel) {
             return response()->json(['status' => 'error', 'message' => 'Rombongan belajar tidak ditemukan'], 404);
+        }
+
+        // Scope jurusan: Kaprog hanya boleh membuka detail rombel jurusannya (P2).
+        if (($jIds = LaboranScope::scopedJurusanIds()) && !in_array($rombel->jurusan_id, $jIds, true)) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak untuk jurusan ini.'], 403);
         }
 
         $pesertaDidik = collect();

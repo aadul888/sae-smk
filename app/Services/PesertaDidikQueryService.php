@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 
 
 use App\Support\Table;
+use App\Support\LaboranScope;
 
 class PesertaDidikQueryService
 {
@@ -133,6 +134,12 @@ class PesertaDidikQueryService
 
         if ($gender !== '') {
             $baseQuery->where('jenis_kelamin', $gender);
+        }
+
+        // Scope jurusan: Kaprog hanya melihat peserta didik jurusannya (P2).
+        if ($jIds = LaboranScope::scopedJurusanIds()) {
+            $rombelIds = DB::table('rombongan_belajar')->whereIn('jurusan_id', $jIds)->pluck('rombongan_belajar_id');
+            $baseQuery->whereIn('rombongan_belajar_id', $rombelIds->all() ?: ['__none__']);
         }
 
         if ($sort === 'nama') {

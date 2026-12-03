@@ -218,7 +218,7 @@
                         </option>
                     </select>
 
-                    @if (!$isGuru && count($guruList) > 0)
+                    @if (!$isGuruViewOnly && count($guruList) > 0)
                         <select id="filterPtk" name="filter_ptk_id" class="toolbar-filter-select"
                             style="min-width: 140px; height: 38px;">
                             <option value="">Semua Guru</option>

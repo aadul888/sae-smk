@@ -44,6 +44,10 @@ class AgendaKbmController extends Controller
         $isGuru = ($role === 'guru');
         $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
 
+        // Waka Kurikulum memantau jurnal & agenda seluruh guru (bukan hanya dirinya).
+        $isWakaKurikulum = \App\Support\LaboranScope::resolve()['is_waka_kurikulum'];
+        $isGuruViewOnly = $isGuru && !$isWakaKurikulum;
+
         // Evaluasi granular 4 hak akses CRUD
         $canCreate = RolePermission::canAccess($user ?: $role, 'menu_agenda_kbm', 'create');
         $canRead   = RolePermission::canAccess($user ?: $role, 'menu_agenda_kbm', 'read');
@@ -53,7 +57,7 @@ class AgendaKbmController extends Controller
         // Query Jurnal & Agenda KBM
         $query = AgendaKbm::query()->with(['jadwal', 'presensiMengajar']);
 
-        if ($isGuru && $ptkId) {
+        if ($isGuruViewOnly && $ptkId) {
             $query->where('ptk_id', $ptkId);
         } elseif ($request->filled('filter_ptk_id')) {
             $query->where('ptk_id', $request->filter_ptk_id);
@@ -112,7 +116,7 @@ class AgendaKbmController extends Controller
 
         // Statistik Counter & Hari Efektif Belajar Kalender Pendidikan
         $statsBase = AgendaKbm::query();
-        if ($isGuru && $ptkId) {
+        if ($isGuruViewOnly && $ptkId) {
             $statsBase->where('ptk_id', $ptkId);
         }
 
@@ -149,7 +153,7 @@ class AgendaKbmController extends Controller
         } else {
             $jadwalQuery = JadwalKbm::where('is_active', true)
                 ->where('sumber', $modeAktif);
-            if ($isGuru) {
+            if ($isGuruViewOnly) {
                 $jadwalQuery->excludePkl();
                 if ($ptkId) {
                     $jadwalQuery->where('ptk_id', $ptkId);
@@ -188,7 +192,7 @@ class AgendaKbmController extends Controller
             ->get();
 
         $guruList = [];
-        if (!$isGuru) {
+        if (!$isGuruViewOnly) {
             $guruList = DB::table('gtk')
                 ->select('ptk_id', 'nama', 'nip')
                 ->orderBy('nama')
@@ -198,7 +202,7 @@ class AgendaKbmController extends Controller
         // Response AJAX partial datatable
         if ($request->ajax() && $request->has('ajax_table')) {
             return view('dashboard.agenda-kbm-table', compact(
-                'items', 'canUpdate', 'canDelete', 'sort', 'sortDir'
+                'items', 'canUpdate', 'canDelete', 'sort', 'sortDir', 'isWakaKurikulum'
             ));
         }
 
@@ -211,6 +215,8 @@ class AgendaKbmController extends Controller
             'rombelList',
             'guruList',
             'isGuru',
+            'isGuruViewOnly',
+            'isWakaKurikulum',
             'ptkId',
             'hariIni',
             'statusHariIni',

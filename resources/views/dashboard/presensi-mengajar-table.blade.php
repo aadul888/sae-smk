@@ -19,6 +19,12 @@
                 style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
                 <i class="fas fa-chalkboard me-1 text-primary"></i> Kelas
             </th>
+            @if (!empty($isKaprog) || !empty($isWakaKurikulum))
+                <th
+                    style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                    <i class="fas fa-user-tie me-1 text-primary"></i> Guru
+                </th>
+            @endif
             <th class="sortable-th {{ ($sort ?? '') === 'nama_mata_pelajaran' ? 'sorted' : '' }}"
                 data-sort="nama_mata_pelajaran"
                 style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; cursor: pointer;">
@@ -100,6 +106,16 @@
                         @endif
                     </div>
                 </td>
+                @if (!empty($isKaprog) || !empty($isWakaKurikulum))
+                    <td data-label="Guru" style="padding: 12px 16px;">
+                        <div class="cell-col-right">
+                            <div style="font-weight: 600; color: var(--text-color); font-size: var(--text-base, 0.875rem);">
+                                <i class="fas fa-user-tie text-primary me-1" style="font-size: var(--text-sm, 0.8125rem);"></i>
+                                {{ $item->nama_guru ?: '-' }}
+                            </div>
+                        </div>
+                    </td>
+                @endif
                 <td data-label="Mapel" style="padding: 12px 16px;">
                     <div class="cell-col-right">
                         <div style="font-weight: 600; color: var(--text-color); font-size: var(--text-base, 0.875rem); line-height: 1.35;">
@@ -185,7 +201,7 @@
             </tr>
         @empty
             <tr class="empty-row">
-                <td colspan="9" class="cell-empty"
+                <td colspan="{{ (!empty($isKaprog) || !empty($isWakaKurikulum)) ? 10 : 9 }}" class="cell-empty"
                     style="text-align: center; padding: 42px 16px; color: var(--text-muted);">
                     <div
                         style="width: 52px; height: 52px; border-radius: 50%; background: rgba(99,102,241,0.08); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); margin: 0 auto 10px auto;">

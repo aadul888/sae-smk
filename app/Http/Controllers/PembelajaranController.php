@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Support\LaboranScope;
 use App\Support\Table;
 
 class PembelajaranController extends Controller
@@ -73,7 +74,7 @@ class PembelajaranController extends Controller
         $user = session('user');
         if (!$user) return redirect()->route('login');
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
-        if (!\App\Models\RolePermission::canAccess($role, 'menu_pembelajaran')) {
+        if (!\App\Models\RolePermission::canAccess($user, 'menu_pembelajaran')) {
             return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'))->with('error', 'Akses ke menu Pembelajaran dinonaktifkan oleh Administrator.');
         }
 
@@ -148,6 +149,11 @@ class PembelajaranController extends Controller
             ->pluck('status_di_kurikulum_str')
             ->sort()
             ->values();
+
+        // Scope jurusan: Kaprog/laboran terkunci ke jurusannya (P2).
+        if ($jIds = LaboranScope::scopedJurusanIds()) {
+            $baseQuery->whereIn('rombongan_belajar.jurusan_id', $jIds);
+        }
 
         // Filter Rombel: Menggabungkan kelas reguler & mapel pilihan berdasarkan id_ruang
         if ($rombel !== '') {
@@ -258,7 +264,7 @@ class PembelajaranController extends Controller
         $user = session('user');
         if (!$user) return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
-        if (!\App\Models\RolePermission::canAccess($role, 'menu_pembelajaran')) {
+        if (!\App\Models\RolePermission::canAccess($user, 'menu_pembelajaran')) {
             return response()->json(['status' => 'error', 'message' => 'Akses ditolak oleh Administrator.'], 403);
         }
 
@@ -266,16 +272,15 @@ class PembelajaranController extends Controller
             ->leftJoin('rombongan_belajar', 'pembelajaran.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
             ->leftJoin('gtk', 'pembelajaran.ptk_id', '=', 'gtk.ptk_id')
             ->where('pembelajaran.pembelajaran_id', $id)
-            ->select(
-                'pembelajaran.*',
+            ->when(LaboranScope::scopedJurusanIds(), fn ($q, $jIds) => $q->whereIn('rombongan_belajar.jurusan_id', $jIds))
+            ->select(                'pembelajaran.*',
                 'rombongan_belajar.nama as raw_nama_rombel',
                 'rombongan_belajar.jenis_rombel',
                 'rombongan_belajar.jenis_rombel_str',
                 'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
                 'rombongan_belajar.jurusan_id_str as jurusan',
                 'rombongan_belajar.kurikulum_id_str as kurikulum',
-                'rombongan_belajar.id_ruang',
-                'rombongan_belajar.id_ruang_str as ruang',
+                'rombongan_belajar.id_ruang',                'rombongan_belajar.id_ruang_str as ruang',
                 'rombongan_belajar.ptk_id_str as wali_kelas',
                 'gtk.nama as nama_guru',
                 'gtk.nuptk',

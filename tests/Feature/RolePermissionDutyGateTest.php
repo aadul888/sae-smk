@@ -25,11 +25,11 @@ class RolePermissionDutyGateTest extends TestCase
         'TEKNISI_IT', 'TEKNISI_GEDUNG', 'TEKNISI_LAPANGAN', 'PETUGAS_KEAMANAN',
         'SATPAM', 'PENJAGA_SEKOLAH', 'PESURUH', 'GURU_PIKET', 'OPERATOR_DAPODIK',
         'KEPALA_TAS', 'STAF_PERSURATAN', 'STAF_KEPEGAWAIAN', 'STAF_KESISWAAN',
-        'STAF_SARPRAS', 'KOORDINATOR_KELAS',
+        'STAF_SARPRAS', 'KOORDINATOR_KELAS', 'WAKA_HUBIN', 'KAPROG',
     ];
 
     /** Kode tugas tambahan yang TIDAK punya pemetaan bawaan. */
-    private const KODE_TANPA_PETA = ['KODE_TIDAK_DIKENAL', 'WAKA_HUBIN'];
+    private const KODE_TANPA_PETA = ['KODE_TIDAK_DIKENAL'];
 
     /**
      * Peta bawaan harus tetap menghasilkan izin untuk kode yang dikenal.

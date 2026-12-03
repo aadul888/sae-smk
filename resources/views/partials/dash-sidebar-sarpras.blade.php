@@ -64,7 +64,7 @@
                         @endif
                         @if ($can('menu_sarpras_peminjaman') || $can('menu_sarpras'))
                             <a href="{{ route('dashboard.sarpras.peminjaman.index') }}"
-                                class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.peminjaman*') ? 'active' : '' }}">
+                                class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.peminjaman*') || request()->routeIs('dashboard.laboran.peminjaman-alat*') ? 'active' : '' }}">
                                 <span class="nav-icon nested-icon"><i
                                         class="fas fa-fw fa-hand-holding"></i></span>
                                 <span class="nav-label">Peminjaman Sarpras</span>

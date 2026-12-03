@@ -19,6 +19,12 @@
                 style="padding: 9px 12px; font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; width: 110px;">
                 <i class="fas fa-chalkboard me-1 text-primary"></i> Kelas
             </th>
+            @if (!empty($isWakaKurikulum))
+                <th
+                    style="padding: 9px 12px; font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; width: 140px;">
+                    <i class="fas fa-user-tie me-1 text-primary"></i> Guru
+                </th>
+            @endif
             <th class="sortable-th {{ ($sort ?? '') === 'nama_mata_pelajaran' ? 'sorted' : '' }}"
                 data-sort="nama_mata_pelajaran"
                 style="padding: 9px 12px; font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; cursor: pointer; width: 150px; max-width: 155px;">
@@ -83,6 +89,17 @@
                         </div>
                     </div>
                 </td>
+                @if (!empty($isWakaKurikulum))
+                    <td data-label="Guru" style="padding: 8px 12px;">
+                        <div class="cell-col-right">
+                            <div
+                                style="font-weight: 600; color: var(--text-color); font-size: var(--text-sm, 0.8125rem); display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-user-tie text-primary" style="font-size: var(--text-xs, 0.75rem);"></i>
+                                <span>{{ $item->nama_guru }}</span>
+                            </div>
+                        </div>
+                    </td>
+                @endif
                 <td data-label="Mapel" style="padding: 8px 12px; text-align: left; width: 150px; max-width: 155px;">
                     <div class="cell-col-left" style="align-items: flex-start; text-align: left; max-width: 100%;">
                         <div class="text-clamp-2" style="font-weight: 600; color: var(--text-color); font-size: var(--text-sm, 0.8125rem); line-height: 1.25; text-align: left; max-width: 100%;" title="{{ $item->nama_mata_pelajaran }}">
@@ -146,7 +163,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="8" style="text-align: center; padding: 42px 16px; color: var(--text-muted);">
+                <td colspan="{{ !empty($isWakaKurikulum) ? 9 : 8 }}" style="text-align: center; padding: 42px 16px; color: var(--text-muted);">
                     <div
                         style="width: 52px; height: 52px; border-radius: 50%; background: rgba(99,102,241,0.08); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); margin: 0 auto 10px auto;">
                         <i class="fas fa-book-open-reader"></i>

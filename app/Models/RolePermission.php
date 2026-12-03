@@ -2,20 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use App\Support\PermissionDictionary;
+use App\Models\Concerns\RolePermissionDutyGate;
+use App\Models\Concerns\RolePermissionSynchronizer;
 use App\Support\DutyPermissionDefaults;
 use App\Support\DutyPermissionManager;
 use App\Support\ModuleDiscovery;
-use App\Support\WaliKelasAccessHelper;
+use App\Support\PermissionDictionary;
 use App\Support\RolePermissionRestrictions;
-
-
 use App\Support\Table;
-use App\Models\Concerns\RolePermissionDutyGate;
-use App\Models\Concerns\RolePermissionSynchronizer;
+use App\Support\WaliKelasAccessHelper;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class RolePermission extends Model
 {
@@ -47,10 +45,15 @@ class RolePermission extends Model
      * In-memory static cache per HTTP request untuk optimasi performa RBAC
      */
     protected static array $runtimeRolePermissionsCache = [];
+
     protected static ?bool $runtimeAdminExistsCache = null;
+
     protected static ?bool $runtimeHasTableRolePermissions = null;
+
     protected static ?bool $runtimeHasTableDuties = null;
+
     protected static ?array $runtimeAvailablePermissionsCache = null;
+
     protected static ?array $runtimeAllSystemModulesCache = null;
 
     /**
@@ -75,7 +78,8 @@ class RolePermission extends Model
         if ($groupName === 'Tendik: Kinerja & Aktivitas' || $groupName === 'Kinerja & Aktivitas Tendik') {
             return false;
         }
-        return $groupName === 'Wali Kelas' || str_starts_with($groupName, 'Tendik:');
+
+        return $groupName === 'Wali Kelas' || $groupName === 'Wakasek & Kaprog' || str_starts_with($groupName, 'Tendik:');
     }
 
     /**
@@ -94,6 +98,7 @@ class RolePermission extends Model
         if ($groupName && self::isDutyGroup($groupName)) {
             return true;
         }
+
         return self::isDutySpecificPermission($key);
     }
 
@@ -111,6 +116,7 @@ class RolePermission extends Model
                 }
             }
         }
+
         return array_unique($keys);
     }
 
@@ -126,7 +132,7 @@ class RolePermission extends Model
         }
 
         if ($role === 'tugas_tambahan') {
-            return !self::isDutyModule($permissionKey);
+            return ! self::isDutyModule($permissionKey);
         }
 
         // Modul tugas tambahan tidak muncul di tab peran dasar (admin, guru, tendik, peserta_didik, orang_tua)
@@ -244,6 +250,7 @@ class RolePermission extends Model
         }
 
         $all = self::getAvailablePermissions();
+        $landing = PermissionDictionary::landingRoutes();
         $modules = [];
         foreach ($all as $group => $items) {
             foreach ($items as $key => $conf) {
@@ -253,6 +260,7 @@ class RolePermission extends Model
                         'label' => $conf['label'],
                         'icon' => $conf['icon'],
                         'group' => $group,
+                        'route' => $landing[$key] ?? null,
                     ];
                 }
             }
@@ -271,14 +279,16 @@ class RolePermission extends Model
             if (isset($items[$key])) {
                 $item = $items[$key];
                 $item['group'] = $group;
+
                 return $item;
             }
         }
 
         // Fallback dinamis jika modul baru belum terdaftar secara statis
-        if (!empty($key)) {
+        if (! empty($key)) {
             $isFitur = str_starts_with($key, 'fitur_');
             $cleanName = str_replace(['menu_', 'fitur_', '_'], ['', '', ' '], $key);
+
             return [
                 'label' => ucwords($cleanName),
                 'icon' => $isFitur ? 'fa-screwdriver-wrench' : 'fa-cube',
@@ -327,26 +337,30 @@ class RolePermission extends Model
      */
     public static function canRoleAccess(string $role, string $permissionKey, string $action = 'read'): bool
     {
-        if ($role === 'admin') return true;
+        if ($role === 'admin') {
+            return true;
+        }
         if (self::$runtimeHasTableRolePermissions === null) {
             self::$runtimeHasTableRolePermissions = Table::exists('role_permissions');
         }
-        if (!self::$runtimeHasTableRolePermissions) return false;
+        if (! self::$runtimeHasTableRolePermissions) {
+            return false;
+        }
 
-        if (!isset(self::$runtimeRolePermissionsCache[$role])) {
+        if (! isset(self::$runtimeRolePermissionsCache[$role])) {
             self::$runtimeRolePermissionsCache[$role] = self::where('role', $role)->get()->keyBy('permission_key');
         }
         $row = self::$runtimeRolePermissionsCache[$role]->get($permissionKey);
-        if (!$row && in_array($permissionKey, ['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_persuratan');
         }
-        if (!$row && in_array($permissionKey, ['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_kesiswaan');
         }
-        if (!$row && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_wali_kelas');
         }
-        if (!$row && $permissionKey === 'menu_kesiswaan') {
+        if (! $row && $permissionKey === 'menu_kesiswaan') {
             foreach (['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -355,7 +369,7 @@ class RolePermission extends Model
                 }
             }
         }
-        if (!$row && $permissionKey === 'menu_persuratan') {
+        if (! $row && $permissionKey === 'menu_persuratan') {
             foreach (['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -364,7 +378,7 @@ class RolePermission extends Model
                 }
             }
         }
-        if (!$row && $permissionKey === 'menu_wali_kelas') {
+        if (! $row && $permissionKey === 'menu_wali_kelas') {
             foreach (['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -373,13 +387,13 @@ class RolePermission extends Model
                 }
             }
         }
-        if (!$row || !$row->is_allowed || !$row->can_read) {
+        if (! $row || ! $row->is_allowed || ! $row->can_read) {
             return false;
         }
 
         $action = strtolower(trim($action));
-        $actionCol = 'can_' . $action;
-        if (!in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
+        $actionCol = 'can_'.$action;
+        if (! in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
             $actionCol = 'can_read';
         }
 
@@ -415,6 +429,11 @@ class RolePermission extends Model
             'menu_piket',
             'menu_berkas_peserta_didik',
             'menu_perubahan_data',
+            'menu_waka_kurikulum',
+            'menu_waka_kesiswaan',
+            'menu_waka_hubin',
+            'menu_waka_sarpras',
+            'menu_kaprog',
         ];
 
         foreach ($dutyPrefixes as $prefix) {
@@ -432,17 +451,17 @@ class RolePermission extends Model
      */
     public static function getWaliKelasPermission(string $permissionKey, string $action = 'read'): bool
     {
-        $actionCol = 'can_' . strtolower(trim($action));
-        if (!in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
+        $actionCol = 'can_'.strtolower(trim($action));
+        if (! in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
             $actionCol = 'can_read';
         }
 
         // 1. Cek di role_permissions untuk peran 'tugas_tambahan'
-        if (!isset(self::$runtimeRolePermissionsCache['tugas_tambahan'])) {
+        if (! isset(self::$runtimeRolePermissionsCache['tugas_tambahan'])) {
             self::$runtimeRolePermissionsCache['tugas_tambahan'] = self::where('role', 'tugas_tambahan')->get()->keyBy('permission_key');
         }
         $dutyRow = self::$runtimeRolePermissionsCache['tugas_tambahan']->get($permissionKey);
-        if (!$dutyRow && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
+        if (! $dutyRow && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
             $dutyRow = self::$runtimeRolePermissionsCache['tugas_tambahan']->get('menu_wali_kelas');
         }
         if ($dutyRow && $dutyRow->is_allowed && $dutyRow->can_read) {
@@ -474,8 +493,9 @@ class RolePermission extends Model
         if (self::$runtimeHasTableRolePermissions === null) {
             self::$runtimeHasTableRolePermissions = Table::exists('role_permissions');
         }
-        if (!self::$runtimeHasTableRolePermissions) {
+        if (! self::$runtimeHasTableRolePermissions) {
             $r = is_string($userOrRole) ? $userOrRole : (is_array($userOrRole) ? ($userOrRole['role'] ?? '') : ($userOrRole->role ?? ''));
+
             return $r === 'admin';
         }
 
@@ -483,8 +503,8 @@ class RolePermission extends Model
         $role = is_string($user) ? $user : (is_array($user) ? ($user['role'] ?? 'peserta_didik') : ($user->role ?? 'peserta_didik'));
 
         $action = strtolower(trim($action));
-        $actionCol = 'can_' . $action;
-        if (!in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
+        $actionCol = 'can_'.$action;
+        if (! in_array($actionCol, ['can_create', 'can_read', 'can_update', 'can_delete'])) {
             $actionCol = 'can_read';
         }
 
@@ -508,20 +528,20 @@ class RolePermission extends Model
         }
 
         // 1. Periksa izin peran di database (role_permissions)
-        if (!isset(self::$runtimeRolePermissionsCache[$role])) {
+        if (! isset(self::$runtimeRolePermissionsCache[$role])) {
             self::$runtimeRolePermissionsCache[$role] = self::where('role', $role)->get()->keyBy('permission_key');
         }
         $row = self::$runtimeRolePermissionsCache[$role]->get($permissionKey);
-        if (!$row && in_array($permissionKey, ['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_persuratan');
         }
-        if (!$row && in_array($permissionKey, ['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_kesiswaan');
         }
-        if (!$row && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
+        if (! $row && in_array($permissionKey, ['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'], true)) {
             $row = self::$runtimeRolePermissionsCache[$role]->get('menu_wali_kelas');
         }
-        if (!$row && $permissionKey === 'menu_kesiswaan') {
+        if (! $row && $permissionKey === 'menu_kesiswaan') {
             foreach (['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -530,7 +550,7 @@ class RolePermission extends Model
                 }
             }
         }
-        if (!$row && $permissionKey === 'menu_persuratan') {
+        if (! $row && $permissionKey === 'menu_persuratan') {
             foreach (['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -539,7 +559,7 @@ class RolePermission extends Model
                 }
             }
         }
-        if (!$row && $permissionKey === 'menu_wali_kelas') {
+        if (! $row && $permissionKey === 'menu_wali_kelas') {
             foreach (['menu_wali_kelas_aktif', 'menu_wali_kelas_tidak_aktif', 'menu_wali_kelas_presensi', 'menu_wali_kelas_jadwal', 'menu_wali_kelas_pip', 'menu_wali_kelas_validasi', 'menu_wali_kelas_agenda'] as $sk) {
                 $sr = self::$runtimeRolePermissionsCache[$role]->get($sk);
                 if ($sr && $sr->is_allowed && $sr->can_read) {
@@ -552,7 +572,7 @@ class RolePermission extends Model
         if ($row) {
             // Matriks Hak Akses Peran adalah Gerbang Utama (Primary Gate):
             // Jika modul tidak diizinkan atau hak baca dimatikan, tolak mutlak (tugas tambahan tidak boleh bypass)
-            if (!$row->is_allowed || !$row->can_read) {
+            if (! $row->is_allowed || ! $row->can_read) {
                 return false;
             }
 
@@ -565,7 +585,7 @@ class RolePermission extends Model
                 } else {
                     $userId = is_array($user) ? ($user['id'] ?? ($user['pengguna_id'] ?? null)) : ($user->id ?? ($user->pengguna_id ?? null));
                     $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
-                    if (!self::hasDutyPermission($userId, $ptkId, $permissionKey, $action)) {
+                    if (! self::hasDutyPermission($userId, $ptkId, $permissionKey, $action)) {
                         return false;
                     }
                 }
@@ -584,19 +604,21 @@ class RolePermission extends Model
             $userId = is_array($user) ? ($user['id'] ?? ($user['pengguna_id'] ?? null)) : ($user->id ?? ($user->pengguna_id ?? null));
             $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
             if (self::hasDutyPermission($userId, $ptkId, $permissionKey, $action)) {
-                if (!isset(self::$runtimeRolePermissionsCache['tugas_tambahan'])) {
+                if (! isset(self::$runtimeRolePermissionsCache['tugas_tambahan'])) {
                     self::$runtimeRolePermissionsCache['tugas_tambahan'] = self::where('role', 'tugas_tambahan')->get()->keyBy('permission_key');
                 }
                 $dutyRow = self::$runtimeRolePermissionsCache['tugas_tambahan']->get($permissionKey);
                 if ($dutyRow) {
-                    if (!$dutyRow->is_allowed || !$dutyRow->can_read) {
+                    if (! $dutyRow->is_allowed || ! $dutyRow->can_read) {
                         return false;
                     }
                     if ($actionCol === 'can_read') {
                         return true;
                     }
+
                     return (bool) ($dutyRow->can_read && ($dutyRow->{$actionCol} ?? true));
                 }
+
                 return true;
             }
         }
@@ -604,10 +626,11 @@ class RolePermission extends Model
         // 3. Fallback: Jika modul terdaftar secara default untuk role ini (misal sebelum sinkronisasi/migrasi DB selesai)
         if (self::isDefaultAllowed($role, $permissionKey)) {
             $defaultCrud = self::getDefaultCrudForRole($role, $permissionKey);
-            $actionCol = 'can_' . $action;
+            $actionCol = 'can_'.$action;
             if ($actionCol === 'can_read') {
                 return (bool) $defaultCrud['can_read'];
             }
+
             return (bool) ($defaultCrud['can_read'] && ($defaultCrud[$actionCol] ?? false));
         }
 
@@ -655,7 +678,7 @@ class RolePermission extends Model
             return [
                 'is_allowed' => true,
                 'can_create' => true,
-                'can_read'   => true,
+                'can_read' => true,
                 'can_update' => true,
                 'can_delete' => true,
             ];
@@ -665,7 +688,7 @@ class RolePermission extends Model
             return [
                 'is_allowed' => false,
                 'can_create' => false,
-                'can_read'   => false,
+                'can_read' => false,
                 'can_update' => false,
                 'can_delete' => false,
             ];
@@ -675,7 +698,7 @@ class RolePermission extends Model
             return [
                 'is_allowed' => true,
                 'can_create' => true,
-                'can_read'   => true,
+                'can_read' => true,
                 'can_update' => true,
                 'can_delete' => true,
             ];
@@ -685,7 +708,7 @@ class RolePermission extends Model
         return [
             'is_allowed' => true,
             'can_create' => false,
-            'can_read'   => true,
+            'can_read' => true,
             'can_update' => false,
             'can_delete' => false,
         ];
@@ -716,6 +739,7 @@ class RolePermission extends Model
     {
         return self::syncAvailablePermissionsMatrix();
     }
+
     /**
      * Daftar izin default bawaan sistem untuk tiap role jika belum dikonfigurasi.
      */
@@ -726,7 +750,7 @@ class RolePermission extends Model
         }
 
         if ($role === 'admin') {
-            return !self::isDutyModule($permissionKey) && !in_array($permissionKey, self::FORBIDDEN_MODULES['admin'] ?? [], true);
+            return ! self::isDutyModule($permissionKey) && ! in_array($permissionKey, self::FORBIDDEN_MODULES['admin'] ?? [], true);
         }
 
         if ($role === 'tugas_tambahan') {

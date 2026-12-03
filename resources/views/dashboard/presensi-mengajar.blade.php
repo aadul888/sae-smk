@@ -201,8 +201,8 @@
     <div id="tabPaneJadwal" class="pm-tab-pane"
         style="{{ ($activeTab ?? 'jadwal') === 'jadwal' ? 'display: block;' : 'display: none;' }}">
 
-        @if (!empty($isPiket))
-            <!-- Filter Jadwal Hari Ini Khusus Guru Piket / Admin -->
+        @if (!empty($isMonitoring))
+            <!-- Filter Jadwal Hari Ini Khusus Guru Piket / Admin / Kaprog / Waka Kurikulum -->
             <div class="card"
                 style="padding: 12px 16px; margin-bottom: 16px; border-radius: var(--radius-lg, 12px); background: var(--bg-card); border: 1px solid var(--border-color);">
                 <form action="{{ route('dashboard.presensi-mengajar.index') }}" method="GET"

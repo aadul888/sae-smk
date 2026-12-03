@@ -77,6 +77,9 @@
 
     // Izin tingkat peran dasar (Master/Manajemen data hanya tampil di grup utama jika diizinkan di level role)
     $canRoleCache = [];
+    $isKaprogDuty = collect($userDuties)->contains('kode', 'KAPROG');
+    $isWakaKurikulumDuty = collect($userDuties)->contains('kode', 'WAKA_KURIKULUM');
+    $isWakaKesiswaanDuty = collect($userDuties)->contains('kode', 'WAKA_KESISWAAN');
     $canRole = function (string $key) use ($role, $can, &$canRoleCache) {
         if (array_key_exists($key, $canRoleCache)) {
             return $canRoleCache[$key];
@@ -541,11 +544,11 @@
         @php
             $hasAkademik =
                 $role === 'guru' &&
-                ($can('menu_presensi_mengajar') ||
-                    $can('menu_agenda_kbm') ||
-                    $can('menu_presensi_peserta_didik') ||
-                    $can('menu_jadwal_pelajaran') ||
-                    $can('menu_jadwal_kbm'));
+                ($can('menu_jadwal_pelajaran') ||
+                    $can('menu_jadwal_kbm') ||
+                    (!$isKaprogDuty && !$isWakaKurikulumDuty && ($can('menu_presensi_mengajar') ||
+                        $can('menu_agenda_kbm') ||
+                        $can('menu_presensi_peserta_didik'))));
             $isJadwalGuruActive =
                 request()->routeIs('dashboard.jadwal-pelajaran*') &&
                 ($role === 'guru' ||
@@ -553,11 +556,12 @@
                     (!request('view') && $role !== 'peserta_didik' && $role !== 'orang_tua'));
             $isAkademikActive =
                 request()->routeIs('dashboard.guru') ||
-                ((request()->routeIs('dashboard.presensi-mengajar.*') ||
-                    request()->routeIs('dashboard.presensi-mengajar') ||
-                    request()->routeIs('dashboard.agenda-kbm.*') ||
-                    request()->routeIs('dashboard.agenda-kbm') ||
-                    request()->routeIs('dashboard.presensi.kelas*')) &&
+                ((!$isKaprogDuty && !$isWakaKurikulumDuty &&
+                    (request()->routeIs('dashboard.presensi-mengajar.*') ||
+                        request()->routeIs('dashboard.presensi-mengajar') ||
+                        request()->routeIs('dashboard.agenda-kbm.*') ||
+                        request()->routeIs('dashboard.agenda-kbm') ||
+                        request()->routeIs('dashboard.presensi.kelas*'))) &&
                     request('ref') !== 'piket') ||
                 $isJadwalGuruActive;
         @endphp
@@ -580,7 +584,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_presensi_mengajar'))
+                    @if ($can('menu_presensi_mengajar') && !$isKaprogDuty && !$isWakaKurikulumDuty)
                         <a href="{{ route('dashboard.presensi-mengajar.index') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi-mengajar*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-check"></i></span>
@@ -591,7 +595,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_presensi_peserta_didik'))
+                    @if ($can('menu_presensi_peserta_didik') && !$isKaprogDuty && !$isWakaKesiswaanDuty)
                         <a href="{{ route('dashboard.presensi.kelas') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi.kelas*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-users-viewfinder"></i></span>
@@ -599,7 +603,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_agenda_kbm'))
+                    @if ($can('menu_agenda_kbm') && !$isWakaKurikulumDuty)
                         <a href="{{ route('dashboard.agenda-kbm.index') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.agenda-kbm*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-book-open-reader"></i></span>
@@ -1061,7 +1065,7 @@
                     <span class="nav-label">Barang Habis Pakai</span>
                 </a>
                 <a href="{{ route('dashboard.sarpras.peminjaman.index') }}"
-                    class="dash-nav-sublink {{ request()->routeIs('dashboard.sarpras.peminjaman*') ? 'active' : '' }}">
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.sarpras.peminjaman*') || request()->routeIs('dashboard.laboran.peminjaman-alat*') ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-hand-holding"></i></span>
                     <span class="nav-label">Peminjaman Sarpras</span>
                 </a>
@@ -1731,6 +1735,130 @@
             </div>
         </div>
     @endif
+
+    {{-- Portal Dashboard Waka & Kaprog (Tugas Tambahan, bukan role baru) --}}
+    @php
+        $wakaDutyMap = [
+            'WAKA_KURIKULUM' => ['label' => 'Waka Kurikulum', 'icon' => 'fa-book-open', 'slug' => 'waka-kurikulum'],
+            'WAKA_KESISWAAN' => ['label' => 'Waka Kesiswaan', 'icon' => 'fa-user-graduate', 'slug' => 'waka-kesiswaan'],
+            'WAKA_HUBIN'     => ['label' => 'Waka Hubin', 'icon' => 'fa-handshake', 'slug' => 'waka-hubin'],
+            'WAKA_SARPRAS'   => ['label' => 'Waka Sarpras', 'icon' => 'fa-boxes-stacked', 'slug' => 'waka-sarpras'],
+            'KAPROG'         => ['label' => 'Kepala Program Keahlian', 'icon' => 'fa-laptop-code', 'slug' => 'kaprog'],
+        ];
+        // Pintasan modul per bidang (hanya tampil bila izin menu aktif). [route, label, icon, permission, routeIs-pattern, segera?]
+        $wakaSubLinks = [
+            'WAKA_KURIKULUM' => [
+                ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
+                ['dashboard.jadwal-kbm.index', 'Jadwal KBM', 'fa-calendar-alt', 'menu_jadwal_kbm', 'dashboard.jadwal-kbm.*'],
+                ['dashboard.rombel.index', 'Rombel', 'fa-chalkboard-user', 'menu_rombel', 'dashboard.rombel.*'],
+                ['dashboard.pembelajaran.index', 'Pembelajaran', 'fa-book-bookmark', 'menu_pembelajaran', 'dashboard.pembelajaran.*'],
+                ['dashboard.presensi-mengajar.index', 'Presensi Guru Mengajar', 'fa-calendar-check', 'menu_presensi_mengajar', 'dashboard.presensi-mengajar.*'],
+                ['dashboard.agenda-kbm.index', 'Jurnal & Agenda KBM', 'fa-book-open-reader', 'menu_agenda_kbm', 'dashboard.agenda-kbm.*'],
+                [null, 'Supervisi / Observasi Kelas', 'fa-clipboard-check', null, null, true],
+                [null, 'Analisis Hasil Belajar', 'fa-chart-line', null, null, true],
+                [null, 'Verifikasi & Publish Jadwal', 'fa-check-double', null, null, true],
+                [null, 'Monitoring Perangkat Ajar', 'fa-file-circle-check', null, null, true],
+            ],
+            'WAKA_KESISWAAN' => [
+                ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
+                ['dashboard.kesiswaan.peserta-didik.index', 'Peserta Didik', 'fa-user-graduate', 'menu_kesiswaan_peserta_didik', 'dashboard.kesiswaan.peserta-didik*'],
+                ['dashboard.kesiswaan.kedisiplinan.index', 'Kedisiplinan', 'fa-shield-halved', 'menu_kesiswaan_kedisiplinan', 'dashboard.kesiswaan.kedisiplinan*'],
+                ['dashboard.kesiswaan.kegiatan.index', 'Kegiatan & Ekskul', 'fa-futbol', 'menu_kesiswaan_kegiatan', 'dashboard.kesiswaan.kegiatan*'],
+                ['dashboard.kesiswaan.prestasi.index', 'Prestasi', 'fa-trophy', 'menu_kesiswaan_prestasi', 'dashboard.kesiswaan.prestasi*'],
+                ['dashboard.presensi.index', 'Presensi Peserta Didik', 'fa-clipboard-user', 'menu_presensi_peserta_didik', 'dashboard.presensi.index'],
+                [null, 'Bimbingan Konseling & Home Visit', 'fa-hand-holding-heart', null, null, true],
+                [null, 'Presensi & Nilai Ekskul', 'fa-star-half-stroke', null, null, true],
+                [null, 'Tindak Lanjut Kedisiplinan', 'fa-scale-balanced', null, null, true],
+                [null, 'Approval Beasiswa / PIP', 'fa-hand-holding-dollar', null, null, true],
+                [null, 'Pra-SPMB', 'fa-user-plus', null, null, true],
+            ],
+            'WAKA_HUBIN' => [
+                ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
+                ['dashboard.keamanan.buku-tamu.index', 'Buku Tamu', 'fa-book-open-reader', 'menu_buku_tamu', 'dashboard.keamanan.buku-tamu*'],
+                ['dashboard.pengumuman.index', 'Pengumuman & Broadcast', 'fa-bullhorn', 'menu_pengumuman', 'dashboard.pengumuman*'],
+                [null, 'Master DUDI & Mitra Industri', 'fa-industry', null, null, true],
+                [null, 'Manajemen PKL / Prakerin', 'fa-user-tie', null, null, true],
+                [null, 'MoU / PKS Repository', 'fa-file-signature', null, null, true],
+                [null, 'BKK & Tracer Study Alumni', 'fa-briefcase', null, null, true],
+                [null, 'Kunjungan Industri', 'fa-bus', null, null, true],
+                [null, 'Humas & Publikasi', 'fa-newspaper', null, null, true],
+            ],
+            'WAKA_SARPRAS' => [
+                ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
+                ['dashboard.sarpras.ruang.index', 'Ruang & Gedung', 'fa-building', 'menu_sarpras_ruang', 'dashboard.sarpras.ruang*'],
+                ['dashboard.sarpras.aset.index', 'Inventaris & Aset', 'fa-boxes-stacked', 'menu_inventaris', 'dashboard.sarpras.aset*'],
+                ['dashboard.sarpras.peminjaman.index', 'Peminjaman', 'fa-handshake-angle', 'menu_sarpras_peminjaman', ['dashboard.sarpras.peminjaman*', 'dashboard.laboran.peminjaman-alat*']],
+                [null, 'Perencanaan & Usulan Pengadaan', 'fa-clipboard-list', null, null, true],
+                [null, 'Penghapusan Aset (BA)', 'fa-file-circle-xmark', null, null, true],
+                [null, 'Pemeliharaan Preventif Terjadwal', 'fa-screwdriver-wrench', null, null, true],
+                [null, 'Stock Opname / Inventarisasi', 'fa-clipboard-check', null, null, true],
+                [null, 'Penerimaan Barang (BAST)', 'fa-truck-ramp-box', null, null, true],
+            ],
+            'KAPROG' => [
+                ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
+                ['dashboard.rombel.index', 'Rombel', 'fa-layer-group', 'menu_rombel', 'dashboard.rombel.*'],
+                ['dashboard.pembelajaran.index', 'Pembelajaran', 'fa-book-bookmark', 'menu_pembelajaran', 'dashboard.pembelajaran.*'],
+                ['dashboard.peserta-didik-aktif.index', 'Peserta Didik Aktif', 'fa-user-graduate', 'menu_peserta_didik_aktif', 'dashboard.peserta-didik-aktif*'],
+                ['dashboard.peserta-didik-tidak-aktif.index', 'Peserta Didik Tidak Aktif', 'fa-user-xmark', 'menu_peserta_didik_tidak_aktif', 'dashboard.peserta-didik-tidak-aktif*'],
+                ['dashboard.presensi-mengajar.index', 'Presensi Guru Mengajar', 'fa-chalkboard-user', 'menu_presensi_mengajar', 'dashboard.presensi-mengajar.*'],
+                ['dashboard.presensi.index', 'Presensi Peserta Didik', 'fa-clipboard-user', 'menu_presensi_peserta_didik', 'dashboard.presensi.index'],
+                [null, 'Kalender & Beban Praktik Jurusan', 'fa-calendar-week', null, null, true],
+                [null, 'UKK & Sertifikasi', 'fa-certificate', null, null, true],
+                [null, 'Struktur Kurikulum Jurusan (KKSP)', 'fa-sitemap', null, null, true],
+                [null, 'Penempatan PKL Jurusan', 'fa-user-tie', null, null, true],
+                [null, 'Rekap Nilai & Kelulusan Jurusan', 'fa-chart-column', null, null, true],
+                [null, 'Tracer Serapan Lulusan', 'fa-arrow-trend-up', null, null, true],
+            ],
+        ];
+    @endphp
+    @foreach ($wakaDutyMap as $wakaKode => $wakaMeta)
+        @php
+            $hasWakaDuty = collect($userDuties)->contains('kode', $wakaKode);
+            $isWakaActive =
+                (request()->routeIs('dashboard.tugas-tambahan.show') &&
+                    request()->route('kode') === $wakaMeta['slug'])
+                || collect($wakaSubLinks[$wakaKode] ?? [])->contains(
+                    fn($sub) => !empty($sub[4]) && request()->routeIs($sub[4])
+                );
+        @endphp
+        @if ($hasWakaDuty)
+            <div class="dash-nav-group {{ $isWakaActive ? 'open active-group' : '' }}">
+                <button type="button" class="dash-nav-toggle">
+                    <div class="dash-nav-toggle-main">
+                        <span class="nav-icon"><i class="fas fa-fw {{ $wakaMeta['icon'] }} text-primary"></i></span>
+                        <span class="nav-label">{{ $wakaMeta['label'] }}</span>
+                    </div>
+                    <i class="fas fa-chevron-right arrow-icon"></i>
+                </button>
+                <div class="dash-nav-submenu">
+                    <a href="{{ route('dashboard.tugas-tambahan.show', ['kode' => $wakaMeta['slug']]) }}"
+                        class="dash-nav-sublink {{ $isWakaActive ? 'active' : '' }}">
+                        <span class="nav-icon sub-icon"><i class="fas fa-fw fa-gauge-high"></i></span>
+                        <span class="nav-label">Dashboard {{ $wakaMeta['label'] }}</span>
+                    </a>
+                    @foreach (($wakaSubLinks[$wakaKode] ?? []) as $sub)
+                        @php
+                            [$subRoute, $subLabel, $subIcon, $subPerm, $subMatch] = array_pad($sub, 6, null);
+                            $subSegera = !empty($sub[5]);
+                        @endphp
+                        @if ($subSegera)
+                            <span class="dash-nav-sublink" style="cursor: not-allowed; opacity: 0.65;" title="Fitur ini sedang dikembangkan">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw {{ $subIcon }}"></i></span>
+                                <span class="nav-label">{{ $subLabel }}</span>
+                                <span class="dash-nav-count" style="background: var(--warning, #f59e0b);">Segera</span>
+                            </span>
+                        @elseif ($can($subPerm))
+                            <a href="{{ $href($subRoute) }}"
+                                class="dash-nav-sublink {{ request()->routeIs($subMatch) ? 'active' : '' }}">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw {{ $subIcon }}"></i></span>
+                                <span class="nav-label">{{ $subLabel }}</span>
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    @endforeach
 
     {{-- Akademik Digital (E-Learning & CBT) --}}
     @if ($hasAkademikDigital)

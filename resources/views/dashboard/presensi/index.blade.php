@@ -22,7 +22,7 @@
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.presensi.scan') }}" target="_blank" class="btn btn-primary"
-                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                style="width: 38px; height: 38px; padding: 0; display: {{ empty($isMonitorPresensi) ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                 title="Buka Terminal Kiosk Pemindai">
                 <i class="fas fa-desktop"></i>
             </a>
@@ -125,25 +125,27 @@
             data-tab="rekap">
             <i class="fas fa-chart-column me-1"></i> Rekapitulasi &amp; Laporan
         </button>
-        <button type="button"
-            class="tab-btn btn presensi-tab-btn {{ $activeTab === 'rfid' ? 'btn-primary active' : 'btn-outline' }}"
-            data-tab="rfid">
-            <i class="fas fa-id-card me-1"></i> Manajemen Kartu RFID
-        </button>
-        <button type="button"
-            class="tab-btn btn presensi-tab-btn {{ $activeTab === 'izin' ? 'btn-primary active' : 'btn-outline' }}"
-            data-tab="izin">
-            <i class="fas fa-envelope-open-text me-1"></i> Pengajuan E-Izin
-            @if ($izinPending->count() > 0)
-                <span class="badge badge-danger"
-                    style="font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px; margin-left: 4px;">{{ $izinPending->count() }}</span>
-            @endif
-        </button>
-        <button type="button"
-            class="tab-btn btn presensi-tab-btn {{ $activeTab === 'pengaturan' ? 'btn-primary active' : 'btn-outline' }}"
-            data-tab="pengaturan">
-            <i class="fas fa-sliders me-1"></i> Pengaturan Jam &amp; Jadwal
-        </button>
+        @if (empty($isMonitorPresensi))
+            <button type="button"
+                class="tab-btn btn presensi-tab-btn {{ $activeTab === 'rfid' ? 'btn-primary active' : 'btn-outline' }}"
+                data-tab="rfid">
+                <i class="fas fa-id-card me-1"></i> Manajemen Kartu RFID
+            </button>
+            <button type="button"
+                class="tab-btn btn presensi-tab-btn {{ $activeTab === 'izin' ? 'btn-primary active' : 'btn-outline' }}"
+                data-tab="izin">
+                <i class="fas fa-envelope-open-text me-1"></i> Pengajuan E-Izin
+                @if ($izinPending->count() > 0)
+                    <span class="badge badge-danger"
+                        style="font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px; margin-left: 4px;">{{ $izinPending->count() }}</span>
+                @endif
+            </button>
+            <button type="button"
+                class="tab-btn btn presensi-tab-btn {{ $activeTab === 'pengaturan' ? 'btn-primary active' : 'btn-outline' }}"
+                data-tab="pengaturan">
+                <i class="fas fa-sliders me-1"></i> Pengaturan Jam &amp; Jadwal
+            </button>
+        @endif
     </div>
 
     <!-- Mobile Custom Dropdown Selector (Tab Presensi) -->
@@ -189,30 +191,32 @@
                         <span>Rekapitulasi &amp; Laporan</span>
                     </div>
                 </a>
-                <a href="{{ request()->fullUrlWithQuery(['tab' => 'rfid']) }}" data-tab="rfid"
-                    class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'rfid' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-id-card text-primary me-2"></i>
-                        <span>Manajemen Kartu RFID</span>
-                    </div>
-                </a>
-                <a href="{{ request()->fullUrlWithQuery(['tab' => 'izin']) }}" data-tab="izin"
-                    class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'izin' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-envelope-open-text text-primary me-2"></i>
-                        <span>Pengajuan E-Izin</span>
-                    </div>
-                    @if ($izinPending->count() > 0)
-                        <span class="badge badge-danger badge-sm">{{ $izinPending->count() }}</span>
-                    @endif
-                </a>
-                <a href="{{ request()->fullUrlWithQuery(['tab' => 'pengaturan']) }}" data-tab="pengaturan"
-                    class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'pengaturan' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-sliders text-primary me-2"></i>
-                        <span>Pengaturan Jam &amp; Jadwal</span>
-                    </div>
-                </a>
+                @if (empty($isMonitorPresensi))
+                    <a href="{{ request()->fullUrlWithQuery(['tab' => 'rfid']) }}" data-tab="rfid"
+                        class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'rfid' ? 'active' : '' }}">
+                        <div class="dropdown-item-left">
+                            <i class="fas fa-id-card text-primary me-2"></i>
+                            <span>Manajemen Kartu RFID</span>
+                        </div>
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['tab' => 'izin']) }}" data-tab="izin"
+                        class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'izin' ? 'active' : '' }}">
+                        <div class="dropdown-item-left">
+                            <i class="fas fa-envelope-open-text text-primary me-2"></i>
+                            <span>Pengajuan E-Izin</span>
+                        </div>
+                        @if ($izinPending->count() > 0)
+                            <span class="badge badge-danger badge-sm">{{ $izinPending->count() }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['tab' => 'pengaturan']) }}" data-tab="pengaturan"
+                        class="custom-dropdown-item presensi-dropdown-tab {{ $activeTab === 'pengaturan' ? 'active' : '' }}">
+                        <div class="dropdown-item-left">
+                            <i class="fas fa-sliders text-primary me-2"></i>
+                            <span>Pengaturan Jam &amp; Jadwal</span>
+                        </div>
+                    </a>
+                @endif
             </div>
         </div>
     </div>
@@ -220,9 +224,11 @@
     <!-- TAB 1: Log Presensi Hari Ini -->
     @include('dashboard.presensi.partials.tab-log')
     @include('dashboard.presensi.partials.tab-rekap')
-    @include('dashboard.presensi.partials.tab-rfid')
-    @include('dashboard.presensi.partials.tab-izin')
-    @include('dashboard.presensi.partials.tab-pengaturan')
+    @if (empty($isMonitorPresensi))
+        @include('dashboard.presensi.partials.tab-rfid')
+        @include('dashboard.presensi.partials.tab-izin')
+        @include('dashboard.presensi.partials.tab-pengaturan')
+    @endif
 
     @include('dashboard.presensi.partials.modals')
 @endsection

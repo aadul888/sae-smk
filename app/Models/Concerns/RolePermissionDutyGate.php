@@ -99,11 +99,19 @@ trait RolePermissionDutyGate
                     $allowedKeys[$k] = true;
                 }
             } elseif (in_array($kode, ['KEPALA_SEKOLAH', 'WAKA_KURIKULUM'], true)) {
-                foreach (['menu_rombel', 'menu_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm'] as $k) {
+                foreach (['menu_waka_kurikulum', 'menu_rombel', 'menu_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'WAKA_KESISWAAN') {
-                foreach (['menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_e_izin'] as $k) {
+                foreach (['menu_waka_kesiswaan', 'menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_peserta_didik', 'menu_e_izin', 'menu_kalender_pendidikan'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
+            } elseif ($kode === 'WAKA_HUBIN') {
+                foreach (['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
+            } elseif ($kode === 'KAPROG') {
+                foreach (['menu_kaprog', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_kalender_pendidikan', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_mengajar', 'menu_presensi_peserta_didik'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'PEMBINA_OSIS') {
@@ -115,7 +123,7 @@ trait RolePermissionDutyGate
                     $allowedKeys[$k] = true;
                 }
             } elseif (in_array($kode, ['WAKA_SARPRAS', 'KEPALA_BENGKEL'], true)) {
-                foreach (['menu_sarpras', 'menu_inventaris'] as $k) {
+                foreach (['menu_waka_sarpras', 'menu_sarpras', 'menu_inventaris', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'KEPALA_LAB') {

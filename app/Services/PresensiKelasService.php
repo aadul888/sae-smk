@@ -31,7 +31,10 @@ class PresensiKelasService
         $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
         $isAdmin = in_array($role, ['admin', 'kepala_sekolah', 'waka_kurikulum', 'waka_kesiswaan'], true);
         $isPiket = $isAdmin || RolePermission::canAccess($user, 'menu_piket') || RolePermission::canAccess($user, 'menu_piket_presensi_kelas');
-        $canViewAllClasses = $isAdmin || $isPiket;
+        // Kaprog: pantau lintas kelas TAPI hanya jurusannya (scopedJurusanIds() → null bila tak dibatasi).
+        $kaprogJurusanIds = \App\Support\LaboranScope::scopedJurusanIds();
+        $isKaprog = !empty($kaprogJurusanIds);
+        $canViewAllClasses = $isAdmin || $isPiket || $isKaprog;
 
         $waliRombel = null;
         if ($ptkId || $userId) {
@@ -181,6 +184,9 @@ class PresensiKelasService
             }
         } else {
             $rombelQuery->where('jenis_rombel', '1');
+            if ($isKaprog) {
+                $rombelQuery->whereIn('jurusan_id', $kaprogJurusanIds);
+            }
         }
 
         $rombelList = $rombelQuery
@@ -355,6 +361,7 @@ class PresensiKelasService
 
         $allRegularRombel = DB::table('rombongan_belajar')
             ->where('jenis_rombel', '1')
+            ->when($isKaprog, fn($q) => $q->whereIn('jurusan_id', $kaprogJurusanIds))
             ->select('rombongan_belajar_id', 'nama', 'tingkat_pendidikan_id', 'ptk_id_str', 'jurusan_id_str')
             ->orderBy('tingkat_pendidikan_id', 'asc')
             ->orderBy('nama', 'asc')
@@ -515,8 +522,8 @@ class PresensiKelasService
             'total_alpha_sekolah' => $monitoringList->sum('alpha'),
         ];
 
-        // Monitoring seluruh kelas khusus Administrator
-        $isMonitoringAllowed = ($role === 'admin');
+        // Monitoring seluruh kelas: Administrator; Kaprog dibatasi jurusannya.
+        $isMonitoringAllowed = ($role === 'admin') || $isKaprog;
 
         $activeTab = $request->input('tab');
         if (!$isMonitoringAllowed) {
@@ -548,6 +555,8 @@ class PresensiKelasService
             'isPiket',
             'canViewAllClasses',
             'isAdmin',
+            'isKaprog',
+            'kaprogJurusanIds',
             'isJamMengajarAktif',
             'pesanTidakAktif',
             'nextJadwalInfo',
@@ -804,11 +813,18 @@ class PresensiKelasService
         $bulan = $request->input('bulan', now()->format('Y-m'));
         $format = $request->input('format', 'pdf');
 
+        // Scope jurusan Kaprog: batasi ekspor ke kelas jurusannya.
+        $kaprogJurusanIds = \App\Support\LaboranScope::scopedJurusanIds();
+        $kaprogRombelIds = !empty($kaprogJurusanIds)
+            ? DB::table('rombongan_belajar')->whereIn('jurusan_id', $kaprogJurusanIds)->pluck('rombongan_belajar_id')->all()
+            : null;
+
         $rombel = $rombelId ? DB::table('rombongan_belajar')->where('rombongan_belajar_id', $rombelId)->first() : null;
         $namaRombel = $rombel ? $rombel->nama : 'Semua Kelas / Seluruh Sekolah';
 
         $siswaList = DB::table('peserta_didik as pd')
             ->when($rombelId, fn($q) => $q->where('pd.rombongan_belajar_id', $rombelId))
+            ->when($kaprogRombelIds !== null, fn($q) => $q->whereIn('pd.rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']))
             ->leftJoin('rombongan_belajar as rb', 'pd.rombongan_belajar_id', '=', 'rb.rombongan_belajar_id')
             ->select('pd.*', 'rb.nama as nama_rombel')
             ->orderBy('rb.nama', 'asc')
@@ -820,6 +836,7 @@ class PresensiKelasService
 
         $logsBulan = PresensiHarian::where('tanggal', 'like', "{$bulan}%")
             ->when($rombelId, fn($q) => $q->where('rombongan_belajar_id', $rombelId))
+            ->when($kaprogRombelIds !== null, fn($q) => $q->whereIn('rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']))
             ->get()
             ->groupBy('peserta_didik_id');
 

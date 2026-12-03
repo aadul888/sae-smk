@@ -29,6 +29,9 @@ final class LaboranScope
      *   is_admin: bool,
      *   is_laboran: bool,
      *   is_kepala_lab: bool,
+     *   is_kaprog: bool,
+     *   is_waka_kurikulum: bool,
+     *   is_waka_kesiswaan: bool,
      *   unrestricted: bool,
      *   jurusan_id: ?string,
      *   jurusan_nama: ?string,
@@ -78,13 +81,16 @@ final class LaboranScope
                         $q->orWhere('ptt.ptk_id', $ptkId);
                     }
                 })
-                ->whereIn('rtt.kode', ['LABORAN', 'KEPALA_LAB', 'KAPROG'])
+                ->whereIn('rtt.kode', ['LABORAN', 'KEPALA_LAB', 'KAPROG', 'WAKA_KURIKULUM', 'WAKA_KESISWAAN'])
                 ->select('rtt.kode', 'ptt.jurusan_id', 'ptt.ptk_id', 'ptt.user_id')
                 ->get();
         }
 
-        $isLaboran   = $duties->contains('kode', 'LABORAN');
-        $isKepalaLab = $duties->contains('kode', 'KEPALA_LAB');
+        $isLaboran       = $duties->contains('kode', 'LABORAN');
+        $isKepalaLab     = $duties->contains('kode', 'KEPALA_LAB');
+        $isKaprog        = $duties->contains('kode', 'KAPROG');
+        $isWakaKurikulum = $duties->contains('kode', 'WAKA_KURIKULUM');
+        $isWakaKesiswaan = $duties->contains('kode', 'WAKA_KESISWAAN');
 
         // Jurusan yang ditugaskan pada baris LABORAN atau KAPROG (bisa multi-jurusan dipisah koma atau JSON)
         $jurusanIds = $duties->whereIn('kode', ['LABORAN', 'KAPROG'])
@@ -111,8 +117,8 @@ final class LaboranScope
         // Superadmin, Kepala Lab, Sarpras & Teknisi tidak dibatasi jurusan
         $unrestricted = $isAdmin || $isKepalaLab || $isSarpras || $isTeknisi;
 
-        // Fallback permisif: penugasan laboran belum punya jurusan
-        if (!$unrestricted && $isLaboran && empty($jurusanIds)) {
+        // Fallback permisif: penugasan laboran/kaprog belum punya jurusan
+        if (!$unrestricted && ($isLaboran || $isKaprog) && empty($jurusanIds)) {
             $unrestricted = true;
         }
 
@@ -132,9 +138,12 @@ final class LaboranScope
         }
 
         $context = [
-            'is_admin'      => $isAdmin,
-            'is_laboran'    => $isLaboran,
-            'is_kepala_lab' => $isKepalaLab,
+            'is_admin'          => $isAdmin,
+            'is_laboran'        => $isLaboran,
+            'is_kepala_lab'     => $isKepalaLab,
+            'is_kaprog'         => $isKaprog,
+            'is_waka_kurikulum' => $isWakaKurikulum,
+            'is_waka_kesiswaan' => $isWakaKesiswaan,
             'unrestricted'  => $unrestricted,
             'jurusan_id'    => $jurusanId,
             'jurusan_nama'  => $jurusanNama,
@@ -147,6 +156,26 @@ final class LaboranScope
         self::$cache[$cacheKey] = $context;
 
         return $context;
+    }
+
+    /**
+     * Jurusan yang membatasi pengguna, atau null bila tidak dibatasi.
+     *
+     * Berbeda dari `apply()`: null (permisif) dikembalikan untuk pengguna tanpa
+     * penugasan jurusan, sehingga peran biasa (guru/admin) tidak ikut terkunci.
+     * Dipakai untuk penyaringan lintas modul akademik (P2, scope Kaprog).
+     *
+     * @return array<int, string>|null
+     */
+    public static function scopedJurusanIds(?array $context = null): ?array
+    {
+        $context = $context ?: self::resolve();
+
+        if ($context['unrestricted'] || empty($context['jurusan_ids'])) {
+            return null;
+        }
+
+        return $context['jurusan_ids'];
     }
 
     /**

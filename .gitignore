@@ -38,6 +38,9 @@ scan_routes.php
 sidebar_menu_items.json
 simulate_clashes.php
 simulate_real_clashes.php
+/_list_users.php
+/_redact_export.php
+/public/_redact.json
 *.sql
 *.sql.gz
 *.bak

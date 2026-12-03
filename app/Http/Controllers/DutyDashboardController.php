@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RolePermission;
+use App\Models\Sekolah;
+use App\Models\SekolahMeta;
+use App\Services\WakasekMetricsService;
+use App\Support\KualitasData;
+use App\Support\Table;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
-use App\Models\PresensiHarian;
-use App\Models\RolePermission;
-use App\Models\User;
-
-
-use App\Support\KualitasData;
-use App\Support\Table;
 
 class DutyDashboardController extends Controller
 {
@@ -22,7 +21,7 @@ class DutyDashboardController extends Controller
     public function show(Request $request, string $kode)
     {
         $sessionUser = session('user');
-        if (!$sessionUser) {
+        if (! $sessionUser) {
             return redirect()->route('login');
         }
 
@@ -31,22 +30,9 @@ class DutyDashboardController extends Controller
         $ptkId = is_array($sessionUser) ? ($sessionUser['ptk_id'] ?? null) : ($sessionUser->ptk_id ?? null);
 
         // Cari master tugas tambahan berdasarkan kode slug, nama, atau alias
-        $normalizedSlug = Str::slug($kode);
-        $upperCode = strtoupper(str_replace('-', '_', $kode));
+        $duty = $this->locateDuty($kode);
 
-        $allRefDuties = DB::table('ref_tugas_tambahan')->where('is_active', true)->get();
-        $duty = $allRefDuties->first(function ($item) use ($normalizedSlug, $upperCode) {
-            $itemSlug = Str::slug($item->kode);
-            $nameSlug = Str::slug($item->nama);
-            return $itemSlug === $normalizedSlug
-                || $nameSlug === $normalizedSlug
-                || $item->kode === $upperCode
-                || Str::contains($item->kode, $upperCode)
-                || Str::contains($itemSlug, $normalizedSlug)
-                || Str::contains($nameSlug, $normalizedSlug);
-        });
-
-        if (!$duty) {
+        if (! $duty) {
             return redirect()->route("dashboard.{$role}")->with('error', "Dashboard tugas tambahan '{$kode}' tidak ditemukan.");
         }
 
@@ -55,7 +41,7 @@ class DutyDashboardController extends Controller
         $isAssigned = false;
         $userAssignment = null;
 
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             $userAssignment = DB::table('ptk_tugas_tambahan')
                 ->where('tugas_tambahan_id', $duty->id)
                 ->where('is_active', true)
@@ -70,7 +56,7 @@ class DutyDashboardController extends Controller
                 ->first();
 
             // Khusus Wali Kelas: periksa juga kepemilikan rombel langsung dari Dapodik
-            if (!$userAssignment && in_array($duty->kode, ['WALI_KELAS', 'WALI-KELAS']) && $ptkId) {
+            if (! $userAssignment && in_array($duty->kode, ['WALI_KELAS', 'WALI-KELAS']) && $ptkId) {
                 $rombelWali = DB::table('rombongan_belajar')
                     ->where('ptk_id', $ptkId)
                     ->where('jenis_rombel', '1')
@@ -84,7 +70,7 @@ class DutyDashboardController extends Controller
                 $isAssigned = true;
             }
 
-            if (!$isAssigned) {
+            if (! $isAssigned) {
                 return redirect()->route("dashboard.{$role}")->with('error', "Anda tidak memiliki penugasan aktif untuk tugas '{$duty->nama}'.");
             }
 
@@ -107,9 +93,9 @@ class DutyDashboardController extends Controller
                 'SATPAM' => 'menu_keamanan',
                 'PENJAGA_SEKOLAH' => 'menu_penjaga',
             ];
-            $targetPerm = $dutyPermMap[$duty->kode] ?? ('menu_' . strtolower(str_replace('-', '_', $duty->kode)));
+            $targetPerm = $dutyPermMap[$duty->kode] ?? ('menu_'.strtolower(str_replace('-', '_', $duty->kode)));
 
-            if (!RolePermission::canAccess($sessionUser, $targetPerm)) {
+            if (! RolePermission::canAccess($sessionUser, $targetPerm)) {
                 return redirect()->route("dashboard.{$role}")->with('error', "Hak akses ke modul '{$duty->nama}' dinonaktifkan oleh Administrator.");
             }
         }
@@ -166,11 +152,13 @@ class DutyDashboardController extends Controller
         } elseif (in_array($duty->kode, ['LABORAN', 'KEPALA_LAB'])) {
             $viewSlug = 'laboran';
             $specificData = $this->prepareLaboranData();
+        } elseif (in_array($duty->kode, ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_SARPRAS', 'WAKA_HUBIN', 'KAPROG'], true)) {
+            $specificData = $this->prepareWakasekData($duty->kode);
         }
 
         $viewName = view()->exists("dashboard.tugas-tambahan.{$viewSlug}")
             ? "dashboard.tugas-tambahan.{$viewSlug}"
-            : "dashboard.tugas-tambahan.default";
+            : 'dashboard.tugas-tambahan.default';
 
         return view($viewName, array_merge([
             'duty' => $duty,
@@ -195,7 +183,7 @@ class DutyDashboardController extends Controller
         $rombelInfo = RolePermission::getWaliKelasRombelInfo($sessionUser);
         $assignedRombelId = $rombelInfo?->rombongan_belajar_id ?? ($userAssignment?->rombel_id ?? null);
 
-        if (!$assignedRombelId && $ptkId) {
+        if (! $assignedRombelId && $ptkId) {
             $assignedRombelId = DB::table('rombongan_belajar')
                 ->where('ptk_id', $ptkId)
                 ->where('jenis_rombel', '1')
@@ -203,13 +191,13 @@ class DutyDashboardController extends Controller
         }
 
         // Kunci akses ke kelas binaan sendiri untuk non-admin (hapus akses ke kelas lain)
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             $rombelId = $assignedRombelId;
         } else {
             $rombelId = $request->get('rombel_id') ?: $assignedRombelId;
         }
 
-        if (!$rombelId) {
+        if (! $rombelId) {
             // Fallback jika belum terikat rombel spesifik
             $rombelId = DB::table('rombongan_belajar')
                 ->where('jenis_rombel', '1')
@@ -270,13 +258,13 @@ class DutyDashboardController extends Controller
 
             // Peta foto siswa
             $metaMap = collect();
-            if (!empty($pdIds) && Table::exists('peserta_didik_meta')) {
+            if (! empty($pdIds) && Table::exists('peserta_didik_meta')) {
                 $metaMap = DB::table('peserta_didik_meta')->whereIn('peserta_didik_id', $pdIds)->get()->keyBy('peserta_didik_id');
             }
 
             foreach ($siswaList as $s) {
                 $m = $metaMap->get($s->peserta_didik_id);
-                $s->foto_url = !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null);
+                $s->foto_url = ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null);
             }
 
             // Hitung Presensi Hari Ini dari tabel presensi_harian (Data Real Database)
@@ -288,10 +276,10 @@ class DutyDashboardController extends Controller
                     ->get();
 
                 $countH_tepat = $presensiToday->where('status', 'H')->count();
-                $countT       = $presensiToday->where('status', 'T')->count();
-                $countS       = $presensiToday->where('status', 'S')->count();
-                $countI       = $presensiToday->whereIn('status', ['I', 'D'])->count();
-                $countA       = $presensiToday->where('status', 'A')->count();
+                $countT = $presensiToday->where('status', 'T')->count();
+                $countS = $presensiToday->where('status', 'S')->count();
+                $countI = $presensiToday->whereIn('status', ['I', 'D'])->count();
+                $countA = $presensiToday->where('status', 'A')->count();
                 $countH_total = $countH_tepat + $countT; // Total hadir fisik
 
                 $presensiHariIni['H'] = $countH_total;
@@ -407,7 +395,7 @@ class DutyDashboardController extends Controller
 
             foreach ($logPresensi as $lp) {
                 $m = $metaMap->get($lp->peserta_didik_id);
-                $lp->foto_url = !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null);
+                $lp->foto_url = ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null);
             }
 
             // Datatable 1: Log Aktivitas Siswa Perwalian (Login, e-Izin, Berkas, Usulan, Konfirmasi)
@@ -415,7 +403,7 @@ class DutyDashboardController extends Controller
 
             // Hitung Kualitas Data Siswa (Konfirmasi Sesuai + Berkas KK & Ijazah Valid)
             $kualitasData['total'] = $totalSiswa;
-            if (!empty($pdIds)) {
+            if (! empty($pdIds)) {
                 $identitasMap = Table::exists('peserta_didik_identitas')
                     ? DB::table('peserta_didik_identitas')->whereIn('peserta_didik_id', $pdIds)->get()->keyBy('peserta_didik_id')
                     : collect();
@@ -438,19 +426,25 @@ class DutyDashboardController extends Controller
                     $idRec = $identitasMap->get($s->peserta_didik_id);
                     $stKonf = strtolower(trim((string) ($idRec?->status_konfirmasi ?? '')));
                     $isConfirmed = $idRec && in_array($stKonf, ['sesuai', 'diverifikasi', 'disinkronkan_dapodik'], true);
-                    if ($isConfirmed) $konfirmasiCount++;
+                    if ($isConfirmed) {
+                        $konfirmasiCount++;
+                    }
 
                     $sBerkas = $berkasMap->get($s->peserta_didik_id) ?? collect();
-                    $sFisik  = $fisikMap->get($s->peserta_didik_id);
+                    $sFisik = $fisikMap->get($s->peserta_didik_id);
 
-                    $kkF  = $sBerkas->firstWhere('jenis_berkas', 'kartu_keluarga');
+                    $kkF = $sBerkas->firstWhere('jenis_berkas', 'kartu_keluarga');
                     $ijzF = $sBerkas->firstWhere('jenis_berkas', 'ijazah_smp');
 
-                    $kkValid  = (strtolower(trim((string) ($kkF?->status ?? ''))) === 'valid') || !empty($sFisik?->kartu_keluarga);
-                    $ijzValid = (strtolower(trim((string) ($ijzF?->status ?? ''))) === 'valid') || !empty($sFisik?->ijazah_smp);
+                    $kkValid = (strtolower(trim((string) ($kkF?->status ?? ''))) === 'valid') || ! empty($sFisik?->kartu_keluarga);
+                    $ijzValid = (strtolower(trim((string) ($ijzF?->status ?? ''))) === 'valid') || ! empty($sFisik?->ijazah_smp);
 
-                    if ($kkValid) $kkCount++;
-                    if ($ijzValid) $ijzCount++;
+                    if ($kkValid) {
+                        $kkCount++;
+                    }
+                    if ($ijzValid) {
+                        $ijzCount++;
+                    }
 
                     if ($isConfirmed && $kkValid && $ijzValid) {
                         $validCount++;
@@ -460,9 +454,9 @@ class DutyDashboardController extends Controller
                     $skorSum += KualitasData::skorPesertaDidik(
                         $stKonf,
                         $kkF?->status,
-                        !empty($sFisik?->kartu_keluarga),
+                        ! empty($sFisik?->kartu_keluarga),
                         $ijzF?->status,
-                        !empty($sFisik?->ijazah_smp),
+                        ! empty($sFisik?->ijazah_smp),
                     );
                 }
 
@@ -494,12 +488,12 @@ class DutyDashboardController extends Controller
     {
         $activities = collect();
         $nisnMap = $siswaList->keyBy('nisn');
-        $idMap   = $siswaList->keyBy('peserta_didik_id');
-        $nisns   = $siswaList->pluck('nisn')->filter()->all();
-        $pdIds   = $siswaList->pluck('peserta_didik_id')->all();
+        $idMap = $siswaList->keyBy('peserta_didik_id');
+        $nisns = $siswaList->pluck('nisn')->filter()->all();
+        $pdIds = $siswaList->pluck('peserta_didik_id')->all();
 
         // 1. Aktivitas Login Siswa (dari admin_aktivitas)
-        if (Table::exists('admin_aktivitas') && !empty($nisns)) {
+        if (Table::exists('admin_aktivitas') && ! empty($nisns)) {
             $loginLogs = DB::table('admin_aktivitas')
                 ->whereIn('admin_username', $nisns)
                 ->orderBy('created_at', 'desc')
@@ -510,12 +504,12 @@ class DutyDashboardController extends Controller
                 $siswa = $nisnMap->get($log->admin_username);
                 if ($siswa) {
                     $m = $metaMap->get($siswa->peserta_didik_id);
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($log->created_at),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'login',
                         'kategori_label' => 'Autentikasi Login',
                         'tipe_badge' => '<span class="badge badge-primary"><i class="fas fa-right-to-bracket me-1"></i> Login Portal</span>',
@@ -528,7 +522,7 @@ class DutyDashboardController extends Controller
         }
 
         // 2. Pengajuan e-Izin / Surat Sakit
-        if (Table::exists('presensi_izin') && !empty($pdIds)) {
+        if (Table::exists('presensi_izin') && ! empty($pdIds)) {
             $izinLogs = DB::table('presensi_izin')
                 ->whereIn('peserta_didik_id', $pdIds)
                 ->orderBy('created_at', 'desc')
@@ -541,21 +535,21 @@ class DutyDashboardController extends Controller
                     $m = $metaMap->get($siswa->peserta_didik_id);
                     $stBadge = match ($izin->status) {
                         'disetujui' => '<span class="badge badge-success"><i class="fas fa-check me-1"></i> Disetujui</span>',
-                        'ditolak'   => '<span class="badge badge-danger"><i class="fas fa-times me-1"></i> Ditolak</span>',
-                        default     => '<span class="badge badge-warning"><i class="fas fa-clock me-1"></i> Menunggu</span>',
+                        'ditolak' => '<span class="badge badge-danger"><i class="fas fa-times me-1"></i> Ditolak</span>',
+                        default => '<span class="badge badge-warning"><i class="fas fa-clock me-1"></i> Menunggu</span>',
                     };
 
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($izin->created_at),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'izin',
                         'kategori_label' => 'e-Izin / Sakit',
-                        'tipe_badge' => '<span class="badge badge-warning"><i class="fas fa-envelope-open-text me-1"></i> ' . ucfirst($izin->jenis) . '</span>',
-                        'aktivitas' => 'Pengajuan Surat ' . ucfirst($izin->jenis),
-                        'keterangan' => ($izin->alasan ?: 'Izin ketidakhadiran') . ' (' . Carbon::parse($izin->tanggal_mulai)->format('d/m') . ' s.d ' . Carbon::parse($izin->tanggal_selesai)->format('d/m/Y') . ')',
+                        'tipe_badge' => '<span class="badge badge-warning"><i class="fas fa-envelope-open-text me-1"></i> '.ucfirst($izin->jenis).'</span>',
+                        'aktivitas' => 'Pengajuan Surat '.ucfirst($izin->jenis),
+                        'keterangan' => ($izin->alasan ?: 'Izin ketidakhadiran').' ('.Carbon::parse($izin->tanggal_mulai)->format('d/m').' s.d '.Carbon::parse($izin->tanggal_selesai)->format('d/m/Y').')',
                         'status_badge' => $stBadge,
                     ]);
                 }
@@ -563,7 +557,7 @@ class DutyDashboardController extends Controller
         }
 
         // 3. Izin Keluar Lingkungan Sekolah
-        if (Table::exists('peserta_didik_izin_keluar') && !empty($pdIds)) {
+        if (Table::exists('peserta_didik_izin_keluar') && ! empty($pdIds)) {
             $keluarLogs = DB::table('peserta_didik_izin_keluar')
                 ->whereIn('peserta_didik_id', $pdIds)
                 ->orderBy('created_at', 'desc')
@@ -574,25 +568,25 @@ class DutyDashboardController extends Controller
                 $siswa = $idMap->get($kl->peserta_didik_id);
                 if ($siswa) {
                     $m = $metaMap->get($siswa->peserta_didik_id);
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($kl->created_at),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'izin_keluar',
                         'kategori_label' => 'Izin Keluar Kampus',
                         'tipe_badge' => '<span class="badge badge-purple"><i class="fas fa-door-open me-1"></i> Keluar Gerbang</span>',
                         'aktivitas' => 'Izin Meninggalkan Sekolah',
-                        'keterangan' => ($kl->alasan ?: 'Keperluan di luar') . ' | Pukul: ' . substr($kl->jam_izin_keluar, 0, 5),
-                        'status_badge' => '<span class="badge badge-success">' . strtoupper($kl->status) . '</span>',
+                        'keterangan' => ($kl->alasan ?: 'Keperluan di luar').' | Pukul: '.substr($kl->jam_izin_keluar, 0, 5),
+                        'status_badge' => '<span class="badge badge-success">'.strtoupper($kl->status).'</span>',
                     ]);
                 }
             }
         }
 
         // 4. Usulan Perubahan Data Siswa
-        if (Table::exists('siswa_usulan_perubahan') && !empty($pdIds)) {
+        if (Table::exists('siswa_usulan_perubahan') && ! empty($pdIds)) {
             $usulanLogs = DB::table('siswa_usulan_perubahan')
                 ->whereIn('peserta_didik_id', $pdIds)
                 ->orderBy('created_at', 'desc')
@@ -603,25 +597,25 @@ class DutyDashboardController extends Controller
                 $siswa = $idMap->get($u->peserta_didik_id);
                 if ($siswa) {
                     $m = $metaMap->get($siswa->peserta_didik_id);
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($u->created_at),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'usulan',
                         'kategori_label' => 'Usulan Data',
                         'tipe_badge' => '<span class="badge badge-success"><i class="fas fa-file-pen me-1"></i> Revisi Data</span>',
-                        'aktivitas' => 'Usulan Perubahan ' . ucwords(str_replace('_', ' ', $u->kolom_perubahan)),
-                        'keterangan' => 'Nilai Baru: "' . $u->nilai_baru . '" | ' . ($u->alasan ?: 'Penyesuaian dokumen'),
-                        'status_badge' => '<span class="badge badge-outline">' . strtoupper($u->status) . '</span>',
+                        'aktivitas' => 'Usulan Perubahan '.ucwords(str_replace('_', ' ', $u->kolom_perubahan)),
+                        'keterangan' => 'Nilai Baru: "'.$u->nilai_baru.'" | '.($u->alasan ?: 'Penyesuaian dokumen'),
+                        'status_badge' => '<span class="badge badge-outline">'.strtoupper($u->status).'</span>',
                     ]);
                 }
             }
         }
 
         // 5. Unggah Berkas Dokumen PDF
-        if (Table::exists('peserta_didik_berkas') && !empty($pdIds)) {
+        if (Table::exists('peserta_didik_berkas') && ! empty($pdIds)) {
             $berkasLogs = DB::table('peserta_didik_berkas')
                 ->whereIn('peserta_didik_id', $pdIds)
                 ->orderBy('created_at', 'desc')
@@ -632,17 +626,17 @@ class DutyDashboardController extends Controller
                 $siswa = $idMap->get($b->peserta_didik_id);
                 if ($siswa) {
                     $m = $metaMap->get($siswa->peserta_didik_id);
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($b->created_at),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'berkas',
                         'kategori_label' => 'Berkas Dokumen',
                         'tipe_badge' => '<span class="badge badge-danger"><i class="fas fa-file-pdf me-1"></i> Unggah PDF</span>',
-                        'aktivitas' => 'Unggah ' . $b->nama_berkas,
-                        'keterangan' => $b->file_name . ' (' . number_format($b->file_size / 1024, 1) . ' KB)',
+                        'aktivitas' => 'Unggah '.$b->nama_berkas,
+                        'keterangan' => $b->file_name.' ('.number_format($b->file_size / 1024, 1).' KB)',
                         'status_badge' => $b->status === 'valid'
                             ? '<span class="badge badge-success">Valid</span>'
                             : ($b->status === 'tidak_valid' ? '<span class="badge badge-danger">Ditolak</span>' : '<span class="badge badge-warning">Menunggu</span>'),
@@ -652,7 +646,7 @@ class DutyDashboardController extends Controller
         }
 
         // 6. Konfirmasi Identitas Siswa Mandiri
-        if (Table::exists('peserta_didik_identitas') && !empty($pdIds)) {
+        if (Table::exists('peserta_didik_identitas') && ! empty($pdIds)) {
             $idLogs = DB::table('peserta_didik_identitas')
                 ->whereIn('peserta_didik_id', $pdIds)
                 ->whereNotNull('dikonfirmasi_pada')
@@ -665,12 +659,12 @@ class DutyDashboardController extends Controller
                 if ($siswa) {
                     $m = $metaMap->get($siswa->peserta_didik_id);
                     $isSesuai = in_array($idl->status_konfirmasi, ['sesuai', 'diverifikasi', 'disinkronkan_dapodik'], true);
-                    $activities->push((object)[
+                    $activities->push((object) [
                         'waktu' => Carbon::parse($idl->dikonfirmasi_pada),
                         'siswa_nama' => $siswa->nama,
                         'siswa_nisn' => $siswa->nisn,
                         'siswa_gender' => $siswa->jenis_kelamin,
-                        'foto_url' => !empty($m?->foto_path) ? asset('storage/' . ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
+                        'foto_url' => ! empty($m?->foto_path) ? asset('storage/'.ltrim($m->foto_path, '/')) : ($m?->foto_url ?? null),
                         'kategori' => 'identitas',
                         'kategori_label' => 'Konfirmasi Data',
                         'tipe_badge' => '<span class="badge badge-accent"><i class="fas fa-clipboard-check me-1"></i> Konfirmasi Data</span>',
@@ -685,6 +679,101 @@ class DutyDashboardController extends Controller
         }
 
         return $activities->sortByDesc('waktu')->values()->take(50);
+    }
+
+    /**
+     * Siapkan metrik dashboard Wakasek & Kaprog (Tahap 1, agregasi tanpa tabel baru).
+     */
+    private function prepareWakasekData(string $kode): array
+    {
+        $metrics = WakasekMetricsService::forCode($kode);
+
+        return [
+            'statCards' => $metrics['stats'] ?? [],
+            'metricTable' => $metrics['table'] ?? null,
+            'scopeBadge' => $metrics['scope_badge'] ?? null,
+            'highlights' => $metrics['highlights'] ?? [],
+            'charts' => $metrics['charts'] ?? [],
+        ];
+    }
+
+    /**
+     * Halaman cetak laporan pemantauan Waka/Kaprog (layout cetak + kop surat).
+     */
+    public function cetak(Request $request, string $kode)
+    {
+        $sessionUser = session('user');
+        if (! $sessionUser) {
+            return redirect()->route('login');
+        }
+
+        $role = is_array($sessionUser) ? ($sessionUser['role'] ?? 'guru') : ($sessionUser->role ?? 'guru');
+        $duty = $this->locateDuty($kode);
+        if (! $duty) {
+            return redirect()->route("dashboard.{$role}")->with('error', "Dashboard tugas tambahan '{$kode}' tidak ditemukan.");
+        }
+
+        $isAdmin = ($role === 'admin');
+        if (! $isAdmin) {
+            $userId = is_array($sessionUser) ? ($sessionUser['pengguna_id'] ?? ($sessionUser['id'] ?? null)) : ($sessionUser->pengguna_id ?? ($sessionUser->id ?? null));
+            $ptkId = is_array($sessionUser) ? ($sessionUser['ptk_id'] ?? null) : ($sessionUser->ptk_id ?? null);
+            $assigned = DB::table('ptk_tugas_tambahan')
+                ->where('tugas_tambahan_id', $duty->id)
+                ->where('is_active', true)
+                ->where(function ($q) use ($userId, $ptkId) {
+                    if ($userId) {
+                        $q->where('user_id', $userId);
+                    }
+                    if ($ptkId) {
+                        $q->orWhere('ptk_id', $ptkId);
+                    }
+                })
+                ->exists();
+            if (! $assigned) {
+                return redirect()->route("dashboard.{$role}")->with('error', "Anda tidak memiliki penugasan aktif untuk tugas '{$duty->nama}'.");
+            }
+        }
+
+        $metrics = WakasekMetricsService::forCode($duty->kode);
+        $kepalaSekolah = DB::table('gtk')
+            ->where(function ($q) {
+                $q->where('jenis_ptk_id_str', 'like', '%Kepala Sekolah%')
+                    ->orWhere('jabatan_ptk_id_str', 'like', '%Kepala Sekolah%');
+            })
+            ->first();
+
+        return view('dashboard.tugas-tambahan.cetak', [
+            'duty' => $duty,
+            'statCards' => $metrics['stats'] ?? [],
+            'metricTable' => $metrics['table'] ?? null,
+            'highlights' => $metrics['highlights'] ?? [],
+            'scopeBadge' => $metrics['scope_badge'] ?? null,
+            'kepalaSekolah' => $kepalaSekolah,
+            'sekolah' => Sekolah::first(),
+            'sekolahMeta' => SekolahMeta::first(),
+        ]);
+    }
+
+    /**
+     * Cari master tugas tambahan dari slug/kode/nama (dipakai show() & cetak()).
+     */
+    private function locateDuty(string $kode): ?object
+    {
+        $normalizedSlug = Str::slug($kode);
+        $upperCode = strtoupper(str_replace('-', '_', $kode));
+
+        return DB::table('ref_tugas_tambahan')->where('is_active', true)->get()
+            ->first(function ($item) use ($normalizedSlug, $upperCode) {
+                $itemSlug = Str::slug($item->kode);
+                $nameSlug = Str::slug($item->nama);
+
+                return $itemSlug === $normalizedSlug
+                    || $nameSlug === $normalizedSlug
+                    || $item->kode === $upperCode
+                    || Str::contains($item->kode, $upperCode)
+                    || Str::contains($itemSlug, $normalizedSlug)
+                    || Str::contains($nameSlug, $normalizedSlug);
+            });
     }
 
     /**
@@ -724,8 +813,8 @@ class DutyDashboardController extends Controller
             })
             ->count();
 
-        $totalSuratMasuk = \App\Support\Table::exists('surat_masuk') ? DB::table('surat_masuk')->count() : 0;
-        $totalSuratKeluar = \App\Support\Table::exists('surat_keluar') ? DB::table('surat_keluar')->count() : 0;
+        $totalSuratMasuk = Table::exists('surat_masuk') ? DB::table('surat_masuk')->count() : 0;
+        $totalSuratKeluar = Table::exists('surat_keluar') ? DB::table('surat_keluar')->count() : 0;
 
         return [
             'totalTendik' => $totalTendik,

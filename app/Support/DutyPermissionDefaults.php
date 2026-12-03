@@ -11,13 +11,17 @@ final class DutyPermissionDefaults
     {
         return match (strtoupper(trim($kode))) {
             'WAKA_KURIKULUM' => [
+                'menu_waka_kurikulum',
                 'menu_kompetensi_keahlian',
                 'menu_rombel',
                 'menu_pembelajaran',
                 'menu_jadwal_kbm',
                 'menu_kalender_pendidikan',
+                'menu_presensi_mengajar',
+                'menu_agenda_kbm',
             ],
             'WAKA_KESISWAAN' => [
+                'menu_waka_kesiswaan',
                 'menu_kesiswaan',
                 'menu_kesiswaan_peserta_didik',
                 'menu_kesiswaan_administrasi',
@@ -27,24 +31,35 @@ final class DutyPermissionDefaults
                 'menu_kesiswaan_prestasi',
                 'menu_peserta_didik_aktif',
                 'menu_peserta_didik_tidak_aktif',
+                'menu_presensi_peserta_didik',
                 'menu_e_izin',
                 'menu_kelulusan',
+                'menu_kalender_pendidikan',
             ],
             'WAKA_HUBIN' => [
+                'menu_waka_hubin',
                 'menu_pengumuman',
                 'menu_buku_tamu',
                 'menu_agenda',
+                'menu_kalender_pendidikan',
             ],
             'WAKA_SARPRAS' => [
+                'menu_waka_sarpras',
                 'menu_sarpras',
                 'menu_inventaris',
                 'menu_rombel',
+                'menu_kalender_pendidikan',
             ],
             'KAPROG' => [
+                'menu_kaprog',
                 'menu_kompetensi_keahlian',
                 'menu_rombel',
                 'menu_pembelajaran',
+                'menu_kalender_pendidikan',
                 'menu_peserta_didik_aktif',
+                'menu_peserta_didik_tidak_aktif',
+                'menu_presensi_mengajar',
+                'menu_presensi_peserta_didik',
             ],
             'KEPALA_PERPUS' => [
                 'menu_perpustakaan',

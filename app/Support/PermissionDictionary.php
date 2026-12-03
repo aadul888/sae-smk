@@ -7,6 +7,48 @@ final class PermissionDictionary
     /**
      * Definisi dasar modul & fitur bawaan sistem yang dikelompokkan berdasarkan cluster modul.
      */
+    /**
+     * Halaman pendarat (named route) per kunci menu — dipakai portal tugas
+     * tambahan & sidebar agar kartu "Akses Cepat Modul" tidak menunjuk `#`.
+     * Hanya berisi kunci yang punya satu halaman indeks tunggal.
+     *
+     * @return array<string, string>
+     */
+    public static function landingRoutes(): array
+    {
+        return [
+            'menu_kompetensi_keahlian' => 'dashboard.kompetensi-keahlian.index',
+            'menu_rombel' => 'dashboard.rombel.index',
+            'menu_pembelajaran' => 'dashboard.pembelajaran.index',
+            'menu_jadwal_kbm' => 'dashboard.jadwal-kbm.index',
+            'menu_jadwal_pelajaran' => 'dashboard.jadwal-pelajaran.index',
+            'menu_kalender_pendidikan' => 'dashboard.kalender-pendidikan.index',
+            'menu_presensi_mengajar' => 'dashboard.presensi-mengajar.index',
+            'menu_presensi_peserta_didik' => 'dashboard.presensi.index',
+            'menu_agenda_kbm' => 'dashboard.agenda-kbm.index',
+            'menu_peserta_didik_aktif' => 'dashboard.peserta-didik-aktif.index',
+            'menu_peserta_didik_tidak_aktif' => 'dashboard.peserta-didik-tidak-aktif.index',
+            'menu_kesiswaan' => 'dashboard.kesiswaan.index',
+            'menu_kesiswaan_peserta_didik' => 'dashboard.kesiswaan.peserta-didik.index',
+            'menu_kesiswaan_administrasi' => 'dashboard.kesiswaan.administrasi.index',
+            'menu_kesiswaan_kedisiplinan' => 'dashboard.kesiswaan.kedisiplinan.index',
+            'menu_kesiswaan_kegiatan' => 'dashboard.kesiswaan.kegiatan.index',
+            'menu_kesiswaan_prestasi' => 'dashboard.kesiswaan.prestasi.index',
+            'menu_buku_induk' => 'dashboard.kesiswaan.buku-induk.index',
+            'menu_buku_tamu' => 'dashboard.keamanan.buku-tamu.index',
+            'menu_pengumuman' => 'dashboard.pengumuman.index',
+            'menu_agenda' => 'dashboard.kesiswaan.kegiatan.index',
+            'menu_poin' => 'dashboard.kesiswaan.kedisiplinan.index',
+            'menu_kelulusan' => 'dashboard.kesiswaan.administrasi.index',
+            'menu_riwayat_rfid' => 'dashboard.peserta-didik.presensi.index',
+            'menu_e_izin' => 'dashboard.e-izin.index',
+            'menu_sarpras' => 'dashboard.sarpras.ruang.index',
+            'menu_sarpras_ruang' => 'dashboard.sarpras.ruang.index',
+            'menu_inventaris' => 'dashboard.sarpras.aset.index',
+            'menu_sarpras_peminjaman' => 'dashboard.sarpras.peminjaman.index',
+        ];
+    }
+
     public static function base(): array
     {
         return [
@@ -245,6 +287,34 @@ final class PermissionDictionary
                 'menu_kepala_tas' => [
                     'label' => 'Dashboard & Manajemen Kepala TAS',
                     'icon' => 'fa-user-tie',
+                    'roles' => ['tugas_tambahan'],
+                ],
+            ],
+
+            'Wakasek & Kaprog' => [
+                'menu_waka_kurikulum' => [
+                    'label' => 'Dashboard & Modul Waka Kurikulum',
+                    'icon' => 'fa-book-open',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_waka_kesiswaan' => [
+                    'label' => 'Dashboard & Modul Waka Kesiswaan',
+                    'icon' => 'fa-user-graduate',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_waka_hubin' => [
+                    'label' => 'Dashboard & Modul Waka Hubin',
+                    'icon' => 'fa-handshake',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_waka_sarpras' => [
+                    'label' => 'Dashboard & Modul Waka Sarpras',
+                    'icon' => 'fa-boxes-stacked',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_kaprog' => [
+                    'label' => 'Dashboard & Modul Kepala Program Keahlian',
+                    'icon' => 'fa-laptop-code',
                     'roles' => ['tugas_tambahan'],
                 ],
             ],

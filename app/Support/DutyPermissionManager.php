@@ -154,7 +154,7 @@ final class DutyPermissionManager
             }
         }
 
-        $sarprasAll = ['menu_sarpras', 'menu_sarpras_ruang', 'menu_inventaris', 'menu_sarpras_peminjaman', 'menu_rombel'];
+        $sarprasAll = ['menu_waka_sarpras', 'menu_sarpras', 'menu_sarpras_ruang', 'menu_inventaris', 'menu_sarpras_peminjaman', 'menu_rombel'];
         foreach (['STAF_SARPRAS', 'WAKA_SARPRAS', 'KEPALA_TAS'] as $kode) {
             $ref = RefTugasTambahan::where('kode', $kode)->first();
             if ($ref) {
@@ -253,8 +253,26 @@ final class DutyPermissionManager
             }
         }
 
-        $waliKelasAll = [
-            'menu_wali_kelas',
+        // Klaster Wakasek & Kaprog: buka dashboard tugas + modul existing terkait.
+        $wakaMap = [
+            'WAKA_KURIKULUM' => ['menu_waka_kurikulum', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_jadwal_kbm', 'menu_kalender_pendidikan', 'menu_presensi_mengajar', 'menu_agenda_kbm'],
+            'WAKA_KESISWAAN' => ['menu_waka_kesiswaan', 'menu_presensi_peserta_didik', 'menu_kalender_pendidikan'],
+            'WAKA_HUBIN'     => ['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'],
+            'WAKA_SARPRAS'   => ['menu_waka_sarpras', 'menu_sarpras', 'menu_inventaris', 'menu_kalender_pendidikan'],
+            'KAPROG'         => ['menu_kaprog', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_kalender_pendidikan', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_mengajar', 'menu_presensi_peserta_didik'],
+        ];
+        foreach ($wakaMap as $kode => $keys) {
+            $ref = RefTugasTambahan::where('kode', $kode)->first();
+            if ($ref) {
+                $current = is_array($ref->granted_permissions) ? $ref->granted_permissions : (json_decode($ref->granted_permissions, true) ?: []);
+                $merged = array_values(array_unique(array_merge($current, $keys)));
+                if (count($merged) !== count($current)) {
+                    $ref->update(['granted_permissions' => $merged]);
+                }
+            }
+        }
+
+        $waliKelasAll = [            'menu_wali_kelas',
             'menu_wali_kelas_aktif',
             'menu_wali_kelas_tidak_aktif',
             'menu_wali_kelas_presensi',

@@ -52,7 +52,19 @@ class PresensiMengajarController extends Controller
         $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
         $isAdmin = ($role === 'admin');
         $isPiket = $isAdmin || RolePermission::canAccess($user, 'menu_piket') || RolePermission::canAccess($user, 'menu_piket_presensi_guru');
-        $isGuruViewOnly = $isGuru && !$isPiket;
+        // Kaprog memantau seluruh guru mengajar pada kelas di jurusannya (bukan hanya dirinya).
+        $isKaprog = \App\Support\LaboranScope::resolve()['is_kaprog'];
+        // Waka Kurikulum memantau seluruh guru mengajar lintas jurusan (bukan hanya dirinya).
+        $isWakaKurikulum = \App\Support\LaboranScope::resolve()['is_waka_kurikulum'];
+        // Mode pemantauan: guru melihat semua guru, bukan hanya catatannya sendiri.
+        $isMonitoring = $isPiket || $isKaprog || $isWakaKurikulum;
+        $isGuruViewOnly = $isGuru && !$isMonitoring;
+
+        // Scope jurusan Kaprog: batasi ke kelas pada jurusannya.
+        $kaprogJurusanIds = $isKaprog ? \App\Support\LaboranScope::scopedJurusanIds() : null;
+        $kaprogRombelIds = $kaprogJurusanIds
+            ? DB::table('rombongan_belajar')->whereIn('jurusan_id', $kaprogJurusanIds)->pluck('rombongan_belajar_id')->all()
+            : null;
 
         // Evaluasi granular CRUD
         $canCreate = RolePermission::canAccess($user ?: $role, 'menu_presensi_mengajar', 'create');
@@ -90,6 +102,10 @@ class PresensiMengajarController extends Controller
             $jadwalHariIniQuery->where('ptk_id', $filterPtkId);
         }
 
+        if ($kaprogRombelIds !== null) {
+            $jadwalHariIniQuery->whereIn('rombongan_belajar_id', $kaprogRombelIds);
+        }
+
         if (!empty($filterRombelId)) {
             $jadwalHariIniQuery->where('rombongan_belajar_id', $filterRombelId);
         }
@@ -105,6 +121,7 @@ class PresensiMengajarController extends Controller
         // Cari presensi yang sudah dicatat hari ini
         $presensiHariIniKeyed = PresensiMengajar::where('tanggal', $tanggalHariIni)
             ->when($isGuruViewOnly && $ptkId, fn($q) => $q->where('ptk_id', $ptkId))
+            ->when($kaprogRombelIds !== null, fn($q) => $q->whereIn('rombongan_belajar_id', $kaprogRombelIds))
             ->get()
             ->keyBy(function ($item) {
                 return $item->jadwal_kbm_id ? 'jadwal_' . $item->jadwal_kbm_id : 'rombel_' . $item->rombongan_belajar_id . '_' . $item->jam_ke_mulai;
@@ -117,6 +134,11 @@ class PresensiMengajarController extends Controller
             $query->where('ptk_id', $ptkId);
         } elseif (!empty($filterPtkId)) {
             $query->where('ptk_id', $filterPtkId);
+        }
+
+        // Scope jurusan Kaprog pada riwayat presensi mengajar.
+        if ($kaprogRombelIds !== null) {
+            $query->whereIn('rombongan_belajar_id', $kaprogRombelIds);
         }
 
         // Filter tanggal
@@ -192,8 +214,11 @@ class PresensiMengajarController extends Controller
 
         // 3. Ringkasan Statistik & Hari Efektif Belajar Kalender Pendidikan
         $statsBaseQuery = PresensiMengajar::query();
-        if ($isGuru && $ptkId) {
+        if ($isGuru && $ptkId && !$isMonitoring) {
             $statsBaseQuery->where('ptk_id', $ptkId);
+        }
+        if ($kaprogRombelIds !== null) {
+            $statsBaseQuery->whereIn('rombongan_belajar_id', $kaprogRombelIds);
         }
         $currentMonth = Carbon::now()->month;
         $currentYear = Carbon::now()->year;
@@ -245,6 +270,9 @@ class PresensiMengajarController extends Controller
             if ($isGuruViewOnly && $ptkId) {
                 $jadwalQuery->where('ptk_id', $ptkId);
             }
+            if ($kaprogRombelIds !== null) {
+                $jadwalQuery->whereIn('rombongan_belajar_id', $kaprogRombelIds);
+            }
             $jadwalList = $jadwalQuery->orderBy('hari')->orderBy('jam_ke_mulai')->get()->map(function ($j) {
                 $rombelNama = DB::table('rombongan_belajar')->where('rombongan_belajar_id', $j->rombongan_belajar_id)->value('nama') ?? $j->rombongan_belajar_id;
                 $guruNama = $j->gtk?->nama ?? '-';
@@ -271,6 +299,7 @@ class PresensiMengajarController extends Controller
 
         $rombelList = \App\Support\RombelScope::query()
             ->select('rombongan_belajar_id', 'nama', 'tingkat_pendidikan_id')
+            ->when($kaprogRombelIds !== null, fn($q) => $q->whereIn('rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']))
             ->orderBy('tingkat_pendidikan_id')
             ->orderBy('nama')
             ->get();
@@ -310,6 +339,9 @@ class PresensiMengajarController extends Controller
             'isGuru',
             'isGuruViewOnly',
             'isPiket',
+            'isKaprog',
+            'isWakaKurikulum',
+            'isMonitoring',
             'ptkId',
             'hariIni',
             'tanggalHariIni',

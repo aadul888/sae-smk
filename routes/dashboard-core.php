@@ -220,6 +220,8 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
 
     // Dashboard Khusus Tugas Tambahan Terstandar
     Route::get('/tugas-tambahan/{kode}', [\App\Http\Controllers\DutyDashboardController::class, 'show'])->name('tugas-tambahan.show');
+    // Cetak laporan pemantauan tugas tambahan (Waka/Kaprog)
+    Route::get('/tugas-tambahan/{kode}/cetak', [\App\Http\Controllers\DutyDashboardController::class, 'cetak'])->name('tugas-tambahan.cetak');
 
     // Pengaturan — Identitas Sekolah (Sumber: Sekolah Dapodik)
     Route::get('/identitas-sekolah', [\App\Http\Controllers\IdentitasSekolahController::class, 'index'])->name('identitas-sekolah.index')->middleware('permission:menu_pengaturan,read');
@@ -269,14 +271,14 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::post('/sertifikat-akreditasi/{id}/toggle', [\App\Http\Controllers\SertifikatAkreditasiController::class, 'toggle'])->whereNumber('id')->name('sertifikat-akreditasi.toggle')->middleware('permission:menu_sertifikat_akreditasi,update');
 
     // Layanan Digital — Presensi & RFID Realtime
-    Route::get('/presensi', [\App\Http\Controllers\PresensiController::class, 'index'])->name('presensi.index')->middleware('permission:menu_rfid,read');
+    Route::get('/presensi', [\App\Http\Controllers\PresensiController::class, 'index'])->name('presensi.index')->middleware('permission:menu_rfid|menu_presensi_peserta_didik,read');
     Route::get('/presensi/scan', [\App\Http\Controllers\PresensiController::class, 'scanKiosk'])->name('presensi.scan');
     Route::post('/presensi/scan/process', [\App\Http\Controllers\PresensiController::class, 'processScan'])->name('presensi.scan.process');
     Route::get('/presensi/live-log', [\App\Http\Controllers\PresensiController::class, 'getLiveLog'])->name('presensi.live-log')->middleware('permission:menu_rfid,read');
     Route::post('/presensi/rfid/assign', [\App\Http\Controllers\PresensiController::class, 'assignRfid'])->name('presensi.rfid.assign')->middleware('permission:menu_rfid,update');
     Route::post('/presensi/pengaturan', [\App\Http\Controllers\PresensiController::class, 'updatePengaturan'])->name('presensi.pengaturan.update')->middleware('permission:menu_rfid,update');
     Route::post('/presensi/pengaturan/kode-akses', [\App\Http\Controllers\PresensiController::class, 'updateKodeAkses'])->name('presensi.pengaturan.kode-akses')->middleware('permission:menu_rfid,update');
-    Route::get('/presensi/export', [\App\Http\Controllers\PresensiController::class, 'export'])->name('presensi.export')->middleware('permission:menu_rfid,read');
+    Route::get('/presensi/export', [\App\Http\Controllers\PresensiController::class, 'export'])->name('presensi.export')->middleware('permission:menu_rfid|menu_presensi_peserta_didik,read');
     Route::post('/presensi/izin/{id}/verifikasi', [\App\Http\Controllers\PresensiController::class, 'verifikasiIzin'])->name('presensi.izin.verifikasi')->middleware('permission:menu_rfid,update');
 
     // Administrasi Guru — Presensi Kelas (Wali Kelas, Guru Mapel & Guru Piket)

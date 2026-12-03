@@ -34,6 +34,18 @@ class PresensiController extends Controller
         $user = session('user');
         $role = is_array($user) ? ($user['role'] ?? 'guru') : ($user->role ?? 'guru');
 
+        // Kaprog memantau presensi harian seluruh peserta didik pada jurusannya.
+        $kaprogJurusanIds = \App\Support\LaboranScope::scopedJurusanIds();
+        $isKaprog = !empty($kaprogJurusanIds);
+        $kaprogRombelIds = $isKaprog
+            ? DB::table('rombongan_belajar')->whereIn('jurusan_id', $kaprogJurusanIds)->pluck('rombongan_belajar_id')->all()
+            : null;
+
+        // Waka Kesiswaan memantau presensi harian peserta didik skala sekolah (semua rombel).
+        $isWakaKesiswaan = \App\Support\LaboranScope::resolve()['is_waka_kesiswaan'] ?? false;
+        // Mode pemantauan ringkas (Log + Rekap) memakai tab terbatas seperti Kaprog.
+        $isMonitorPresensi = $isKaprog || $isWakaKesiswaan;
+
         $tanggal = $request->input('tanggal', now()->toDateString());
         $pengaturan = PresensiPengaturan::getPengaturan();
 
@@ -47,13 +59,14 @@ class PresensiController extends Controller
         $jurusanList = PresensiPengaturan::getJurusanList();
 
         // Statistik Presensi Hari Ini / Tanggal Terpilih
-        $totalSiswa = DB::table('peserta_didik')->count();
-        $countHadir = PresensiHarian::where('tanggal', $tanggal)->where('status', 'H')->count();
-        $countTerlambat = PresensiHarian::where('tanggal', $tanggal)->where('status', 'T')->count();
-        $countIzin = PresensiHarian::where('tanggal', $tanggal)->where('status', 'I')->count();
-        $countSakit = PresensiHarian::where('tanggal', $tanggal)->where('status', 'S')->count();
-        $countDispen = PresensiHarian::where('tanggal', $tanggal)->where('status', 'D')->count();
-        $countAlpha = PresensiHarian::where('tanggal', $tanggal)->where('status', 'A')->count();
+        $scopeRombel = fn($q) => $isKaprog ? $q->whereIn('rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']) : $q;
+        $totalSiswa = $scopeRombel(DB::table('peserta_didik'))->count();
+        $countHadir = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'H')->count();
+        $countTerlambat = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'T')->count();
+        $countIzin = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'I')->count();
+        $countSakit = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'S')->count();
+        $countDispen = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'D')->count();
+        $countAlpha = $scopeRombel(PresensiHarian::where('tanggal', $tanggal))->where('status', 'A')->count();
 
         $totalTercatat = $countHadir + $countTerlambat + $countIzin + $countSakit + $countDispen + $countAlpha;
         $countBelumAbsen = max(0, $totalSiswa - $totalTercatat);
@@ -63,6 +76,7 @@ class PresensiController extends Controller
         // Daftar Rombel Aktif untuk Filter
         $rombelList = DB::table('rombongan_belajar')
             ->where('jenis_rombel', '1') // reguler
+            ->when($isKaprog, fn($q) => $q->whereIn('rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']))
             ->orderBy('tingkat_pendidikan_id', 'asc')
             ->orderBy('nama', 'asc')
             ->select('rombongan_belajar_id', 'nama', 'tingkat_pendidikan_id')
@@ -89,6 +103,8 @@ class PresensiController extends Controller
 
         if (!empty($rombelFilter)) {
             $logsQuery->where('ph.rombongan_belajar_id', $rombelFilter);
+        } elseif ($isKaprog) {
+            $logsQuery->whereIn('ph.rombongan_belajar_id', $kaprogRombelIds ?: ['__none__']);
         }
 
         if (!empty($statusFilter)) {
@@ -245,6 +261,11 @@ class PresensiController extends Controller
             $activeTab = 'rfid';
         }
 
+        // Kaprog hanya memakai Log Harian & Rekapitulasi; tab teknis (RFID/izin/pengaturan) dialihkan.
+        if ($isMonitorPresensi && !in_array($activeTab, ['log', 'rekap'], true)) {
+            $activeTab = 'log';
+        }
+
         // Pengajuan Izin Menunggu Verifikasi
         $izinPending = PresensiIzin::where('status', 'menunggu')
             ->orderBy('created_at', 'desc')
@@ -289,7 +310,9 @@ class PresensiController extends Controller
             'gtkRfidList',
             'izinPending',
             'perPageLog',
-            'perPageRfid'
+            'perPageRfid',
+            'isKaprog',
+            'isMonitorPresensi',
         ));
     }
 

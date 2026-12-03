@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Support\KelasAkhirScope;
+use App\Support\LaboranScope;
 use App\Support\Table;
 use Illuminate\Support\Facades\DB;
 
@@ -475,6 +476,7 @@ class BukuIndukJurusanService
                 $q->select('rombongan_belajar_id')->from('peserta_didik')
                     ->whereNotNull('rombongan_belajar_id')->where('rombongan_belajar_id', '!=', '');
             })
+            ->when(LaboranScope::scopedJurusanIds(), fn ($q, $ids) => $q->whereIn('jurusan_id', $ids))
             ->select('rombongan_belajar_id', 'nama', 'tingkat_pendidikan_id', 'jurusan_id')
             ->orderBy('tingkat_pendidikan_id')->orderBy('nama')->get();
 
@@ -599,6 +601,7 @@ class BukuIndukJurusanService
         if ($isAktif) {
             return \App\Support\RombelScope::query()
                 ->whereIn('tingkat_pendidikan_id', KelasAkhirScope::TINGKAT)
+                ->when(LaboranScope::scopedJurusanIds(), fn ($q, $ids) => $q->whereIn('jurusan_id', $ids))
                 ->select('rombongan_belajar_id', 'nama', 'tingkat_pendidikan_id')
                 ->orderBy('tingkat_pendidikan_id')->orderBy('nama')->get();
         }
