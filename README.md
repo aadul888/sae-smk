@@ -87,39 +87,57 @@ Dijaga otomatis oleh `DesignConsistencyTest`.
 
 ---
 
-### Skenario Utama: VPS dengan aaPanel
+### 0. Notasi dalam panduan ini
+
+Ganti placeholder berikut dengan milik Anda sendiri:
+
+| Placeholder | Arti | Contoh |
+|---|---|---|
+| `<domain>` | domain/subdomain situs SAE | `sae.sekolah.sch.id` |
+| `<docroot>` | folder root proyek di server | aaPanel: `/www/wwwroot/<domain>`; VPS: `/var/www/<domain>` |
+| `<webuser>` | user pemilik berkas web server | aaPanel: `www`; Debian/Ubuntu: `www-data`; cPanel: user akun hosting |
+| `<php-sock>` | socket PHP-FPM (khusus nginx) | aaPanel: `/tmp/php-cgi-83.sock`; Debian: `/run/php/php8.3-fpm.sock` |
+
+Langkah inti sama di semua server: **(a)** PHP 8.3 + ekstensi `pdo_mysql`, `zip`, `gd`;
+**(b)** DocumentRoot → `public/`; **(c)** URL Rewrite Laravel; **(d)** `.env` + `APP_KEY`
+sebelum membuka browser; **(e)** izin folder `storage` & `bootstrap/cache` ke `<webuser>`.
+Bagian berikut hanya menjelaskan **cara tiap server** melakukannya.
+
+---
+
+### aaPanel (VPS)
 
 #### 1. Prasyarat (App Store aaPanel)
 
 - **PHP 8.3** — pasang ekstensi: `pdo_mysql`, `zip`, `gd`.
-- **MySQL 8.0+** atau **MariaDB 10.4+** (App Store > MySQL/Database).
-- **Nginx** (WebEngine situs = Nginx).
-- **Composer** (App Store > *Composer Installer*, atau pakai `composer.phar`).
+- **MySQL 8.0+** / **MariaDB 10.4+** (App Store > MySQL/Database).
+- **Nginx** — WebEngine situs = Nginx.
+- **Composer** (App Store > *Composer Installer*), atau `composer.phar`.
 
-> **PHP CLI:** pastikan versi default CLI = 8.3. Cek: `php -v`. Bila masih versi lain,
-> set lewat aaPanel > App Store > PHP 8.3 > *Set as CLI default*, atau jalankan
-> perintah dengan `php83` bila tersedia.
+> **PHP CLI:** pastikan default CLI = 8.3 (`php -v`). Ubah via App Store > PHP 8.3 >
+> *Set as CLI default*.
 
 #### 2. Buat Situs & Database
 
-1. **Website > Add Site:** domain (`sae.smakpal.sch.id`), PHP `8.3`, MySQL: buat
-   database + user baru (catat nama DB, user, password).
-2. **Website > <domain> > Site Directory:** ubah **Running directory** dari `/`
+1. **Website > Add Site:** isi `<domain>`, pilih PHP `8.3`, buat database + user baru
+   (catat nama DB, user, password). Biarkan apa pun nama path yang panel tetapkan —
+   itulah `<docroot>` Anda.
+2. **Website > `<domain>` > Site Directory:** ubah **Running directory** dari `/`
    menjadi **`/public`** → Save.
-3. **Website > <domain> > URL Rewrite:** pilih preset **Laravel 5** → Save.
-4. **Website > <domain> > Web Server:** pastikan **WebEngine = Nginx**.
+3. **Website > `<domain>` > URL Rewrite:** pilih preset **Laravel 5** → Save.
+4. **Website > `<domain>` > Web Server:** pastikan **WebEngine = Nginx**.
 
 #### 3. Kloning Kode & Siapkan `.env` (Terminal aaPanel)
 
 ```bash
-cd /www/wwwroot/sae.smakpal.sch.id
+cd /www/wwwroot/<domain>          # = <docroot>
 git clone https://github.com/aadul888/sae-smk.git .
 composer install --no-dev --optimize-autoloader
 cp .env.example .env
 php artisan key:generate
 
 # Beri kepemilikan ke user web server agar wizard bisa menulis .env & migrasi
-chown -R www:www /www/wwwroot/sae.smakpal.sch.id
+chown -R www:www .               # ganti www -> <webuser> bila perlu
 chmod -R 775 storage bootstrap/cache
 ```
 
@@ -129,43 +147,101 @@ chmod -R 775 storage bootstrap/cache
 
 #### 4. Selesaikan via Web Wizard
 
-Buka `https://domain-anda.sch.id` di browser → otomatis masuk `/install` → isi host,
-nama database, user, password MySQL → **Mulai Instalasi & Migrasi** → selesai, login.
+Buka `https://<domain>` di browser → otomatis masuk `/install` → isi host, nama
+database, user, password MySQL → **Mulai Instalasi & Migrasi** → selesai, login.
 
-Setelah berhasil, jalankan `./deploy.sh` untuk merapikan izin berkas & cache (opsional,
-aman diulang):
+Setelah berhasil, jalankan `./deploy.sh` untuk merapikan izin berkas & cache (opsional):
 
 ```bash
-cd /www/wwwroot/sae.smakpal.sch.id && chmod +x deploy.sh && ./deploy.sh
+cd /www/wwwroot/<domain> && chmod +x deploy.sh && ./deploy.sh
 ```
 
-> **PENTING (keamanan berkas unggahan):** admin menu **Website > <domain>** ubah juga
-> PHP handler agar hanya `/index.php` yang dieksekusi. Lihat
-> **aaPanel: Menutup Eksekusi PHP di Folder Unggahan**.
+> **PENTING (keamanan berkas unggahan):** di **Website > `<domain>`** ubah PHP handler
+> agar hanya `/index.php` yang dieksekusi. Lihat
+> **Menutup Eksekusi PHP di Folder Unggahan (semua server nginx)**.
 
 ---
 
-### Skenario Lain: CyberPanel / cPanel / DirectAdmin / Hostinger / VPS Nginx polos
+### CyberPanel (VPS)
 
-Prinsipnya identik dengan aaPanel — hanya **lokasi menu** yang berbeda:
+Sama seperti aaPanel, menu berbeda:
 
-| Hal yang wajib sama | Keterangan |
-|---|---|
-| DocumentRoot → `public/` | Set di panel (CyberPanel: *vHost Conf*; cPanel addon domain: Document Root; DirectAdmin: *Domain Setup*) |
-| URL Rewrite Laravel | `try_files $uri $uri/ /index.php?$query_string;` (nginx) atau `.htaccess` (Apache/LiteSpeed) |
-| PHP `>= 8.3` + `pdo_mysql`, `zip`, `gd` | via panel *Select PHP Version* / *MultiPHP* |
-| `.env` + `APP_KEY` sebelum akses browser | `cp .env.example .env && php artisan key:generate` |
-| Kepemilikan folder ke user web server | `chown -R www-data:www-data .` (Debian/Ubuntu) — cPanel: user akun hosting |
+1. **Websites > Create Website:** isi `<domain>`, pilih **PHP 8.3** + paket
+   (mis. *Default*), buat juga database + user di **Databases > Create Database**.
+2. **DocumentRoot → `public/`:** buka **Websites > `<domain>` > vHost Conf**, ubah
+   `docRoot` menjadi `<docroot>/public` (biasanya `/home/<domain>/public_html/public`).
+3. **URL Rewrite:** CyberPanel sudah menaruh blok Laravel di vHost; bila belum, tempel
+   `try_files $uri $uri/ /index.php?$query_string;` di dalam `location / { ... }`.
+4. **Kode + `.env`:** masuk **Terminal** CyberPanel:
+   ```bash
+   cd /home/<domain>/public_html          # = <docroot>
+   git clone https://github.com/aadul888/sae-smk.git .
+   composer install --no-dev --optimize-autoloader
+   cp .env.example .env && php artisan key:generate
+   chown -R <webuser>:<webuser> .         # webuser = pemilik situs CyberPanel
+   chmod -R 775 storage bootstrap/cache
+   ```
+5. Reload: **Websites > `<domain>` > Restart** atau `systemctl restart lscpd` + web server.
+6. Buka `https://<domain>/install`, selesaikan lewat wizard.
+7. **Hardening:** tambahkan blok PHP-only-index dari
+   **Menutup Eksekusi PHP di Folder Unggahan** ke `vHost Conf`
+   (socket PHP CyberPanel, mis. `unix:/usr/local/lsws/lsphp83/tmp/lsphp.sock` — cek di vHost).
 
-- **VPS nginx polos (Ubuntu/Debian):** pakai template `nginx.conf` di repo:
-  ```bash
-  cp nginx.conf /etc/nginx/conf.d/sae.conf   # sesuaikan server_name & fastcgi_pass
-  nginx -t && systemctl reload nginx
-  ```
-- **Shared hosting cPanel tanpa SSH:** upload/clone ke `public_html`, arahkan Document
-  Root ke `public_html/public`, lalu jalankan Composer via menu *PHP Composer* panel,
-  atau unggah `vendor/` dari instalasi lokal.
-- **Pengembangan / CLI lokal (Windows/Laragon):** lihat **Instalasi CLI (Pengembang)**.
+---
+
+### cPanel / DirectAdmin / Hostinger (shared hosting)
+
+Tanpa akses nginx penuh, tapi tetap bisa:
+
+1. **Buat database:** cPanel **MySQL Databases** (DirectAdmin: **MySQL Management**) →
+   buat DB + user, beri **ALL PRIVILEGES**.
+2. **DocumentRoot → `public/`** (pilih salah satu):
+   - **Subdomain/addon domain (disarankan):** arahkan Document Root ke `<docroot>/public`.
+   - **Domain utama `public_html`:** ekstrak/clone ke `public_html`; file `.htaccess`
+     di root repo memproteksi `.env`/`storage`/`database` (berlaku di Apache/LiteSpeed),
+     request publik tetap dialihkan ke `/public`.
+3. **Dependensi:** jalankan **Composer** lewat menu *PHP Composer* panel, atau unggah
+   folder `vendor/` hasil `composer install --no-dev` dari komputer lokal.
+4. **`.env`:** buat `.env` (copy `.env.example`), isi kredensial DB, dan `APP_KEY`:
+   jalankan **Terminal cPanel** `php artisan key:generate`, atau isi `APP_KEY=base64:...`
+   (32 byte acak base64) manual. **Wajib ada sebelum buka browser** (kalau tidak → 500).
+5. **Izin:** `chmod -R 775 storage bootstrap/cache` (via *File Manager* bila tanpa SSH).
+6. Buka `https://<domain>/install` → selesaikan via wizard.
+
+> PHP: pilih 8.3 lewat **MultiPHP Manager** (cPanel) / **PHP Settings** (DirectAdmin) dan
+> pastikan ekstensi `pdo_mysql`, `zip`, `gd` aktif.
+
+---
+
+### VPS Nginx polos (Ubuntu/Debian)
+
+1. **Pasang stack:**
+   ```bash
+   apt install php8.3-fpm php8.3-mysql php8.3-zip php8.3-gd nginx mysql-server git unzip \
+     && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+   ```
+2. **Kode + `.env`:**
+   ```bash
+   cd /var/www && git clone https://github.com/aadul888/sae-smk.git <domain>
+   cd <domain>                                   # = <docroot>
+   composer install --no-dev --optimize-autoloader
+   cp .env.example .env && php artisan key:generate
+   chown -R www-data:www-data . && chmod -R 775 storage bootstrap/cache
+   ```
+3. **Server block:** pakai template `nginx.conf` di repo, sesuaikan `<domain>` +
+   `<php-sock>`:
+   ```bash
+   cp nginx.conf /etc/nginx/sites-available/<domain>.conf
+   # edit server_name <domain>, root <docroot>/public, fastcgi_pass unix:<php-sock>
+   ln -s /etc/nginx/sites-available/<domain>.conf /etc/nginx/sites-enabled/
+   nginx -t && systemctl reload nginx
+   ```
+4. **Database:** buat DB + user (`mysql -u root` → `CREATE DATABASE ...`).
+5. Buka `https://<domain>/install` → selesaikan via wizard.
+
+---
+
+> **Pengembangan / CLI lokal (Windows/Laragon):** lihat **Instalasi CLI (Pengembang)**.
 
 ---
 
@@ -190,7 +266,12 @@ berbahaya dan meng-encode ulang gambar, tetapi **server harus jadi lapis kedua**
    `ImageOptimizerService` hanya untuk Apache/OpenLiteSpeed (nginx mengabaikannya,
    jadi berkas itu tidak ditulis saat server terdeteksi nginx).
 
-### aaPanel: Menutup Eksekusi PHP di Folder Unggahan
+### Menutup Eksekusi PHP di Folder Unggahan (semua server nginx)
+
+Aturan intinya sama untuk aaPanel, CyberPanel, dan nginx polos: **hanya `/index.php`
+yang boleh dieksekusi**. Hanya lokasi vhost dan nilai `<php-sock>` yang berbeda.
+
+#### aaPanel
 
 Berkas vhost aaPanel ada di `/www/server/panel/vhost/nginx/<domain>.conf`.
 Handler PHP default-nya `include enable-php-83.conf;` yang isinya:
@@ -237,16 +318,34 @@ menulis ulang baris `include` tersebut. Setelah perubahan apa pun di panel, ulan
 langkah ini — sumber acuan tetap `nginx.conf` di repo. Bila situs beralih WebEngine ke
 **OpenLiteSpeed**, `.htaccess` penjaga akan otomatis berlaku (OLS membacanya).
 
-Verifikasi cepat setelah reload:
+#### CyberPanel
+
+Buka **Websites > `<domain>` > vHost Conf**, hapus baris handler PHP umum
+(`include .../php.conf;` bila ada) lalu tempel blok `location = /index.php { ... }` +
+`location ~ \.php$ { deny all; return 403; }` di atas — ganti `<php-sock>` dengan socket
+CyberPanel (mis. `/usr/local/lsws/lsphp83/tmp/lsphp.sock`, cek di vHost). Reload:
+`systemctl restart lscpd` atau **Websites > `<domain>` > Restart**.
+
+#### VPS Nginx polos
+
+Blok yang sama sudah ada di template `nginx.conf` repo. Cukup sesuaikan `fastcgi_pass`
+ke `<php-sock>` Anda (Debian/Ubuntu: `unix:/run/php/php8.3-fpm.sock`), lalu:
 
 ```bash
+nginx -t && systemctl reload nginx
+```
+
+Verifikasi cepat (semua server, ganti `<domain>`):
+
+```bash
+cd <docroot>
 # harus 403 / 404, BUKAN dieksekusi
 echo '<?php echo "RCE";' > public/uploads/probe.php
-curl -i https://domain-anda.sch.id/uploads/probe.php
+curl -i https://<domain>/uploads/probe.php
 rm public/uploads/probe.php
 
 # foto harus 200
-curl -I https://domain-anda.sch.id/storage/assets/sekolah/<nama-file-logo>
+curl -I https://<domain>/storage/assets/sekolah/<nama-file-logo>
 ```
 
 ---
@@ -309,7 +408,7 @@ Jika ingin mengulang proses instalasi atau mengganti database server:
    ```bash
    cp .env.example .env && php artisan key:generate
    ```
-3. Akses kembali halaman installer melalui browser: `http://domain-anda/install`.
+3. Akses kembali halaman installer melalui browser: `https://<domain>/install`.
 4. Masukkan kredensial database baru dan klik tombol instalasi.
 
 ---
