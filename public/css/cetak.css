@@ -195,6 +195,7 @@ body {
 .cetak-page,
 .print-page,
 .paper,
+.sheet,
 .guru-page,
 .rombel-page,
 .slip-page {
@@ -203,13 +204,14 @@ body {
 
 .cetak-page.landscape,
 .print-page.landscape,
-.paper.landscape {
+.paper.landscape,
+.sheet.a4-landscape {
     max-width: 1120px !important;
     min-height: 210mm !important;
 }
 
 /* Page Containers */
-.cetak-page, .paper {
+.cetak-page, .paper, .sheet {
     background: #fff;
     margin: 0 auto 28px auto;
     padding: 1.5cm;
@@ -409,7 +411,7 @@ body {
         display: none !important;
     }
 
-    .cetak-page, .paper {
+    .cetak-page, .paper, .sheet {
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
@@ -5029,6 +5031,7 @@ body {
     .cetak-page,
     .print-page,
     .paper,
+    .sheet,
     .guru-page,
     .rombel-page,
     .slip-page {
@@ -5076,6 +5079,7 @@ body {
     .cetak-page,
     .print-page,
     .paper,
+    .sheet,
     .guru-page,
     .rombel-page,
     .slip-page {
@@ -5285,6 +5289,35 @@ body {
     table.table-laporan tr {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+    }
+}
+
+/* ==========================================================================
+   Keseragaman Layar Review Cetak (menang atas blok template lama)
+   --------------------------------------------------------------------------
+   Blok template di atas masih menyetel `body { background:#fff; padding:0 }`
+   sehingga lembar kertas tidak terlihat saat ditinjau di layar. Aturan ini
+   dipaksa paling akhir agar semua dokumen cetak tampil sebagai lembar putih
+   di atas latar abu-abu — sama seperti tampilan LABORAN.
+   ========================================================================== */
+@media screen {
+    body {
+        background-color: #f1f5f9 !important;
+        padding: 20px !important;
+    }
+
+    .cetak-page,
+    .paper,
+    .sheet,
+    .print-page,
+    .guru-page,
+    .rombel-page,
+    .slip-page,
+    .page-container,
+    .print-sheet {
+        background: #ffffff !important;
+        margin: 56px auto 28px auto !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08) !important;
     }
 }
 

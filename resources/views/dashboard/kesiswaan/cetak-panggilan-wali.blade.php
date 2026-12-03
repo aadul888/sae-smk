@@ -22,7 +22,7 @@
         </button>
     </div>
 
-    <div style="padding: 20px 0;">
+    <div class="cetak-page">
         <!-- Kop Surat Resmi -->
         @include('partials.kop-surat')
 

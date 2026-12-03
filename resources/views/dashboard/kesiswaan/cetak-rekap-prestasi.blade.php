@@ -22,8 +22,9 @@
         </button>
     </div>
 
-    <!-- KOP SURAT RESMI SEKOLAH -->
-    @include('partials.kop-surat')
+    <div class="cetak-page">
+        <!-- KOP SURAT RESMI SEKOLAH -->
+        @include('partials.kop-surat')
 
     <!-- JUDUL LAPORAN -->
     <div class="judul-laporan">
@@ -105,6 +106,7 @@
                 <strong><u>{{ $kepsek->nama ?? 'Nama Kepala Sekolah' }}</u></strong><br>
                 NIP. {{ $kepsek->nip ?? '-' }}
             </p>
+        </div>
         </div>
     </div>
     <script

@@ -22,6 +22,7 @@
         </button>
     </div>
 
+    <div class="cetak-page">
     <div class="header">
         <h2>{{ $sekolah->nama ?? 'SISTEM APLIKASI EDUKASI' }}</h2>
         <h3>SLIP RESMI e-IZIN KELUAR-MASUK PESERTA DIDIK</h3>
@@ -98,6 +99,7 @@
             </td>
         </tr>
     </table>
+    </div>
 
     <script
         src="{{ asset('js/cetak.js') }}?v={{ file_exists(public_path('js/cetak.js')) ? filemtime(public_path('js/cetak.js')) : time() }}">
