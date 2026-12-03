@@ -12,9 +12,6 @@
                         <div class="dash-nav-nested-toggle-main">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-user-graduate"></i></span>
                             <span class="nav-label">Kesiswaan</span>
-                            @if (($n = $notifBadge(route('dashboard.kesiswaan.index'))) > 0)
-                                <span class="dash-nav-count">{{ $n }}</span>
-                            @endif
                         </div>
                         <i class="fas fa-chevron-right nested-arrow-icon"></i>
                     </button>
@@ -32,6 +29,9 @@
                                 class="dash-nav-nested-link {{ request()->routeIs('dashboard.kesiswaan.peserta-didik.*') ? 'active' : '' }}">
                                 <span class="nav-icon nested-icon"><i class="fas fa-fw fa-users"></i></span>
                                 <span class="nav-label">Peserta Didik</span>
+                                @if (($n = $notifBadge(route('dashboard.kesiswaan.peserta-didik.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
                             </a>
                         @endif
                         @if ($can('menu_buku_induk') || $can('menu_kesiswaan'))
@@ -48,6 +48,9 @@
                                 <span class="nav-icon nested-icon"><i
                                         class="fas fa-fw fa-book-bookmark"></i></span>
                                 <span class="nav-label">Administrasi</span>
+                                @if (($n = $notifBadge(route('dashboard.kesiswaan.administrasi.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
                             </a>
                         @endif
                         @if ($can('menu_kesiswaan_kedisiplinan') || $can('menu_kesiswaan'))

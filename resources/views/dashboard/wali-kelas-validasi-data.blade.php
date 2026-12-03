@@ -226,12 +226,12 @@
                                         : '&#9660;')
                                     : '&#9650;&#9660;' !!}</span>
                             </th>
-                            <th class="sortable-th th-berkas {{ $sort === 'berkas' ? 'sorted' : '' }}"
-                                style="padding: 13px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; min-width: 200px;"
-                                data-sort="berkas">
-                                Berkas Persyaratan (Akta·KK·Ijazah·KTP·KIP·KIS)
-                                <span class="sort-icon">{!! $sort === 'berkas' ? ($sortDir === 'asc' ? '&#9650;' : '&#9660;') : '&#9650;&#9660;' !!}</span>
-                            </th>
+                            @foreach (['Akta' => 'Akta Kelahiran', 'KK' => 'Kartu Keluarga (KK)', 'Ijazah' => 'Ijazah SMP/MTs', 'KTP' => 'KTP Orang Tua', 'KIP' => 'KIP / PIP', 'KIS' => 'Kartu Indonesia Sehat (KIS)'] as $thLabel => $thTitle)
+                                <th title="{{ $thTitle }}"
+                                    style="padding: 13px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                                    {{ $thLabel }}
+                                </th>
+                            @endforeach
                             <th class="th-aksi"
                                 style="padding: 13px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; min-width: 180px;">
                                 Aksi
@@ -389,58 +389,53 @@
                                     </div>
                                 </td>
 
-                                <!-- Kolom Status 4 Berkas Wajib -->
-                                <td class="cell-pd-berkas" data-label="Berkas Dokumen"
-                                    style="padding: 14px 18px; text-align: center;">
-                                    <div class="berkas-pill-group">
-                                        @foreach ($berkasSlots as $slot)
-                                            @php
-                                                $bFile = $slot['file'];
-                                                $bVal = $slot['isValid'];
-                                                $bSt = $bVal ? 'valid' : strtolower(trim((string) ($bFile?->status ?? 'belum')));
+                                <!-- Kolom 6 Berkas Persyaratan (Akta·KK·Ijazah·KTP·KIP·KIS), pola Kesiswaan → Peserta Didik -->
+                                @foreach ($berkasSlots as $slot)
+                                    @php
+                                        $bFile = $slot['file'];
+                                        $bVal = $slot['isValid'];
+                                        $bSt = $bVal ? 'valid' : strtolower(trim((string) ($bFile?->status ?? 'belum')));
 
-                                                $bClass = match ($bSt) {
-                                                    'valid' => 'valid',
-                                                    'tidak_valid' => 'tidak_valid',
-                                                    'menunggu' => 'menunggu',
-                                                    default => 'belum',
-                                                };
-                                                $bIcon = match ($bSt) {
-                                                    'valid' => 'fa-circle-check',
-                                                    'tidak_valid' => 'fa-circle-xmark',
-                                                    'menunggu' => 'fa-clock',
-                                                    default => 'fa-minus',
-                                                };
-                                                $bText = match ($bSt) {
-                                                    'valid' => 'Valid / Sesuai',
-                                                    'tidak_valid' => 'Ditolak / Tidak Sesuai',
-                                                    'menunggu' => 'Menunggu Verifikasi',
-                                                    default => 'Belum Diunggah',
-                                                };
-                                            @endphp
-                                            <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;"
-                                                title="{{ $slot['title'] }}: {{ $bText }}">
-                                                <span style="display:inline-flex;align-items:center;justify-content:center;">
-                                                    <i class="fas {{ $bIcon }}"
-                                                        style="color:{{ $bClass === 'valid' ? 'var(--success, #10b981)' : ($bClass === 'tidak_valid' ? 'var(--danger, #ef4444)' : ($bClass === 'menunggu' ? 'var(--warning, #f59e0b)' : 'var(--text-muted)')) }};font-size:13px;"></i>
-                                                </span>
-                                                @if (!empty($bFile?->file_path))
-                                                    <button type="button" class="btn-preview-pdf-inline berkas-chip-eye"
-                                                        data-url="{{ route('dashboard.berkas.preview', $bFile->id) }}"
-                                                        data-title="{{ $slot['title'] }} - {{ $item->nama }}"
-                                                        title="Lihat Dokumen PDF {{ $slot['title'] }}"
-                                                        style="width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--primary);cursor:pointer;">
-                                                        <i class="fas fa-eye" style="font-size:12px;"></i>
-                                                    </button>
-                                                @elseif ($slot['isValid'] && empty($bFile))
-                                                    <i class="fas fa-check"
-                                                        style="color:var(--success, #10b981);font-size:12px;"
-                                                        title="Fisik Terverifikasi"></i>
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </td>
+                                        $bClass = match ($bSt) {
+                                            'valid' => 'valid',
+                                            'tidak_valid' => 'tidak_valid',
+                                            'menunggu' => 'menunggu',
+                                            default => 'belum',
+                                        };
+                                        $bIcon = match ($bSt) {
+                                            'valid' => 'fa-circle-check',
+                                            'tidak_valid' => 'fa-circle-xmark',
+                                            'menunggu' => 'fa-clock',
+                                            default => 'fa-minus',
+                                        };
+                                        $bText = match ($bSt) {
+                                            'valid' => 'Valid / Sesuai',
+                                            'tidak_valid' => 'Ditolak / Tidak Sesuai',
+                                            'menunggu' => 'Menunggu Verifikasi',
+                                            default => 'Belum Diunggah',
+                                        };
+                                    @endphp
+                                    <td class="cell-pd-berkas-item" data-label="{{ $slot['label'] }}"
+                                        title="{{ $slot['title'] }}: {{ $bText }}"
+                                        style="padding: 14px 10px; text-align: center;">
+                                        {{-- Chip seragam dengan Kesiswaan → Peserta Didik (tab Berkas). --}}
+                                        <div class="berkas-chip berkas-chip--{{ $bClass }}"
+                                            style="gap:4px;padding:3px 6px;">
+                                            <i class="fas {{ $bIcon }}" style="font-size:13px;"></i>
+                                            @if (!empty($bFile?->file_path))
+                                                <button type="button" class="btn-preview-pdf-inline berkas-chip-eye"
+                                                    data-url="{{ route('dashboard.berkas.preview', $bFile->id) }}"
+                                                    data-title="{{ $slot['title'] }} - {{ $item->nama }}"
+                                                    title="Lihat Dokumen PDF {{ $slot['title'] }}">
+                                                    <i class="fas fa-eye" style="font-size:10px;"></i>
+                                                </button>
+                                            @elseif ($slot['isValid'] && empty($bFile))
+                                                <i class="fas fa-check" style="font-size:12px;"
+                                                    title="Fisik Terverifikasi"></i>
+                                            @endif
+                                        </div>
+                                    </td>
+                                @endforeach
 
                                 <!-- Kolom Aksi -->
                                 <td class="cell-pd-aksi" data-label="Aksi"
@@ -464,7 +459,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="cell-empty"
+                                <td colspan="10" class="cell-empty"
                                     style="padding: 36px 20px; text-align: center; color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
                                     <i class="fas fa-folder-open mb-2" style="font-size: var(--text-3xl, 1.875rem); opacity: 0.4;"></i>
                                     <div style="font-weight: 700; color: var(--text-color); margin-bottom: 4px;">Tidak Ada

@@ -199,84 +199,8 @@
     width: auto;
 }
 
-.berkas-pill-group {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    flex-wrap: nowrap;
-}
-
-.berkas-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: var(--radius-sm, 6px);
-    font-size: var(--text-xs, 0.75rem);
-    font-weight: 700;
-    border: 1px solid transparent;
-    line-height: 1.4;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-}
-
-.berkas-chip-status-icon {
-    font-size: var(--text-xs, 0.75rem);
-}
-
-.berkas-chip-label {
-    letter-spacing: 0.02em;
-}
-
-.berkas-chip--valid {
-    background: rgba(16, 185, 129, 0.12);
-    color: #10b981;
-    border-color: rgba(16, 185, 129, 0.32);
-}
-
-.berkas-chip--tidak_valid {
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.32);
-}
-
-.berkas-chip--menunggu {
-    background: rgba(245, 158, 11, 0.12);
-    color: #d97706;
-    border-color: rgba(245, 158, 11, 0.35);
-}
-
-.berkas-chip--belum {
-    background: rgba(148, 163, 184, 0.08);
-    color: var(--text-muted);
-    border-color: rgba(148, 163, 184, 0.28);
-    border-style: dashed;
-    opacity: 0.85;
-}
-
-.berkas-chip-eye {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--radius-xs, 4px);
-    background: rgba(99, 102, 241, 0.14);
-    color: var(--primary);
-    font-size: var(--text-2xs, 0.6875rem);
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    margin-left: 2px;
-    transition: all 0.15s ease;
-}
-
-.berkas-chip-eye:hover {
-    background: var(--primary);
-    color: #ffffff;
-    transform: scale(1.1);
-}
+/* .berkas-pill-group / .berkas-chip* pindah ke validasi-berkas.css (sumber
+   tunggal, juga dipakai Kesiswaan Peserta Didik & Verval PD). */
 
 .validasi-actions {
     display: inline-flex;
@@ -590,23 +514,8 @@
         text-align: right !important;
     }
 
-    .table-responsive-stack tbody td.cell-pd-berkas {
-        order: 3 !important;
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: flex-start !important;
-        padding: 9px 0 !important;
-        border-bottom: 1px dashed rgba(255, 255, 255, 0.08) !important;
-        width: 100% !important;
-    }
-
-    .table-responsive-stack tbody td.cell-pd-berkas .berkas-pill-group {
-        display: flex !important;
-        gap: 5px !important;
-        justify-content: flex-end !important;
-        flex-wrap: wrap !important;
-        max-width: 72% !important;
-    }
+    /* 6 kolom berkas (cell-pd-berkas-item) ditangani dashboard.css
+       (pola sama dengan Kesiswaan → Peserta Didik tab Berkas). */
 
     .table-responsive-stack tbody tr.validasi-row .cell-pd-aksi {
         order: 10 !important;
