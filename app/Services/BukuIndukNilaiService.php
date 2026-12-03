@@ -693,8 +693,11 @@ class BukuIndukNilaiService
             $editableSem = [];
             $nilai = [];
             foreach ($semesters as $sem) {
-                // Kosong bila mapel tidak diajarkan ATAU semester dikunci PKL.
-                $diajarkan = in_array($nama, $perSemester[$sem][$kelompok] ?? [], true);
+                // Tampil bila mapel diajarkan pada semester ini di kelompok mana pun
+                // (mapel seperti Matematika/Bahasa Inggris bisa pindah umum<->kejuruan
+                // antar semester) dan semester itu tidak dikunci PKL.
+                $diajarkan = in_array($nama, $perSemester[$sem]['umum'] ?? [], true)
+                    || in_array($nama, $perSemester[$sem]['kejuruan'] ?? [], true);
                 $boleh = $diajarkan && !isset($terkunci[$sem]);
                 if ($boleh) {
                     $editableSem[] = $sem;
@@ -702,13 +705,12 @@ class BukuIndukNilaiService
                 $nilai[$sem] = $boleh ? ($tersimpan[$nama][$sem] ?? null) : null;
             }
 
-            // Mapel PKL: hanya semester pelaksanaan tingkat siswa yang boleh diisi.
+            // Mapel PKL: hanya semester pelaksanaan tingkat siswa yang diisi, tetapi
+            // nilai tersimpannya tetap ditampilkan walau semester itu dikunci PKL.
             if (isset($editableKhusus[$nama])) {
                 $editableSem = array_values(array_intersect($editableKhusus[$nama], $semesters));
-                foreach ($nilai as $sem => $v) {
-                    if (!in_array($sem, $editableSem, true)) {
-                        $nilai[$sem] = null;
-                    }
+                foreach ($semesters as $sem) {
+                    $nilai[$sem] = in_array($sem, $editableSem, true) ? ($tersimpan[$nama][$sem] ?? null) : null;
                 }
             }
 
