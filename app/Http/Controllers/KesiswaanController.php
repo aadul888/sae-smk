@@ -60,10 +60,10 @@ class KesiswaanController extends Controller
         ];
 
         // 2. Data Buku Klaper
+        // ponytail: rombel diambil dari kolom denormalisasi peserta_didik.nama_rombel (bukan join anggota_rombel)
+        // agar 1 siswa = 1 baris. anggota_rombel memuat baris ekskul (Pramuka/Paskibra) selain rombel akademik.
         $klaperQuery = DB::table('peserta_didik as pd')
             ->leftJoin('kesiswaan_buku_klaper as kbk', 'pd.peserta_didik_id', '=', 'kbk.peserta_didik_id')
-            ->leftJoin('anggota_rombel as ar', 'pd.peserta_didik_id', '=', 'ar.peserta_didik_id')
-            ->leftJoin('rombongan_belajar as rb', 'ar.rombongan_belajar_id', '=', 'rb.rombongan_belajar_id')
             ->select(
                 'pd.peserta_didik_id',
                 'pd.nama',
@@ -72,7 +72,7 @@ class KesiswaanController extends Controller
                 'pd.jenis_kelamin',
                 'pd.tempat_lahir',
                 'pd.tanggal_lahir',
-                'rb.nama as rombel_nama',
+                'pd.nama_rombel as rombel_nama',
                 'kbk.id as klaper_id',
                 'kbk.nomor_klaper',
                 'kbk.nomor_induk',
