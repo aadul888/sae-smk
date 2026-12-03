@@ -42,6 +42,10 @@ return function () {
         Route::get('/kir/{id}/cetak', [\App\Http\Controllers\SarprasKirController::class, 'cetak'])->name('kir.cetak')->middleware('permission:menu_sarpras|menu_sarpras_ruang,read');
         Route::get('/kir/{id}', [\App\Http\Controllers\SarprasKirController::class, 'show'])->name('kir.show')->middleware('permission:menu_sarpras|menu_sarpras_ruang,read');
 
+        // Kartu Inventaris Barang (KIB) — view per golongan barang (A–F)
+        Route::get('/kib', [\App\Http\Controllers\SarprasKibController::class, 'index'])->name('kib.index')->middleware('permission:menu_sarpras|menu_inventaris,read');
+        Route::get('/kib/cetak', [\App\Http\Controllers\SarprasKibController::class, 'cetak'])->name('kib.cetak')->middleware('permission:menu_sarpras|menu_inventaris,read');
+
         // Barang Habis Pakai & ATK (Persediaan & Mutasi)
         Route::get('/persediaan', [\App\Http\Controllers\SarprasPersediaanController::class, 'index'])->name('persediaan.index')->middleware('permission:menu_sarpras|menu_inventaris,read');
         Route::post('/persediaan', [\App\Http\Controllers\SarprasPersediaanController::class, 'store'])->name('persediaan.store')->middleware('permission:menu_sarpras|menu_inventaris,create');

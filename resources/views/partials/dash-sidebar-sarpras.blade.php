@@ -31,6 +31,14 @@
                             </a>
                         @endif
                         @if ($can('menu_inventaris') || $can('menu_sarpras'))
+                            <a href="{{ route('dashboard.sarpras.kib.index') }}"
+                                class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.kib*') ? 'active' : '' }}">
+                                <span class="nav-icon nested-icon"><i
+                                        class="fas fa-fw fa-box-archive"></i></span>
+                                <span class="nav-label">Kartu Inventaris Barang</span>
+                            </a>
+                        @endif
+                        @if ($can('menu_inventaris') || $can('menu_sarpras'))
                             <a href="{{ route('dashboard.sarpras.aset.index') }}"
                                 class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.aset*') ? 'active' : '' }}">
                                 <span class="nav-icon nested-icon"><i

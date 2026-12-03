@@ -54,6 +54,7 @@ foreach ($links as $name) {
 $checks = [
     'semua tautan Sarpras tercakup kondisi aktif' => $missing === [],
     'halaman KIR aktif' => $match('dashboard.sarpras.*', 'dashboard.sarpras.kir.index'),
+    'halaman KIB aktif' => $match('dashboard.sarpras.*', 'dashboard.sarpras.kib.index'),
     'halaman Persediaan aktif' => $match('dashboard.sarpras.*', 'dashboard.sarpras.persediaan.index'),
     'halaman Laporan aktif' => $match('dashboard.sarpras.*', 'dashboard.sarpras.laporan.index'),
 ];

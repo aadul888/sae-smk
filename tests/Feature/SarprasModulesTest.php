@@ -210,4 +210,44 @@ class SarprasModulesTest extends TestCase
         $resCetak->assertStatus(200);
         $this->assertStringContainsString('BUKU INDUK INVENTARIS ASET DAN SARANA SEKOLAH', $resCetak->getContent());
     }
+
+    public function test_kib_index_and_cetak(): void
+    {
+        $session = ['user' => $this->adminSession()];
+
+        $asetId = DB::table('sarpras_aset')->insertGetId([
+            'kode_aset'       => 'AST-KIB-TEST-01',
+            'nama_barang'     => 'Laptop Lenovo ThinkPad',
+            'kategori'        => 'Elektronik',
+            'sumber_dana'     => 'BOS Reguler',
+            'tahun_perolehan' => 2024,
+            'harga_perolehan' => 8500000,
+            'jumlah'          => 2,
+            'satuan'          => 'unit',
+            'kondisi'         => 'baik',
+            'jumlah_baik'     => 2,
+            'status_ketersediaan' => 'tersedia',
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
+        $this->createdAset[] = (int) $asetId;
+
+        // 1. Index KIB
+        $resIndex = $this->withSession($session)->get(route('dashboard.sarpras.kib.index'));
+        $resIndex->assertStatus(200);
+        $resIndex->assertViewIs('dashboard.sarpras.kib');
+        $this->assertStringContainsString('Kartu Inventaris Barang (KIB)', $resIndex->getContent());
+        $this->assertStringContainsString('Laptop Lenovo ThinkPad', $resIndex->getContent());
+
+        // 2. Filter per golongan (Elektronik -> golongan B)
+        $resGol = $this->withSession($session)->get(route('dashboard.sarpras.kib.index', ['golongan' => 'B']));
+        $resGol->assertStatus(200);
+        $this->assertStringContainsString('Laptop Lenovo ThinkPad', $resGol->getContent());
+
+        // 3. Cetak Lembar KIB Golongan B
+        $resCetak = $this->withSession($session)->get(route('dashboard.sarpras.kib.cetak', ['golongan' => 'B']));
+        $resCetak->assertStatus(200);
+        $this->assertStringContainsString('KARTU INVENTARIS BARANG (KIB)', $resCetak->getContent());
+        $this->assertStringContainsString('Laptop Lenovo ThinkPad', $resCetak->getContent());
+    }
 }

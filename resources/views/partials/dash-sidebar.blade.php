@@ -1038,6 +1038,11 @@
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-clipboard-check"></i></span>
                     <span class="nav-label">Kartu Inventaris Ruang</span>
                 </a>
+                <a href="{{ route('dashboard.sarpras.kib.index') }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.sarpras.kib*') ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-box-archive"></i></span>
+                    <span class="nav-label">Kartu Inventaris Barang</span>
+                </a>
                 <a href="{{ route('dashboard.sarpras.aset.index') }}"
                     class="dash-nav-sublink {{ request()->routeIs('dashboard.sarpras.aset*') ? 'active' : '' }}">
                     <span class="nav-icon sub-icon"><i class="fas fa-fw fa-boxes-stacked"></i></span>

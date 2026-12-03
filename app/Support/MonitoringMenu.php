@@ -68,7 +68,7 @@ final class MonitoringMenu
                 'icon' => 'fa-building',
                 'color' => 'var(--secondary, #64748b)',
                 'bg' => 'rgba(100, 116, 139, 0.12)',
-                'modul' => ['Sarpras', 'Ruang', 'KIR', 'Aset', 'Persediaan', 'Peminjaman'],
+                'modul' => ['Sarpras', 'Ruang', 'KIR', 'KIB', 'Aset', 'Persediaan', 'Peminjaman'],
             ],
             'Perpustakaan' => [
                 'icon' => 'fa-book',
