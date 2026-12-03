@@ -485,7 +485,11 @@
             {{-- Verval PD (Collapsible, khusus admin) --}}
             @if ($can('menu_verval_pd'))
                 @php
-                    $isVervalPdActive = request()->routeIs('dashboard.verval-pd*');
+                    $isVervalPdMutasiActive =
+                        request()->routeIs('dashboard.kesiswaan.administrasi.*') &&
+                        request()->query('tab') === 'mutasi';
+                    $isVervalPdActive =
+                        request()->routeIs('dashboard.verval-pd*') || $isVervalPdMutasiActive;
                 @endphp
                 <div class="dash-nav-group {{ $isVervalPdActive ? 'open active-group' : '' }}">
                     <button type="button" class="dash-nav-toggle">
@@ -510,6 +514,11 @@
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.verval-pd.perubahan*') ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-pen"></i></span>
                             <span class="nav-label">Perubahan</span>
+                        </a>
+                        <a href="{{ route('dashboard.kesiswaan.administrasi.index', ['tab' => 'mutasi']) }}"
+                            class="dash-nav-sublink {{ $isVervalPdMutasiActive ? 'active' : '' }}">
+                            <span class="nav-icon sub-icon"><i class="fas fa-fw fa-arrow-right-arrow-left"></i></span>
+                            <span class="nav-label">Mutasi</span>
                         </a>
                     </div>
                 </div>
