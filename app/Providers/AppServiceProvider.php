@@ -32,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
         // (mis. Laragon/Herd lokal atau reverse proxy yang tidak mengirim
         // X-Forwarded-Proto). Penyebab nyata: forceScheme('https') menulis ulang
         // URL aset menjadi https:// padahal server hanya melayani http://.
+        // Catatan: APP_URL tidak lagi dipakai sebagai penentu scheme, karena
+        // instalasi lokal ber-APP_URL https (mis. https://sae.test) tetap
+        // diakses lewat http:// — aset jadi lintas-origin dan font (Font
+        // Awesome / Plus Jakarta Sans) diblokir CORS sehingga ikon tampil
+        // kotak-kotak. Setel FORCE_HTTPS=true bila proxy memang perlu dipaksa.
         $forceHttps = filter_var(env('FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN);
 
         $isHttps = $forceHttps || (
@@ -39,8 +44,7 @@ class AppServiceProvider extends ServiceProvider
             (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
             (isset($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on') ||
             request()->isSecure() ||
-            request()->header('x-forwarded-proto') === 'https' ||
-            str_starts_with((string) config('app.url'), 'https://')
+            request()->header('x-forwarded-proto') === 'https'
         );
 
         if ($isHttps) {
