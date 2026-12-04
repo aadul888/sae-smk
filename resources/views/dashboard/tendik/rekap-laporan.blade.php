@@ -286,6 +286,52 @@
             </div>
         </div>
 
+        {{-- Matriks Sasaran & Indikator Capaian Kinerja (Terintegrasi dgn Target) --}}
+        @if (($indikatorKinerjaList ?? collect())->isNotEmpty())
+            <div class="card table-responsive-stack" style="padding: 0; margin-bottom: 24px;">
+                <div
+                    style="padding: 14px 20px; border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.08)); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; margin: 0; color: var(--text-color, #f8fafc);">
+                        <i class="fas fa-bullseye text-primary me-2"></i> Matriks Sasaran &amp; Capaian Kinerja —
+                        {{ $bidangLabels[$currentBidang] ?? ucfirst($currentBidang) }}
+                    </h3>
+                    <span class="badge"
+                        style="background: rgba(255,255,255,0.05); color: var(--text-muted, #94a3b8); font-size: var(--text-xs, 0.75rem);">
+                        {{ $indikatorKinerjaList->count() }} Indikator
+                    </span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table table-pd table-laporan" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.02);">
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; width: 45px; text-align: center;">No</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Sasaran</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Indikator Kinerja</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; width: 110px;">Target</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; width: 150px;">Realisasi</th>
+                                <th style="padding: 12px 16px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; width: 110px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($indikatorKinerjaList as $idx => $ind)
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <td data-label="No" style="padding: 12px 16px; text-align: center; color: var(--text-muted);">{{ $idx + 1 }}</td>
+                                    <td data-label="Sasaran" style="padding: 12px 16px; font-weight: 700;">{{ $ind->sasaran }}</td>
+                                    <td data-label="Indikator" style="padding: 12px 16px; color: var(--text-muted); font-size: var(--text-sm, 0.8125rem);">{{ $ind->indikator_kinerja }}</td>
+                                    <td data-label="Target" style="padding: 12px 16px; text-align: center; font-weight: 700;">{{ $ind->target_label }}</td>
+                                    <td data-label="Realisasi" style="padding: 12px 16px; text-align: center; font-weight: 700; color: var(--success, #10b981);">{{ $ind->realisasi_label }} ({{ $ind->capaian_persen }}%)</td>
+                                    <td data-label="Status" style="padding: 12px 16px; text-align: center;">
+                                        <span class="badge {{ ($ind->status_label ?? '') === 'Tercapai' ? 'badge-success' : 'badge-warning' }}"
+                                            style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">{{ $ind->status_label ?? 'Dalam Proses' }}</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
         {{-- Ringkasan Bulanan (Jika Triwulan, Semester, atau Tahun) --}}
         @if (!empty($rekapBulanan))
             <div class="card table-responsive-stack" style="padding: 0; margin-bottom: 24px;">

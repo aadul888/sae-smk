@@ -250,9 +250,12 @@ class TendikDashboardCharts
 
         if (Table::exists('tendik_indikator_kinerja')) {
             $pct = TendikIndikatorKinerja::where('is_active', true)->get()->mapWithKeys(function ($ind) {
-                $realisasi = Table::exists('tendik_aktivitas')
-                    ? DB::table('tendik_aktivitas')->where('indikator_id', $ind->id)->where('status', 'selesai')->count()
-                    : 0;
+                $realisasi = 0;
+                if (Table::exists('tendik_aktivitas')) {
+                    $q = DB::table('tendik_aktivitas')->where('indikator_id', $ind->id)->where('status', 'selesai');
+                    \App\Models\TendikAktivitas::applyProduktif($q);
+                    $realisasi = $q->count();
+                }
                 return [$ind->id => (int) round(($realisasi / max(1, (int) $ind->target_kuantitas)) * 100)];
             });
 
@@ -305,15 +308,11 @@ class TendikDashboardCharts
     {
         $realisasi = 0;
         if (Table::exists('tendik_aktivitas')) {
-            $realisasi = DB::table('tendik_aktivitas')
-                ->where('bidang', $bidang)
-                ->where(function ($q) use ($ind) {
-                    $q->where('indikator_id', $ind->id)
-                        ->orWhere('judul_aktivitas', 'like', '%' . substr($ind->sasaran, 0, 16) . '%')
-                        ->orWhere('uraian_pekerjaan', 'like', '%' . substr($ind->sasaran, 0, 16) . '%');
-                })
-                ->where('status', 'selesai')
-                ->count();
+            $q = DB::table('tendik_aktivitas')
+                ->where('indikator_id', $ind->id)
+                ->where('status', 'selesai');
+            \App\Models\TendikAktivitas::applyProduktif($q);
+            $realisasi = $q->count();
         }
 
         if ($realisasi === 0 && $bidang === 'persuratan') {

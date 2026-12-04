@@ -22,6 +22,9 @@ class KepegawaianStatsService
 
         $hasTable = Table::exists('tendik_aktivitas');
         $allActsQuery = $hasTable ? DB::table('tendik_aktivitas') : null;
+        if ($allActsQuery) {
+            \App\Models\TendikAktivitas::applyProduktif($allActsQuery);
+        }
         if ($allActsQuery && $bidangFilter) {
             $allActsQuery->where('bidang', $bidangFilter);
         }

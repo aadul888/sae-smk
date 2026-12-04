@@ -114,6 +114,30 @@ class TendikAktivitas extends Model
         ],
     ];
 
+    /**
+     * Batasi query ke aktivitas pekerjaan riil.
+     * Buang log teknis (login, presensi, penambahan modul) yang tersisa dari sistem lama.
+     */
+    public function scopeProduktif($query)
+    {
+        return self::applyProduktif($query);
+    }
+
+    /**
+     * Terapkan filter aktivitas produktif ke query builder mana pun (Eloquent/DB).
+     * Satu sumber aturan agar dashboard, target, input, dan laporan konsisten.
+     */
+    public static function applyProduktif($query)
+    {
+        return $query->where(function ($sq) {
+            $sq->where('judul_aktivitas', 'not like', '%Pelaksanaan Presensi%')
+                ->where('judul_aktivitas', 'not like', '%Autentikasi%')
+                ->where('judul_aktivitas', 'not like', '%Login%')
+                ->where('judul_aktivitas', 'not like', '%modul %')
+                ->where('judul_aktivitas', 'not like', '%data baru pada%');
+        });
+    }
+
     public function getDurasiMenitAttribute(): int
     {
         if (!$this->jam_mulai || !$this->jam_selesai) {
@@ -241,13 +265,6 @@ class TendikAktivitas extends Model
                 ? sprintf($uraianTemplate, $count)
                 : "Melaksanakan {$baseAction} sebanyak total {$count} {$unit} pada agenda kerja harian sekolah.";
 
-            if (!$indikatorId && \App\Support\Table::exists('tendik_indikator_kinerja')) {
-                $indikatorId = TendikIndikatorKinerja::where('bidang', $bidang)
-                    ->where('is_active', true)
-                    ->orderBy('urutan')
-                    ->value('id');
-            }
-
             return self::create([
                 'user_id'          => $userId,
                 'ptk_id'           => $ptkId,
@@ -330,14 +347,7 @@ class TendikAktivitas extends Model
                 return $existing;
             }
 
-            // Hubungkan secara cerdas ke indikator kinerja sasaran per bidang
-            if (!$indikatorId && \App\Support\Table::exists('tendik_indikator_kinerja')) {
-                $indikatorId = TendikIndikatorKinerja::where('bidang', $bidang)
-                    ->where('is_active', true)
-                    ->orderBy('urutan')
-                    ->value('id');
-            }
-
+            // Hubungkan ke indikator hanya bila pemanggil menentukan; tanpa itu biarkan NULL
             return self::create([
                 'user_id'          => $userId,
                 'ptk_id'           => $ptkId,

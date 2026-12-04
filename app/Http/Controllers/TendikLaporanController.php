@@ -192,23 +192,21 @@ class TendikLaporanController extends Controller
 
         $range = $this->resolveDateRange($periodeTipe, $bulan, $tahun, $triwulan, $semester, $tahunAjaran);
 
-        // Resolusi Bidang Kerja (Khusus Per Bidang)
-        $defaultBidang = $this->mapProfileToBidang($profile['bidang'] ?? '');
-        $isKepalaTas = str_contains(strtolower($profile['role']), 'admin') || str_contains(strtolower($profile['tugas_tambahan'] ?? ''), 'kepala');
-        $currentBidang = $request->get('bidang');
-        if (!$currentBidang || $currentBidang === 'all') {
-            $currentBidang = $defaultBidang ?: ($isKepalaTas ? 'kepala_tas' : 'persuratan');
-        }
+        // Resolusi Bidang Kerja terpusat — SAMA persis dengan Target & Input Aktivitas
+        $sessCtx = \App\Support\TendikBidangResolver::resolveContext(session('user'), $request->get('bidang'));
+        $isKepalaTas = $sessCtx['isKepalaTas'];
+        $currentBidang = $sessCtx['currentBidang'];
         $filterBidang = $currentBidang;
 
         // Ambil data aktivitas pada rentang periode khusus per bidang
         $userId = $profile['user_id'];
         $ptkId = $profile['ptk_id'];
 
-        $aktivitasQuery = TendikAktivitas::whereBetween('tanggal', [$range['start'], $range['end']])
+        $aktivitasQuery = TendikAktivitas::produktif()
+            ->whereBetween('tanggal', [$range['start'], $range['end']])
             ->where('bidang', $currentBidang);
 
-        if ($profile['role'] !== 'admin' && !str_contains(strtolower($profile['role']), 'admin')) {
+        if (!$isKepalaTas) {
             $aktivitasQuery->where(function ($q) use ($userId, $ptkId) {
                 if ($userId) {
                     $q->where('user_id', $userId);
@@ -267,7 +265,7 @@ class TendikLaporanController extends Controller
 
         // Riwayat & Log Cetak Laporan Kinerja
         $logQuery = DB::table('tendik_laporan_log');
-        if ($profile['role'] !== 'admin' && !str_contains(strtolower($profile['role']), 'admin')) {
+        if (!$isKepalaTas) {
             $logQuery->where(function ($q) use ($userId, $ptkId) {
                 if ($userId) $q->where('user_id', $userId);
                 if ($ptkId) $q->orWhere('ptk_id', $ptkId);
@@ -328,19 +326,17 @@ class TendikLaporanController extends Controller
         $userId = $profile['user_id'];
         $ptkId = $profile['ptk_id'];
 
-        // Resolusi Bidang Kerja (Khusus Per Bidang)
-        $defaultBidang = $this->mapProfileToBidang($profile['bidang'] ?? '');
-        $isKepalaTas = str_contains(strtolower($profile['role']), 'admin') || str_contains(strtolower($profile['tugas_tambahan'] ?? ''), 'kepala');
-        $currentBidang = $request->get('bidang');
-        if (!$currentBidang || $currentBidang === 'all') {
-            $currentBidang = $defaultBidang ?: ($isKepalaTas ? 'kepala_tas' : 'persuratan');
-        }
-        $bidangTarget = $currentBidang;
+        // Resolusi Bidang Kerja terpusat — SATU bidang untuk filter aktivitas & matriks indikator
+        $sessCtx = \App\Support\TendikBidangResolver::resolveContext(session('user'), $request->get('bidang'));
+        $isKepalaTas = $sessCtx['isKepalaTas'];
+        $bidangTarget = $sessCtx['currentBidang'];
+        $currentBidang = $bidangTarget;
 
-        $aktQuery = TendikAktivitas::whereBetween('tanggal', [$range['start'], $range['end']])
+        $aktQuery = TendikAktivitas::produktif()
+            ->whereBetween('tanggal', [$range['start'], $range['end']])
             ->where('bidang', $currentBidang);
 
-        if (!$isKepalaTas && !str_contains(strtolower($profile['role']), 'admin')) {
+        if (!$isKepalaTas) {
             $aktQuery->where(function ($q) use ($userId, $ptkId) {
                 if ($userId) $q->where('user_id', $userId);
                 if ($ptkId) $q->orWhere('ptk_id', $ptkId);
@@ -405,11 +401,7 @@ class TendikLaporanController extends Controller
             ->select('gtk.nama', 'gtk.nip', 'gtk.nuptk')
             ->first();
 
-        // Matriks Sasaran & Indikator Kinerja yang terelasi dengan aktivitas periode ini
-        $bidangTarget = $request->get('bidang');
-        if (!$bidangTarget || $bidangTarget === 'all') {
-            $bidangTarget = $this->mapProfileToBidang($profile['bidang'] ?? '');
-        }
+        // Matriks Sasaran & Indikator Kinerja — bidang SAMA dengan filter aktivitas di atas
         $indikatorKinerjaList = $this->resolveIndikatorKinerjaWithCapaian($bidangTarget, $aktivitasList);
 
         // QR Code verifikasi dokumen laporan kinerja
@@ -484,25 +476,6 @@ class TendikLaporanController extends Controller
     }
 
     /**
-     * Petakan bidang dari profil ke kode bidang indikator kinerja
-     */
-    protected function mapProfileToBidang(string $str): string
-    {
-        $low = strtolower($str);
-        if (str_contains($low, 'pegawai') || str_contains($low, 'kepegawaian')) return 'kepegawaian';
-        if (str_contains($low, 'surat') || str_contains($low, 'arsip')) return 'persuratan';
-        if (str_contains($low, 'siswa')) return 'kesiswaan';
-        if (str_contains($low, 'sarpras') || str_contains($low, 'aset')) return 'sarpras';
-        if (str_contains($low, 'lab')) return 'laboran';
-        if (str_contains($low, 'pustaka')) return 'perpustakaan';
-        if (str_contains($low, 'it') || str_contains($low, 'teknisi')) return 'teknisi';
-        if (str_contains($low, 'aman') || str_contains($low, 'satpam')) return 'keamanan';
-        if (str_contains($low, 'jaga') || str_contains($low, 'bersih')) return 'penjaga';
-        if (str_contains($low, 'tas') || str_contains($low, 'ktu') || str_contains($low, 'kepala')) return 'kepala_tas';
-        return 'kepegawaian'; // fallback ke kepegawaian default TU
-    }
-
-    /**
      * Hitung capaian realisasi indikator kinerja dari daftar aktivitas
      */
     protected function resolveIndikatorKinerjaWithCapaian(?string $bidang, $aktivitasList)
@@ -517,10 +490,7 @@ class TendikLaporanController extends Controller
         }
 
         return $query->orderBy('bidang')->orderBy('urutan')->get()->map(function ($ind) use ($aktivitasList) {
-            $acts = $aktivitasList->filter(function ($a) use ($ind) {
-                return (!empty($a->indikator_id) && $a->indikator_id == $ind->id) ||
-                       ($a->bidang === $ind->bidang && stripos($a->judul_aktivitas, substr($ind->sasaran, 0, 16)) !== false);
-            });
+            $acts = $aktivitasList->where('indikator_id', $ind->id);
             $selesai = $acts->where('status', 'selesai')->count();
             $proses = $acts->where('status', 'proses')->count();
             $ind->realisasi_count = $selesai;

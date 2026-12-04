@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Support\Table;
+use App\Support\TendikBidangResolver;
 
 class TendikTargetCapaianController extends Controller
 {
@@ -120,49 +121,13 @@ class TendikTargetCapaianController extends Controller
         $role = is_array($sessionUser) ? ($sessionUser['role'] ?? '') : ($sessionUser->role ?? '');
         $userName = is_array($sessionUser) ? ($sessionUser['nama'] ?? ($sessionUser['name'] ?? 'Tenaga Kependidikan')) : ($sessionUser->nama ?? ($sessionUser->name ?? 'Tenaga Kependidikan'));
 
-        // Cek wewenang Kepala TAS & Bidang Tugas Pengguna
-        $isKepalaTas = str_contains(strtolower($role), 'admin');
-        $isKepegawaian = false;
-        $activeBidang = 'umum';
-
-        if (Table::exists('ptk_tugas_tambahan') && Table::exists('ref_tugas_tambahan')) {
-            $duties = DB::table('ptk_tugas_tambahan as ptt')
-                ->join('ref_tugas_tambahan as rtt', 'ptt.tugas_tambahan_id', '=', 'rtt.id')
-                ->where('ptt.is_active', true)
-                ->where('rtt.is_active', true)
-                ->where(function ($q) use ($userId, $ptkId) {
-                    if ($userId) $q->where('ptt.user_id', $userId);
-                    if ($ptkId) $q->orWhere('ptt.ptk_id', $ptkId);
-                })
-                ->pluck('rtt.kode');
-
-            if ($duties->contains('KEPALA_TAS')) {
-                $isKepalaTas = true;
-            }
-            if ($duties->contains('STAF_KEPEGAWAIAN') || $isKepalaTas) {
-                $isKepegawaian = true;
-            }
-
-            $codeMap = [
-                'KEPALA_TAS' => 'kepala_tas',
-                'STAF_KESISWAAN' => 'kesiswaan',
-                'STAF_KEPEGAWAIAN' => 'kepegawaian',
-                'STAF_SARPRAS' => 'sarpras',
-                'LABORAN' => 'laboran',
-                'PUSTAKAWAN' => 'perpustakaan',
-                'TEKNISI_IT' => 'teknisi',
-                'SATPAM' => 'keamanan',
-                'PENJAGA_SEKOLAH' => 'penjaga',
-                'STAF_PERSURATAN' => 'persuratan',
-            ];
-
-            foreach ($duties as $d) {
-                if (isset($codeMap[$d])) {
-                    $activeBidang = $codeMap[$d];
-                    break;
-                }
-            }
-        }
+        // Cek wewenang Kepala TAS & Bidang Tugas Pengguna (resolver terpusat)
+        $ctx = TendikBidangResolver::resolveContext($sessionUser, $request->input('bidang'));
+        $isKepalaTas = $ctx['isKepalaTas'];
+        $isKepegawaian = $ctx['isKepegawaian'];
+        $activeBidang = $ctx['activeBidang'];
+        $currentBidang = $ctx['currentBidang'];
+        $filterBidang = $ctx['filterBidang'];
 
         $canViewMonitoringPegawai = $isKepalaTas || $isKepegawaian;
 
@@ -179,18 +144,6 @@ class TendikTargetCapaianController extends Controller
         $tahunAjaran = (string) $request->input('tahun_ajaran', $defaultTA);
 
         $range = $this->resolveDateRange($periodeTipe, $bulan, $tahun, $triwulan, $semester, $tahunAjaran, $tanggalPilihan);
-
-        // Resolusi Bidang Kerja (Khusus Per Bidang)
-        $currentBidang = $activeBidang ?: 'umum';
-        if ($isKepalaTas) {
-            $reqBidang = $request->input('bidang');
-            if ($reqBidang && $reqBidang !== 'all') {
-                $currentBidang = $reqBidang;
-            } elseif (!$currentBidang || $currentBidang === 'umum') {
-                $currentBidang = 'kepala_tas';
-            }
-        }
-        $filterBidang = $currentBidang;
 
         // 2. Data Master Tendik
         $tendikQuery = DB::table('gtk')
@@ -211,7 +164,7 @@ class TendikTargetCapaianController extends Controller
 
         // 3. Indikator Kepatuhan Input Harian (Hari Ini: Realtime)
         $today = date('Y-m-d');
-        $todayActivities = TendikAktivitas::whereDate('tanggal', $today)->get();
+        $todayActivities = TendikAktivitas::produktif()->whereDate('tanggal', $today)->get();
         $todayGroupedByPtk = $todayActivities->groupBy('ptk_id');
 
         $kepatuhanHarianList = $tendikStaff->map(function ($pegawai) use ($todayGroupedByPtk) {
@@ -255,7 +208,8 @@ class TendikTargetCapaianController extends Controller
         }
 
         // Query Aktivitas Pada Rentang Periode khusus per bidang
-        $actQuery = TendikAktivitas::whereBetween('tanggal', [$range['start'], $range['end']])
+        $actQuery = TendikAktivitas::produktif()
+            ->whereBetween('tanggal', [$range['start'], $range['end']])
             ->where('bidang', $currentBidang);
 
         // Jika bukan Kepala TAS/Admin, hanya aktivitas milik sendiri
@@ -330,10 +284,7 @@ class TendikTargetCapaianController extends Controller
         if (Table::exists('tendik_indikator_kinerja')) {
             $indQuery = TendikIndikatorKinerja::where('is_active', true)->where('bidang', $currentBidang);
             $matriksIndikatorList = $indQuery->orderBy('urutan')->get()->map(function ($ind) use ($allActivities) {
-                $acts = $allActivities->filter(function ($a) use ($ind) {
-                    return (!empty($a->indikator_id) && $a->indikator_id == $ind->id) ||
-                           ($a->bidang === $ind->bidang && stripos($a->judul_aktivitas, substr($ind->sasaran, 0, 16)) !== false);
-                });
+                $acts = $allActivities->where('indikator_id', $ind->id);
                 $selesai = $acts->where('status', 'selesai')->count();
                 $proses = $acts->where('status', 'proses')->count();
                 $ind->realisasi_count = $selesai;
@@ -344,7 +295,7 @@ class TendikTargetCapaianController extends Controller
             });
         }
 
-        $canCreate = RolePermission::canAccess($sessionUser ?: $role, 'menu_aktivitas_tendik', 'create');
+        $canCreate = RolePermission::canAccess($sessionUser ?: $role, 'menu_target_capaian', 'create');
 
         return view('dashboard.tendik.target-capaian', compact(
             'periodeTipe',

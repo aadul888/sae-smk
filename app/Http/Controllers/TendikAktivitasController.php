@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 
 use App\Support\Table;
+use App\Support\TendikBidangResolver;
 
 class TendikAktivitasController extends Controller
 {
@@ -32,54 +33,12 @@ class TendikAktivitasController extends Controller
         $role = is_array($sessionUser) ? ($sessionUser['role'] ?? '') : ($sessionUser->role ?? '');
         $userName = is_array($sessionUser) ? ($sessionUser['nama'] ?? ($sessionUser['name'] ?? 'Tenaga Kependidikan')) : ($sessionUser->nama ?? ($sessionUser->name ?? 'Tenaga Kependidikan'));
 
-        // Cek tugas tambahan aktif
-        $isKepalaTas = false;
-        $activeBidang = 'umum';
-        if (Table::exists('ptk_tugas_tambahan') && Table::exists('ref_tugas_tambahan')) {
-            $duties = DB::table('ptk_tugas_tambahan as ptt')
-                ->join('ref_tugas_tambahan as rtt', 'ptt.tugas_tambahan_id', '=', 'rtt.id')
-                ->where('ptt.is_active', true)
-                ->where('rtt.is_active', true)
-                ->where(function ($q) use ($userId, $ptkId) {
-                    if ($userId) $q->where('ptt.user_id', $userId);
-                    if ($ptkId) $q->orWhere('ptt.ptk_id', $ptkId);
-                })
-                ->pluck('rtt.kode');
-
-            $isKepalaTas = $duties->contains('KEPALA_TAS') || str_contains(strtolower($role), 'admin');
-
-            $codeMap = [
-                'KEPALA_TAS' => 'kepala_tas',
-                'STAF_KESISWAAN' => 'kesiswaan',
-                'STAF_KEPEGAWAIAN' => 'kepegawaian',
-                'STAF_SARPRAS' => 'sarpras',
-                'LABORAN' => 'laboran',
-                'PUSTAKAWAN' => 'perpustakaan',
-                'TEKNISI_IT' => 'teknisi',
-                'SATPAM' => 'keamanan',
-                'PENJAGA_SEKOLAH' => 'penjaga',
-                'STAF_PERSURATAN' => 'persuratan',
-            ];
-
-            foreach ($duties as $d) {
-                if (isset($codeMap[$d])) {
-                    $activeBidang = $codeMap[$d];
-                    break;
-                }
-            }
-        }
-
-        // Resolusi Bidang Kerja (Khusus Per Bidang)
-        $currentBidang = $activeBidang ?: 'umum';
-        if ($isKepalaTas) {
-            $reqBidang = $request->input('bidang');
-            if ($reqBidang && $reqBidang !== 'all') {
-                $currentBidang = $reqBidang;
-            } elseif (!$currentBidang || $currentBidang === 'umum') {
-                $currentBidang = 'persuratan';
-            }
-        }
-        $filterBidang = $currentBidang;
+        // Resolusi bidang kerja terpusat (sama dgn Target & Laporan)
+        $ctx = TendikBidangResolver::resolveContext($sessionUser, $request->input('bidang'));
+        $isKepalaTas = $ctx['isKepalaTas'];
+        $activeBidang = $ctx['activeBidang'];
+        $currentBidang = $ctx['currentBidang'];
+        $filterBidang = $ctx['filterBidang'];
 
         // Filter Parameter
         $bulan = $request->input('bulan', date('m'));
@@ -89,14 +48,8 @@ class TendikAktivitasController extends Controller
 
         $query = TendikAktivitas::query()->with('indikator');
 
-        // Filter aktivitas: hanya tugas pekerjaan riil, tidak menampilkan login, presensi harian, atau log teknis lama
-        $query->where(function ($sq) {
-            $sq->where('judul_aktivitas', 'not like', '%Pelaksanaan Presensi%')
-               ->where('judul_aktivitas', 'not like', '%Autentikasi%')
-               ->where('judul_aktivitas', 'not like', '%Login%')
-               ->where('judul_aktivitas', 'not like', '%modul %')
-               ->where('judul_aktivitas', 'not like', '%data baru pada%');
-        });
+        // Filter aktivitas: hanya tugas pekerjaan riil (buang login/presensi/log teknis)
+        $query->produktif();
 
         // Filter wajib: khusus per bidang tugas (tidak mencampur aduk semua bidang)
         $query->where('bidang', $currentBidang);
@@ -279,12 +232,6 @@ class TendikAktivitasController extends Controller
         }
 
         $indikatorId = $validated['indikator_id'] ?? null;
-        if (!$indikatorId && Table::exists('tendik_indikator_kinerja')) {
-            $indikatorId = TendikIndikatorKinerja::where('bidang', $validated['bidang'])
-                ->where('is_active', true)
-                ->orderBy('urutan')
-                ->value('id');
-        }
 
         TendikAktivitas::create([
             'user_id' => $userId,
@@ -363,12 +310,6 @@ class TendikAktivitasController extends Controller
         }
 
         $indikatorId = $validated['indikator_id'] ?? $aktivitas->indikator_id;
-        if (!$indikatorId && Table::exists('tendik_indikator_kinerja')) {
-            $indikatorId = TendikIndikatorKinerja::where('bidang', $validated['bidang'])
-                ->where('is_active', true)
-                ->orderBy('urutan')
-                ->value('id');
-        }
 
         $aktivitas->update([
             'tanggal' => $validated['tanggal'],

@@ -65,6 +65,7 @@ class TendikDashboardMetrics
             if ($userId) $q->where('user_id', $userId);
             if ($ptkId) $q->orWhere('ptk_id', $ptkId);
         });
+        \App\Models\TendikAktivitas::applyProduktif($base);
 
         $todayQuery = (clone $base)->whereDate('tanggal', $today);
         $out['hariIniCount'] = (clone $todayQuery)->count();

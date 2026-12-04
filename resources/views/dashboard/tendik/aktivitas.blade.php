@@ -521,7 +521,7 @@
                             <select name="bidang" id="inputBidang" required class="form-control"
                                 style="font-size: var(--text-sm, 0.8125rem); height: 38px; border-radius: var(--radius-md, 8px);">
                                 @foreach ($bidangOptions as $bKey => $bLabel)
-                                    <option value="{{ $bKey }}" {{ $activeBidang === $bKey ? 'selected' : '' }}>
+                                    <option value="{{ $bKey }}" {{ $currentBidang === $bKey ? 'selected' : '' }}>
                                         {{ $bLabel }}</option>
                                 @endforeach
                             </select>

@@ -312,9 +312,9 @@
                         </td>
                         <td>
                             <strong>{{ $item->judul_aktivitas }}</strong>
-                            @if (!empty($item->deskripsi))
+                            @if (!empty($item->uraian_pekerjaan))
                                 <div style="color: #4b5563; font-size: var(--text-xs, 0.75rem); margin-top: 2px;">
-                                    {{ $item->deskripsi }}
+                                    {{ $item->uraian_pekerjaan }}
                                 </div>
                             @endif
                         </td>
