@@ -32,6 +32,44 @@ class BukuIndukNilaiService
         return null;
     }
 
+    /**
+     * Semua `peserta_didik_id` yang berbagi NISN yang sama (aktif + arsip).
+     *
+     * Nilai buku induk bisa tersimpan di salah satu id saat siswa pindah dari
+     * tabel aktif ke arsip alumni; NISN dipakai sebagai kunci penghubung agar
+     * nilai ikut terbawa. Bila NISN kosong, kembalikan hanya id aslinya.
+     *
+     * @return array<int,string>
+     */
+    public static function pesertaDidikIdsByNisn(?string $pesertaDidikId): array
+    {
+        $pesertaDidikId = (string) $pesertaDidikId;
+        if ($pesertaDidikId === '') {
+            return [];
+        }
+
+        $pd = self::findPesertaDidik($pesertaDidikId);
+        $nisn = trim((string) ($pd->nisn ?? ''));
+        if ($nisn === '') {
+            return [$pesertaDidikId];
+        }
+
+        $ids = [$pesertaDidikId];
+        foreach (['peserta_didik', 'peserta_didik_tidak_aktif'] as $t) {
+            if (!Table::exists($t)) {
+                continue;
+            }
+            foreach (DB::table($t)->where('nisn', $nisn)->pluck('peserta_didik_id') as $id) {
+                $id = (string) $id;
+                if ($id !== '' && !in_array($id, $ids, true)) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
     /** Daftar mapel bawaan bila pengaturan belum diisi (ikuti format Kemdikbud). */
     public const MAPEL_UMUM = [
         'Pendidikan Agama Islam dan Budi Pekerti',
@@ -298,21 +336,19 @@ class BukuIndukNilaiService
         ];
     }
 
-    /** Daftar mapel terkelompok: ['umum' => [...], 'kejuruan' => [...]]. */
+    /**
+     * Daftar mapel DASAR (fallback) sebelum semester/jurusan dipetakan di Maping Mapel.
+     *
+     * ponytail: sumber mapel tunggal = Maping Mapel (`mapel_semester` / `mapel_jurusan`).
+     * Kolom global lama `mapel_umum`/`mapel_kejuruan` tidak dipakai lagi karena sering
+     * berisi dump mentah Dapodik lintas-jurusan (mis. "PKL Bind", "Matematika (Umum)",
+     * mapel jurusan lain) yang membuat modal Atur Nilai & cetak A3 beda dari pemetaan.
+     */
     public static function mapelList(): array
     {
-        $p = self::pengaturan();
-        $ref = self::referensiMapel();
-
-        $decode = function ($val, array $fallback) {
-            $arr = is_string($val) ? (json_decode($val, true) ?: []) : (is_array($val) ? $val : []);
-            $arr = array_values(array_filter(array_map('trim', $arr), fn ($v) => $v !== ''));
-            return $arr ?: $fallback;
-        };
-
         return [
-            'umum' => $decode($p->mapel_umum ?? null, $ref['umum']),
-            'kejuruan' => $decode($p->mapel_kejuruan ?? null, $ref['kejuruan']),
+            'umum' => self::MAPEL_UMUM,
+            'kejuruan' => self::MAPEL_KEJURUAN,
         ];
     }
 
@@ -636,6 +672,21 @@ class BukuIndukNilaiService
     {
         $pd = self::findPesertaDidik($pesertaDidikId);
         $kunciJurusan = BukuIndukJurusanService::kunciJurusan($pd);
+        // Bila jurusan tidak terbaca dari baris ini (mis. alumni tanpa rombel),
+        // coba baris lain dengan NISN sama (aktif/arsip) yang punya jejak rombel.
+        if ($kunciJurusan === null) {
+            foreach (self::pesertaDidikIdsByNisn($pesertaDidikId) as $altId) {
+                if ((string) $altId === (string) $pesertaDidikId) {
+                    continue;
+                }
+                $alt = self::findPesertaDidik($altId);
+                $k = $alt ? BukuIndukJurusanService::kunciJurusan($alt) : null;
+                if ($k !== null) {
+                    $kunciJurusan = $k;
+                    break;
+                }
+            }
+        }
         $perSemester = BukuIndukJurusanService::mapelPerSemesterJurusan($kunciJurusan);
         $isAlumni = ($akademik === 'alumni');
         // Baris mapel SELALU disusun dari semester 1–6 agar susunan cetak sama
@@ -667,11 +718,14 @@ class BukuIndukNilaiService
             $editableKhusus[self::MAPEL_PKL] = [$pklSem];
         }
 
-        // nilai tersimpan: [nama_mapel][semester] => nilai
+        // nilai tersimpan: [nama_mapel][semester] => nilai.
+        // Dikumpulkan dari SEMUA id dengan NISN sama (aktif + arsip) agar nilai
+        // tetap ikut walau siswa berpindah tabel / id berbeda.
         $tersimpan = [];
         if (Table::exists('buku_induk_nilai')) {
+            $idsNilai = self::pesertaDidikIdsByNisn($pesertaDidikId);
             $rows = DB::table('buku_induk_nilai')
-                ->where('peserta_didik_id', $pesertaDidikId)
+                ->whereIn('peserta_didik_id', $idsNilai ?: [$pesertaDidikId])
                 ->get();
             foreach ($rows as $r) {
                 $tersimpan[$r->nama_mata_pelajaran][(int) $r->semester] = (float) $r->nilai;
