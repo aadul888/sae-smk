@@ -304,27 +304,33 @@ class BukuIndukNilaiController extends Controller
         ]);
     }
 
-    /** Referensi mapel untuk editor Maping: daftar Dapodik, disaring dari mapel jurusan lain. */
+    /** Referensi mapel untuk editor Maping: hanya mapel yang benar-benar diajarkan jurusan terpilih. */
     private function referensiUntukJurusan(?string $kunci): array
     {
-        $ref = BukuIndukNilaiService::referensiMapel();
         if ($kunci === null) {
-            return $ref;
+            return BukuIndukNilaiService::referensiMapel();
         }
 
-        $lain = BukuIndukJurusanService::mapelJurusanLain($kunci);
-        $saring = function (array $list) use ($lain) {
-            return array_values(array_filter($list, function ($n) use ($lain) {
-                $low = mb_strtolower(trim((string) $n));
-                foreach ($lain as $nama) {
-                    if (mb_strpos($low, $nama) !== false) {
-                        return false;
-                    }
-                }
+        $jr = BukuIndukJurusanService::jurusan($kunci);
+        $ids = array_values(array_filter([$kunci, $jr['program_id'] ?? null]));
+        $rbIds = $jr && Table::exists('rombongan_belajar')
+            ? DB::table('rombongan_belajar')->whereIn('jurusan_id', $ids)->pluck('rombongan_belajar_id')->all()
+            : [];
 
-                return true;
-            }));
-        };
+        $ref = $rbIds ? BukuIndukNilaiService::referensiMapel($rbIds) : ['umum' => [], 'kejuruan' => []];
+
+        // Jaga-jaga: buang sisa mapel jurusan lain yang terbawa data pembelajaran.
+        $lain = BukuIndukJurusanService::mapelJurusanLain($kunci);
+        $saring = fn (array $list) => array_values(array_filter($list, function ($n) use ($lain) {
+            $low = mb_strtolower(trim((string) $n));
+            foreach ($lain as $nama) {
+                if (mb_strpos($low, $nama) !== false) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
 
         return ['umum' => $saring($ref['umum']), 'kejuruan' => $saring($ref['kejuruan'])];
     }

@@ -107,17 +107,22 @@ class BukuIndukNilaiService
      *
      * @return array{umum: array<int,string>, kejuruan: array<int,string>}
      */
-    public static function referensiMapel(): array
+    public static function referensiMapel(?array $rombonganBelajarIds = null): array
     {
         if (!Table::exists('pembelajaran')) {
             return ['umum' => self::MAPEL_UMUM, 'kejuruan' => self::MAPEL_KEJURUAN];
         }
+        if ($rombonganBelajarIds !== null && !$rombonganBelajarIds) {
+            return ['umum' => [], 'kejuruan' => []];
+        }
 
-        $rows = DB::table('pembelajaran')
+        $q = DB::table('pembelajaran')
             ->whereNotNull('nama_mata_pelajaran')
-            ->where('nama_mata_pelajaran', '!=', '')
-            ->select('mata_pelajaran_id', 'nama_mata_pelajaran', 'status_di_kurikulum_str')
-            ->get();
+            ->where('nama_mata_pelajaran', '!=', '');
+        if ($rombonganBelajarIds !== null) {
+            $q->whereIn('rombongan_belajar_id', $rombonganBelajarIds);
+        }
+        $rows = $q->select('mata_pelajaran_id', 'nama_mata_pelajaran', 'status_di_kurikulum_str')->get();
 
         // Kelompokkan per KODE mapel: satu kode = satu entri referensi (cegah ganda).
         // Beberapa baris pembelajaran bisa memakai nama berbeda untuk kode yang sama
