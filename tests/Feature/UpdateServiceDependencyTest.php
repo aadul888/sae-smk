@@ -120,4 +120,38 @@ class UpdateServiceDependencyTest extends TestCase
             'Connection::hasDirectConnection() tidak ada — vendor Laravel terlalu lama untuk framework ini.'
         );
     }
+
+    /**
+     * Regresi: di PHP web server Windows (Laragon), output "git is not recognized"
+     * dulu TIDAK dianggap kegagalan (karena tak memuat 'fatal:'), sehingga pull
+     * diklaim sukses, ZIP fallback tak jalan, dan string error ditulis ke kolom
+     * settings.last_commit_hash (memicu "Data too long").
+     */
+    public function test_git_command_error_is_detected(): void
+    {
+        $method = new \ReflectionMethod(UpdateService::class, 'isGitCommandError');
+        $method->setAccessible(true);
+        $svc = $this->service();
+
+        $this->assertTrue($method->invoke($svc, "'git' is not recognized as an internal or external command"));
+        $this->assertTrue($method->invoke($svc, 'sh: git: command not found'));
+        $this->assertTrue($method->invoke($svc, 'fatal: not a git repository'));
+        $this->assertFalse($method->invoke($svc, 'Already up to date.'));
+        $this->assertFalse($method->invoke($svc, 'git version 2.55.0.windows.4'));
+    }
+
+    public function test_invalid_commit_is_rejected(): void
+    {
+        $method = new \ReflectionMethod(UpdateService::class, 'validatedCommit');
+        $method->setAccessible(true);
+        $svc = $this->service();
+
+        $this->assertSame(
+            '4b7e1416bd6fe7a3a4d40ff025c126b115391d39',
+            $method->invoke($svc, '4b7e1416bd6fe7a3a4d40ff025c126b115391d39')
+        );
+        $this->assertNull($method->invoke($svc, "'git' is not recognized as an internal or external command"));
+        $this->assertNull($method->invoke($svc, 'fatal: not a git repository'));
+        $this->assertNull($method->invoke($svc, ''));
+    }
 }

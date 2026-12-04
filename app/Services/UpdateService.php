@@ -18,6 +18,59 @@ class UpdateService
     const GITHUB_REPO = 'aadul888/sae-smk';
 
     /**
+     * Pastikan `git` dapat ditemukan proses PHP web.
+     *
+     * PHP yang dijalankan lewat web server (mis. Apache/Nginx Laragon di Windows)
+     * sering mewarisi PATH minimal sehingga `git` tidak dikenali, padahal CLI
+     * menemukannya. Fungsi ini mencari git di lokasi umum lalu menambahkannya
+     * ke PATH proses saat ini. Aman dipanggil berulang.
+     */
+    protected function ensureGitInPath(): void
+    {
+        // Sudah tersedia? Tak perlu apa-apa.
+        $probe = trim((string) @shell_exec('git --version 2>&1'));
+        if ($probe !== '' && stripos($probe, 'git version') !== false) {
+            return;
+        }
+
+        $candidates = [];
+        if (DIRECTORY_SEPARATOR === '\\') {
+            // Windows: Laragon, Program Files, Git for Windows.
+            $candidates = [
+                'C:/laragon/bin/git/cmd',
+                'C:/laragon/bin/git/bin',
+                'C:/Program Files/Git/cmd',
+                'C:/Program Files (x86)/Git/cmd',
+                getenv('ProgramFiles') . '/Git/cmd',
+                getenv('LOCALAPPDATA') . '/Programs/Git/cmd',
+            ];
+        } else {
+            $candidates = ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+        }
+
+        $existingPath = (string) getenv('PATH');
+        foreach ($candidates as $dir) {
+            $dir = rtrim((string) $dir, '/\\');
+            if ($dir === '' || !is_dir($dir)) {
+                continue;
+            }
+            $gitExe = $dir . DIRECTORY_SEPARATOR . (DIRECTORY_SEPARATOR === '\\' ? 'git.exe' : 'git');
+            if (!is_file($gitExe)) {
+                continue;
+            }
+
+            @putenv('PATH=' . $dir . PATH_SEPARATOR . $existingPath);
+            $_SERVER['PATH'] = $dir . PATH_SEPARATOR . ($_SERVER['PATH'] ?? $existingPath);
+
+            // Verifikasi lewat shell supaya yakin berlaku di subprocess.
+            $check = trim((string) @shell_exec('git --version 2>&1'));
+            if (stripos($check, 'git version') !== false) {
+                return;
+            }
+        }
+    }
+
+    /**
      * Cek status update sistem (git remote / GitHub API, atau pending migrasi)
      */
     public function checkUpdate(): array
@@ -25,6 +78,7 @@ class UpdateService
         // Non-interaktif: cegah git menunggu input kredensial. putenv() berfungsi
         // di Linux maupun Windows; prefiks "VAR=x cmd" hanya valid di shell POSIX.
         @putenv('GIT_TERMINAL_PROMPT=0');
+        $this->ensureGitInPath();
 
         $setting = Table::exists('settings') ? DB::table('settings')->where('id', 1)->first() : null;
         // Versi = konstanta kode; settings.app_version hanya mirror (ditulis saat update via updater).
@@ -189,6 +243,40 @@ class UpdateService
         return str_contains($out, '__SAE_YES__');
     }
 
+    /**
+     * Deteksi keluaran shell yang menandakan perintah git GAGAL — termasuk kasus
+     * git tidak ditemukan di PATH (umum pada PHP web server Windows/Laragon) yang
+     * tidak memuat 'fatal:' sehingga dulu salah dianggap sukses.
+     */
+    protected function isGitCommandError(string $output): bool
+    {
+        if (trim($output) === '') {
+            return false;
+        }
+
+        foreach ([
+            'fatal:', 'error:', 'Aborting',
+            'insufficient permission', 'Permission denied',
+            'not recognized as an internal', 'is not recognized',
+            'command not found', 'No such file or directory',
+            'failed to write object', 'unpack-objects failed', 'unable to access',
+        ] as $needle) {
+            if (stripos($output, $needle) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Terima hanya hash git 40-hex valid; selain itu null. */
+    protected function validatedCommit(?string $commit): ?string
+    {
+        $commit = trim((string) $commit);
+
+        return preg_match('/^[a-f0-9]{40}$/i', $commit) ? $commit : null;
+    }
+
     /** True bila hash remote sama dengan baseline terpasang (prefix 7 char). */
     protected function commitMatches(string $remoteFull, string $localFull): bool
     {
@@ -296,6 +384,9 @@ class UpdateService
         // Non-interaktif untuk seluruh pemanggilan git di proses ini (portable).
         @putenv('GIT_TERMINAL_PROMPT=0');
 
+        // Pastikan git dapat ditemukan (penting di Windows; web PHP sering tanpa PATH git).
+        $this->ensureGitInPath();
+
         // 1. Sync file kode
         if (is_dir(base_path('.git'))) {
             $basePath = base_path();
@@ -343,7 +434,9 @@ class UpdateService
                 $pullText = trim($pullOutput ?: 'No output');
                 $logs[] = "[GIT PULL ($branch)] " . $pullText;
 
-                $pullHasError = str_contains($pullText, 'fatal:') || str_contains($pullText, 'error:') || str_contains($pullText, 'Aborting') || str_contains($pullText, 'insufficient permission');
+                // Keluaran "not recognized"/"command not found" (git tak ada di PATH)
+                // juga kegagalan, bukan sekadar 'fatal:'/'error:'.
+                $pullHasError = $this->isGitCommandError($pullText);
                 $gitPullSuccess = ($pullOutput !== null && !$pullHasError);
 
                 // 1e. Jika git pull gagal karena untracked working tree files, merge conflict, dll:
@@ -357,7 +450,9 @@ class UpdateService
                     $checkHead = trim(@shell_exec($gitCmd . ' rev-parse HEAD 2>&1') ?: '');
                     $checkOrigin = trim(@shell_exec($gitCmd . ' rev-parse origin/' . escapeshellarg($branch) . ' 2>&1') ?: '');
 
-                    if ($checkHead && $checkOrigin && $checkHead === $checkOrigin && !str_contains($resetOut, 'fatal:') && !str_contains($resetOut, 'error:')) {
+                    if ($checkHead && $checkOrigin && $checkHead === $checkOrigin
+                        && $this->validatedCommit($checkHead) !== null
+                        && !$this->isGitCommandError($resetOut)) {
                         $gitPullSuccess = true;
                         $logs[] = "[GIT SUCCESS] Repositori berhasil disinkronkan ke commit " . substr($checkHead, 0, 7);
                     }
@@ -385,11 +480,9 @@ class UpdateService
                 }
             }
 
-            if ($codeSynced && (empty($newCommit) || str_contains($newCommit, 'fatal:'))) {
-                $newCommit = trim(@shell_exec($gitCmd . ' rev-parse HEAD 2>&1') ?: '');
-                if (empty($newCommit) || str_contains($newCommit, 'fatal:')) {
-                    $newCommit = $zipResult['sha'] ?? null;
-                }
+            if ($codeSynced && $this->validatedCommit($newCommit) === null) {
+                $newCommit = $this->validatedCommit(trim(@shell_exec($gitCmd . ' rev-parse HEAD 2>&1') ?: ''))
+                    ?? $this->validatedCommit($zipResult['sha'] ?? null);
             }
         } else {
             // Standalone / Non-Git mode: Unduh ZIP dari GitHub & timpa file
@@ -453,7 +546,9 @@ class UpdateService
                     $updateData['last_update_at'] = now();
                 }
                 if (Schema::hasColumn('settings', 'last_commit_hash')) {
-                    $updateData['last_commit_hash'] = $newCommit ?: null;
+                    // Hanya simpan hash git valid; jangan pernah menuliskan keluaran
+                    // error shell ke kolom ini (dulu menyebabkan "Data too long").
+                    $updateData['last_commit_hash'] = $this->validatedCommit($newCommit);
                 }
 
                 DB::table('settings')->where('id', 1)->update($updateData);
@@ -606,10 +701,19 @@ class UpdateService
         // Jalankan composer install. Batas waktu diperpanjang karena proses ini berat.
         @set_time_limit(600);
         $basePath = escapeshellarg(base_path());
-        $output = @shell_exec(
-            'cd ' . $basePath . ' && COMPOSER_MEMORY_LIMIT=-1 ' . $composerCmd
-            . ' install --no-dev --optimize-autoloader --no-interaction 2>&1'
-        );
+        // Env var ditulis sebagai prefiks POSIX (`VAR=val cmd`) tidak dikenali oleh
+        // cmd.exe Windows; pakai `set` agar portabel di Windows & Linux.
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $output = @shell_exec(
+                'cd /d ' . $basePath . ' && set COMPOSER_MEMORY_LIMIT=-1 && ' . $composerCmd
+                . ' install --no-dev --optimize-autoloader --no-interaction 2>&1'
+            );
+        } else {
+            $output = @shell_exec(
+                'cd ' . $basePath . ' && COMPOSER_MEMORY_LIMIT=-1 ' . $composerCmd
+                . ' install --no-dev --optimize-autoloader --no-interaction 2>&1'
+            );
+        }
 
         $output = trim((string) $output);
         if ($output !== '') {
