@@ -61,6 +61,11 @@ class RestoreService
                 throw new RuntimeException('File SQL kosong.');
             }
 
+            // Dump lama (phpMyAdmin/mysqldump) dapat memuat DEFAULT fungsi tanpa
+            // kurung (mis. `DEFAULT curdate()`) yang ditolak MySQL 8.x; normalkan
+            // agar impor tidak berhenti di tengah dan meninggalkan skema separuh.
+            $sql = \App\Support\SqlDumpNormalizer::normalize($sql);
+
             DB::unprepared($sql);
 
             return [

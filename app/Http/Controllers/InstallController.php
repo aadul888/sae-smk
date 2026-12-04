@@ -158,6 +158,10 @@ class InstallController extends Controller
                 $sqlFile = database_path('db_sae.sql');
                 if (File::exists($sqlFile)) {
                     $sql = File::get($sqlFile);
+                    // Dump lama dapat memuat `DEFAULT curdate()` tanpa kurung yang
+                    // ditolak MySQL 8.x; normalkan agar impor tidak berhenti di
+                    // tengah dan meninggalkan skema separuh (memicu error 1364).
+                    $sql = \App\Support\SqlDumpNormalizer::normalize($sql);
                     $pdo->exec($sql);
                 }
             }
