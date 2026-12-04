@@ -175,11 +175,40 @@ class IdentitasSekolahController extends Controller
                 'savings_percent' => $result['savings_percent'],
             ]);
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengunggah logo sekolah', [
+                'exception' => $e::class,
+                'message'   => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal mengunggah logo sekolah: ' . $e->getMessage(),
+                'message' => $this->pesanGagalSimpan($e, 'Gagal mengunggah logo sekolah.'),
             ], 500);
         }
+    }
+
+    /**
+     * Terjemahkan kegagalan database menjadi pesan yang bisa dipahami operator,
+     * tanpa membocorkan SQL mentah. Detail teknis tetap dicatat di log.
+     */
+    private function pesanGagalSimpan(\Throwable $e, string $fallback): string
+    {
+        $raw = $e->getMessage();
+
+        if (str_contains($raw, "doesn't have a default value") || str_contains($raw, '1364')) {
+            return 'Struktur basis data sekolah perlu diperbaiki (kolom kunci tabel sekolah tidak lengkap). '
+                . 'Silakan hubungi administrator untuk menjalankan pemulihan skema, lalu coba lagi.';
+        }
+
+        if (str_contains($raw, 'Duplicate entry')) {
+            return 'Data sekolah sudah tersimpan ganda. Muat ulang halaman lalu ulangi aksi Anda.';
+        }
+
+        if (str_contains($raw, 'SQLSTATE[HY000] [2002]') || str_contains($raw, 'Connection refused')) {
+            return 'Koneksi ke basis data terputus. Coba lagi beberapa saat, atau hubungi administrator bila berlanjut.';
+        }
+
+        return $fallback;
     }
 
     /**
@@ -211,9 +240,14 @@ class IdentitasSekolahController extends Controller
                 'message' => 'Logo sekolah berhasil dihapus.',
             ]);
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal menghapus logo sekolah', [
+                'exception' => $e::class,
+                'message'   => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal menghapus logo sekolah: ' . $e->getMessage(),
+                'message' => $this->pesanGagalSimpan($e, 'Gagal menghapus logo sekolah.'),
             ], 500);
         }
     }
@@ -271,9 +305,14 @@ class IdentitasSekolahController extends Controller
                 'savings_percent' => $result['savings_percent'],
             ]);
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengunggah kop sekolah', [
+                'exception' => $e::class,
+                'message'   => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal mengunggah kop sekolah: ' . $e->getMessage(),
+                'message' => $this->pesanGagalSimpan($e, 'Gagal mengunggah kop sekolah.'),
             ], 500);
         }
     }
@@ -307,9 +346,14 @@ class IdentitasSekolahController extends Controller
                 'message' => 'Kop surat sekolah berhasil dihapus.',
             ]);
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal menghapus kop sekolah', [
+                'exception' => $e::class,
+                'message'   => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal menghapus kop sekolah: ' . $e->getMessage(),
+                'message' => $this->pesanGagalSimpan($e, 'Gagal menghapus kop sekolah.'),
             ], 500);
         }
     }

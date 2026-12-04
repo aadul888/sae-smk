@@ -21,7 +21,10 @@ return new class extends Migration
                 $table->string('jenis_request', 30)->default('cetak_baru'); // cetak_baru, ganti_kartu_full, cetak_stiker
                 $table->text('alasan')->nullable();
                 $table->string('status', 20)->default('menunggu')->index(); // menunggu, diproses, selesai, ditolak
-                $table->date('request_date')->default(DB::raw('CURRENT_DATE'));
+                // Default ekspresi wajib ber-tanda kurung: MySQL 8.0.13+ dan
+                // MariaDB 10.2+ menolak `DEFAULT CURRENT_DATE` tanpa kurung,
+                // yang membuat seluruh rangkaian migrasi fresh-install berhenti.
+                $table->date('request_date')->default(DB::raw('(CURRENT_DATE)'));
                 $table->unique(['request_date', 'status', 'peserta_didik_id'], 'uq_request_date_status_pd');
                 $table->string('metode_pembayaran', 30)->nullable(); // tunai, transfer, qris, ewallet, lainnya
                 $table->text('catatan_admin')->nullable();

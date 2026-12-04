@@ -37,6 +37,18 @@ function formatBytes(bytes, decimals = 1) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
 }
 
+/**
+ * Baca respons JSON dengan aman. Bila server membalas non-JSON (mis. halaman
+ * error HTML), pesan mentah tidak ditampilkan ke pengguna — cukup pesan ramah.
+ */
+async function bacaResponsJson(res, pesanDefault) {
+    try {
+        return await res.json();
+    } catch (e) {
+        throw new Error(res.ok ? pesanDefault : pesanDefault + " (kode " + res.status + ")");
+    }
+}
+
 /* =========================================================
    1. LOGO RESMI SATUAN PENDIDIKAN
    ========================================================= */
@@ -143,7 +155,7 @@ window.handleUploadSekolahLogo = async function () {
             body: formData,
         });
 
-        const json = await res.json();
+        const json = await bacaResponsJson(res, "Gagal memproses permintaan berkas sekolah.");
 
         if (json.status === "success") {
             currentSekolahLogoUrl = json.logo_url;
@@ -199,7 +211,7 @@ window.handleDeleteSekolahLogo = async function () {
             },
         });
 
-        const json = await res.json();
+        const json = await bacaResponsJson(res, "Gagal memproses permintaan berkas sekolah.");
 
         if (json.status === "success") {
             currentSekolahLogoUrl = "";
@@ -386,7 +398,7 @@ window.handleUploadSekolahKop = async function () {
             body: formData,
         });
 
-        const json = await res.json();
+        const json = await bacaResponsJson(res, "Gagal memproses permintaan berkas sekolah.");
 
         if (json.status === "success") {
             currentSekolahKopUrl = json.kop_url;
@@ -442,7 +454,7 @@ window.handleDeleteSekolahKop = async function () {
             },
         });
 
-        const json = await res.json();
+        const json = await bacaResponsJson(res, "Gagal memproses permintaan berkas sekolah.");
 
         if (json.status === "success") {
             currentSekolahKopUrl = "";

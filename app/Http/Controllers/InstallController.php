@@ -171,7 +171,13 @@ class InstallController extends Controller
                     '--force' => true,
                 ]);
             } catch (Throwable $migEx) {
-                // Abaikan jika migrasi minor gagal namun skema inti siap
+                // Migrasi minor boleh gagal tanpa menggagalkan instalasi, tetapi
+                // kegagalannya harus tercatat — pernah membuat tabel meta tanpa
+                // AUTO_INCREMENT dan baru ketahuan saat pengguna mengunggah logo.
+                \Illuminate\Support\Facades\Log::error('Instalasi: migrasi skema gagal dijalankan', [
+                    'exception' => $migEx::class,
+                    'message'   => $migEx->getMessage(),
+                ]);
             }
 
             // Hubungkan storage symlink secara aman
