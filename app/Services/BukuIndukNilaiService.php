@@ -675,18 +675,42 @@ class BukuIndukNilaiService
             }
         }
 
-        // Urutan baris: kemunculan pertama sebuah mapel per kelompok (semester 1..6),
-        // sehingga mapel yang hanya diajarkan di semester tertentu tetap tampil.
-        $urutan = [];
-        foreach (['umum', 'kejuruan'] as $kelompok) {
-            foreach ($semesters as $sem) {
+        // Urutan & kelompok baris mengikuti pemetaan mapel: dipindai semester 1 -> 6
+        // (urutan baca tab Maping Mapel). Kelompok akhir diambil dari semester
+        // TERTINGGI tempat mapel dipetakan (mis. Matematika/Bahasa Inggris dipetakan
+        // umum di semester 1 tetapi kejuruan pada kelas XI-XII), sedangkan urutan
+        // baris memakai kemunculan pertama agar stabil.
+        $urutan = [];      // nama => kelompok (semester tertinggi yang memetakan)
+        $urutanKe = [];    // nama => nomor urut kemunculan pertama
+        $lastSem = [];
+        $seq = 0;
+        foreach ($semesters as $sem) {
+            foreach (['umum', 'kejuruan'] as $kelompok) {
                 foreach ($perSemester[$sem][$kelompok] as $nama) {
-                    if (!isset($urutan[$nama])) {
+                    if (!isset($urutanKe[$nama])) {
+                        $urutanKe[$nama] = $seq++;
+                    }
+                    if ($sem >= ($lastSem[$nama] ?? 0)) {
+                        $lastSem[$nama] = $sem;
                         $urutan[$nama] = $kelompok;
                     }
                 }
             }
         }
+        // Kelompok umum dulu lalu kejuruan, masing-masing urut kemunculan pertama.
+        $namaUmum = $namaKejuruan = [];
+        foreach ($urutan as $nama => $kelompok) {
+            if ($kelompok === 'umum') {
+                $namaUmum[] = $nama;
+            } else {
+                $namaKejuruan[] = $nama;
+            }
+        }
+        usort($namaUmum, fn ($a, $b) => $urutanKe[$a] <=> $urutanKe[$b]);
+        usort($namaKejuruan, fn ($a, $b) => $urutanKe[$a] <=> $urutanKe[$b]);
+        $urutan = [];
+        foreach ($namaUmum as $nama) $urutan[$nama] = 'umum';
+        foreach ($namaKejuruan as $nama) $urutan[$nama] = 'kejuruan';
 
         $hasil = [];
         foreach ($urutan as $nama => $kelompok) {
