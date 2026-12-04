@@ -393,6 +393,17 @@ class BukuIndukNilaiService
         return $out;
     }
 
+    /** Daftar mapel BERSIH bawaan kurikulum untuk tiap semester (tanpa dump global). */
+    public static function mapelDasarPerSemester(): array
+    {
+        $out = [];
+        foreach (range(1, 6) as $sem) {
+            $out[$sem] = ['umum' => self::MAPEL_UMUM, 'kejuruan' => self::MAPEL_KEJURUAN];
+        }
+
+        return $out;
+    }
+
     /** Semester yang sudah dipetakan eksplisit (mempunyai kunci di JSON). */
     public static function mapelSemesterTerpetakan(): array
     {
@@ -807,6 +818,35 @@ class BukuIndukNilaiService
             $terisi = array_filter($nilai, fn ($v) => $v !== null);
             $baris['akhir'] = $terisi ? round(array_sum($terisi) / count($terisi), 2) : null;
             $hasil[] = $baris;
+        }
+
+        // Nilai yang SUDAH tersimpan untuk mapel yang tidak ada di pemetaan saat ini
+        // tetap ditampilkan (jangan hilang saat pemetaan diubah / nama mapel bergeser).
+        foreach ($tersimpan as $nama => $perSem) {
+            if (isset($urutan[$nama]) || !array_filter($perSem, fn ($v) => $v !== null)) {
+                continue;
+            }
+            $editableSem = [];
+            $nilai = [];
+            foreach ($semesters as $sem) {
+                $ada = ($perSem[$sem] ?? null) !== null;
+                $boleh = $ada && !isset($terkunci[$sem]) && (!$isAlumni || $sem >= 5);
+                if ($boleh) {
+                    $editableSem[] = $sem;
+                }
+                $nilai[$sem] = $boleh ? $perSem[$sem] : null;
+            }
+            if (!$nilai[5] && !$nilai[6] && $isAlumni) {
+                continue; // alumni: nilai di luar kelas XII tak ditampilkan
+            }
+            $terisi = array_filter($nilai, fn ($v) => $v !== null);
+            $hasil[] = [
+                'nama' => $nama,
+                'kelompok' => in_array($nama, self::MAPEL_UMUM, true) ? 'umum' : 'kejuruan',
+                'nilai' => $nilai,
+                'editable' => $editableSem,
+                'akhir' => $terisi ? round(array_sum($terisi) / count($terisi), 2) : null,
+            ];
         }
 
         return $hasil;

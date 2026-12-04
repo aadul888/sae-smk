@@ -176,6 +176,61 @@ class BukuIndukJurusanService
         return null;
     }
 
+    /**
+     * Nama jurusan LAIN (konsentrasi / program keahlian / "Dasar Dasar {program}").
+     * Sebuah mapel dianggap milik jurusan lain bila namanya MENGANDUNG salah satu
+     * nama ini (mis. "Dasar Dasar Agribisnis Tanaman", "Agribisnis Tanaman
+     * Perkebunan" untuk program "Agribisnis Tanaman") sehingga tidak bocor ke
+     * kelas jurusan lain (mis. TKJ).
+     *
+     * @return array<int,string> nama ternormalisasi (lowercase)
+     */
+    public static function mapelJurusanLain(?string $kunci): array
+    {
+        $out = [];
+        foreach (self::jurusanList() as $k => $jr) {
+            if ((string) $k === (string) $kunci) {
+                continue;
+            }
+            foreach ([$jr['konsentrasi'] ?? null, $jr['program'] ?? null] as $n) {
+                $n = mb_strtolower(trim((string) $n));
+                if ($n !== '' && mb_strlen($n) >= 4) {
+                    $out[$n] = true;
+                }
+            }
+        }
+
+        return array_keys($out);
+    }
+
+    /** Buang mapel milik jurusan lain dari satu daftar (pertahankan urutan). */
+    private static function saringMapelLain(array $list, array $lain): array
+    {
+        if (!$lain) {
+            return array_values(array_unique($list));
+        }
+        $out = [];
+        foreach ($list as $n) {
+            $n = trim((string) $n);
+            if ($n === '') {
+                continue;
+            }
+            $low = mb_strtolower($n);
+            $bocor = false;
+            foreach ($lain as $nama) {
+                if (mb_strpos($low, $nama) !== false) {
+                    $bocor = true;
+                    break;
+                }
+            }
+            if (!$bocor && !in_array($n, $out, true)) {
+                $out[] = $n;
+            }
+        }
+
+        return $out;
+    }
+
     /** Ganti nama mapel generik dengan nama konkret jurusan (null = buang dari semester itu). */
     public static function namaKonkret(string $nama, array $jr, int $semester): ?string
     {
@@ -219,9 +274,16 @@ class BukuIndukJurusanService
      */
     public static function mapelPerSemesterJurusan(?string $kunci): array
     {
-        $base = BukuIndukNilaiService::mapelPerSemester();
+        // Basis default: untuk jurusan yang sudah diketahui, pakai daftar bawaan
+        // kurikulum (bersih), BUKAN pemetaan global yang sering terisi dump Dapodik
+        // lintas-jurusan. Semester yang memang dipetakan jurusan tetap menang.
+        $base = $kunci
+            ? BukuIndukNilaiService::mapelDasarPerSemester()
+            : BukuIndukNilaiService::mapelPerSemester();
         $jr = $kunci ? self::jurusan($kunci) : null;
         $stored = $kunci ? (self::mapelJurusanJson()[$kunci] ?? []) : [];
+        // Mapel milik jurusan lain disingkirkan agar pemetaan tidak bocor lintas-jurusan.
+        $lain = $kunci ? self::mapelJurusanLain($kunci) : [];
 
         $out = [];
         foreach (range(1, 6) as $sem) {
@@ -238,6 +300,8 @@ class BukuIndukJurusanService
                 $grup['umum'] = self::terapkanResolusi($grup['umum'], $jr, $sem);
                 $grup['kejuruan'] = self::terapkanResolusi($grup['kejuruan'], $jr, $sem);
             }
+            $grup['umum'] = self::saringMapelLain($grup['umum'], $lain);
+            $grup['kejuruan'] = self::saringMapelLain($grup['kejuruan'], $lain);
             $out[$sem] = $grup;
         }
 
