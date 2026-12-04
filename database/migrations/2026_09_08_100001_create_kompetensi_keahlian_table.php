@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('kompetensi_keahlian')) {
+            return;
+        }
+
         Schema::create('kompetensi_keahlian', function (Blueprint $table) {
             $table->id();
             $table->string('kode', 20)->unique()->comment('Kode kompetensi keahlian (misal: C2.01)');

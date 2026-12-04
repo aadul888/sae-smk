@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('presensi_mengajar')) {
+            return;
+        }
+
         Schema::create('presensi_mengajar', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('jadwal_kbm_id')->nullable()->index()->comment('Relasi opsional ke tabel jadwal_kbm');

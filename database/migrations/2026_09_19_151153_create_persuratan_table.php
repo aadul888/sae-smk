@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('persuratan')) {
+            return;
+        }
+
         Schema::create('persuratan', function (Blueprint $table) {
             $table->id();
             $table->string('nomor_surat')->index();

@@ -13,13 +13,24 @@ return new class extends Migration
         }
 
         Schema::table('peserta_didik_identitas', function (Blueprint $table) {
-            $table->unsignedSmallInteger('lingkar_kepala')->nullable();
-            $table->string('jarak_rumah_sekolah', 30)->nullable();
-            $table->decimal('jarak_rumah_sekolah_km', 5, 2)->nullable();
-            $table->unsignedTinyInteger('waktu_tempuh_jam')->nullable();
-            $table->unsignedTinyInteger('waktu_tempuh_menit')->nullable();
-            $table->unsignedTinyInteger('jumlah_saudara_kandung')->nullable();
-            $table->string('program_keahlian', 150)->nullable();
+            // Guard per kolom: pada instalasi yang skemanya sudah terisi (mis.
+            // setelah impor dump yang tak menyertakan catatan migrasi),
+            // penambahan kolom yang sudah ada akan gagal 1060 dan memblokir
+            // seluruh proses migrasi.
+            $columns = [
+                'lingkar_kepala' => fn ($t) => $t->unsignedSmallInteger('lingkar_kepala')->nullable(),
+                'jarak_rumah_sekolah' => fn ($t) => $t->string('jarak_rumah_sekolah', 30)->nullable(),
+                'jarak_rumah_sekolah_km' => fn ($t) => $t->decimal('jarak_rumah_sekolah_km', 5, 2)->nullable(),
+                'waktu_tempuh_jam' => fn ($t) => $t->unsignedTinyInteger('waktu_tempuh_jam')->nullable(),
+                'waktu_tempuh_menit' => fn ($t) => $t->unsignedTinyInteger('waktu_tempuh_menit')->nullable(),
+                'jumlah_saudara_kandung' => fn ($t) => $t->unsignedTinyInteger('jumlah_saudara_kandung')->nullable(),
+                'program_keahlian' => fn ($t) => $t->string('program_keahlian', 150)->nullable(),
+            ];
+            foreach ($columns as $name => $define) {
+                if (!Schema::hasColumn('peserta_didik_identitas', $name)) {
+                    $define($table);
+                }
+            }
         });
     }
 
