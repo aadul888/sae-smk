@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksAuthenticatedSession;
-use App\Models\AdminAktivitas;
 use App\Models\RolePermission;
 use App\Models\VervalPdResidu;
 use App\Services\KesiswaanBerkasService;
@@ -47,7 +46,7 @@ class VervalPdController extends Controller
         $user = $this->sessionUser();
         [$canCreate, $canRead, $canUpdate, $canDelete] = $this->permissions($user);
 
-        $data = $this->pageData($request, 'residu');
+        $data = $this->pageData($request);
         $sortable = ['status_proses', 'rombel_sekolah', 'nisn_banding', 'nik_dukcapil', 'nik_ganda', 'nama_banding', 'tempat_lahir', 'tanggal_lahir', 'ibu_kandung', 'jenis_kelamin', 'desa_kelurahan'];
         $sort = in_array($data['sort'], $sortable, true) ? $data['sort'] : null;
         $data['items'] = VervalPdResidu::query()
@@ -103,7 +102,7 @@ class VervalPdController extends Controller
         $user = $this->sessionUser();
         [$canCreate, $canRead, $canUpdate, $canDelete] = $this->permissions($user);
 
-        $data = $this->pageData($request, 'berkas');
+        $data = $this->pageData($request);
         if ($data['activeTab'] === 'tidak_aktif') {
             $data['berkasList'] = $this->queryService->getBerkasTabTidakAktif($request);
             $data['filterRombel'] = $this->filterRombelTidakAktif();
@@ -134,11 +133,20 @@ class VervalPdController extends Controller
         $user = $this->sessionUser();
         [$canCreate, $canRead, $canUpdate, $canDelete] = $this->permissions($user);
 
-        $data = $this->pageData($request, 'perubahan');
+        $data = $this->pageData($request);
         $data['usulanList'] = $this->queryService->getUsulanTab($request);
         $data['stats'] = $this->perubahanStats();
         $data['filterRombel'] = $this->filterRombel();
         $data['page'] = 'perubahan';
+
+        // Tab Riwayat Perubahan = riwayat PER SISWA (satu kartu = satu siswa):
+        // butir usulan, verifikator, dan waktunya — bukan log mentah per pengguna.
+        if ($data['activeTab'] === 'riwayat') {
+            $data['riwayatSiswa'] = $this->usulanService->riwayatPerSiswa($request);
+            $data['riwayatQ'] = trim((string) $request->get('rq', ''));
+            $data['riwayatStatus'] = trim((string) $request->get('rstatus', ''));
+            $data['riwayatPerPage'] = (int) $request->get('rperPage', 15);
+        }
 
         return view('dashboard.verval-pd', $data + compact('canCreate', 'canRead', 'canUpdate', 'canDelete'));
     }
@@ -391,7 +399,7 @@ class VervalPdController extends Controller
     // -------------------------------------------------------------- Pembantu
 
     /** Parameter halaman bersama (tab aktif, pencarian, paginasi, riwayat). */
-    protected function pageData(Request $request, string $sub): array
+    protected function pageData(Request $request): array
     {
         $perPageVal = $request->get('perPage', $request->get('per_page', '25'));
         $perPage = in_array($perPageVal, ['10', '15', '25', '50', '100'], true) ? (int) $perPageVal : 25;
@@ -407,23 +415,7 @@ class VervalPdController extends Controller
             'sort' => $request->get('sort', ''),
             'sortDir' => $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc',
             'perPage' => $perPage,
-            'riwayatList' => $this->riwayat(self::MODUL[$sub]),
         ];
-    }
-
-    /** Riwayat aktivitas satu submodul Verval PD (per tanggal terbaru). */
-    protected function riwayat(string $modul)
-    {
-        if (!Table::exists('admin_aktivitas')) {
-            return collect();
-        }
-
-        return AdminAktivitas::query()
-            ->where('modul', $modul)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->limit(200)
-            ->get();
     }
 
     /**

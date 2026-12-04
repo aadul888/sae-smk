@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (value === '') url.searchParams.delete(name);
         else url.searchParams.set(name, value);
         // Kembali ke halaman 1 setiap filter berubah.
-        ['riwayat_page', 'berkas_riwayat_page', 'page'].forEach((p) => url.searchParams.delete(p));
+        ['riwayat_page', 'berkas_riwayat_page', 'riwayat_perubahan_page', 'page'].forEach((p) => url.searchParams.delete(p));
         if (typeof window.refreshLiveTable === 'function') window.refreshLiveTable(url.toString());
         else window.location.assign(url.toString());
     };
@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.addEventListener('change', function (e) {
-        const sel = e.target.closest('[data-riwayat-tipe], [data-riwayat-aksi], [data-riwayat-perpage]');
+        const sel = e.target.closest('[data-riwayat-tipe], [data-riwayat-aksi], [data-riwayat-perpage], [data-riwayat-filter]');
         if (!sel) return;
         terapkanFilterRiwayat(sel.name, sel.value);
     });

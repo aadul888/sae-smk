@@ -473,6 +473,93 @@ class KesiswaanUsulanService
     }
 
     /**
+     * Riwayat usulan perubahan data dikelompokkan PER PESERTA DIDIK
+     * (satu kartu = satu siswa), memuat butir usulan, siapa verifikatornya
+     * dan waktunya. Melengkapi tab `verval-pd/perubahan?tab=riwayat`.
+     */
+    public function riwayatPerSiswa(Request $request): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        if (!Table::exists('siswa_usulan_perubahan')) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+        }
+
+        $q = trim((string) $request->get('rq', ''));
+        $status = trim((string) $request->get('rstatus', ''));
+        if (!in_array($status, ['menunggu', 'disetujui', 'ditolak', 'sudah_ke_dapodik'], true)) {
+            $status = '';
+        }
+        $perPage = (int) $request->get('rperPage', 15);
+        if (!in_array($perPage, [10, 15, 25, 50, 100], true)) {
+            $perPage = 15;
+        }
+
+        $base = DB::table('siswa_usulan_perubahan')
+            ->when($status !== '', fn($w) => $w->where('status', $status))
+            ->when($q !== '', function ($w) use ($q) {
+                $like = "%{$q}%";
+                $w->where(function ($x) use ($like) {
+                    $x->whereExists(function ($sub) use ($like) {
+                        $sub->select(DB::raw(1))->from('peserta_didik')
+                            ->whereColumn('peserta_didik.peserta_didik_id', 'siswa_usulan_perubahan.peserta_didik_id')
+                            ->where(fn($y) => $y->where('nama', 'like', $like)
+                                ->orWhere('nisn', 'like', $like)
+                                ->orWhere('nipd', 'like', $like));
+                    });
+                    if (Table::exists('peserta_didik_tidak_aktif')) {
+                        $x->orWhereExists(function ($sub) use ($like) {
+                            $sub->select(DB::raw(1))->from('peserta_didik_tidak_aktif')
+                                ->whereColumn('peserta_didik_tidak_aktif.peserta_didik_id', 'siswa_usulan_perubahan.peserta_didik_id')
+                                ->where(fn($y) => $y->where('nama', 'like', $like)->orWhere('nisn', 'like', $like));
+                        });
+                    }
+                });
+            });
+
+        $paginator = $base->clone()
+            ->select('peserta_didik_id', DB::raw('MAX(COALESCE(verified_at, created_at)) as terakhir'))
+            ->groupBy('peserta_didik_id')
+            ->orderByDesc('terakhir')
+            ->paginate($perPage, ['peserta_didik_id', 'terakhir'], 'riwayat_perubahan_page')
+            ->withQueryString();
+
+        $ids = collect($paginator->items())->pluck('peserta_didik_id')->filter()->values()->all();
+        if (empty($ids)) {
+            return $paginator;
+        }
+
+        $events = SiswaUsulanPerubahan::whereIn('peserta_didik_id', $ids)
+            ->when($status !== '', fn($w) => $w->where('status', $status))
+            ->orderBy('created_at')->orderBy('id')
+            ->get()->groupBy('peserta_didik_id');
+
+        $pdMap = PesertaDidik::whereIn('peserta_didik_id', $ids)->get()->keyBy('peserta_didik_id');
+        if (Table::exists('peserta_didik_tidak_aktif')) {
+            $missing = array_diff($ids, $pdMap->keys()->all());
+            if (!empty($missing)) {
+                $pdMap = $pdMap->merge(
+                    DB::table('peserta_didik_tidak_aktif')->whereIn('peserta_didik_id', $missing)
+                        ->get()->keyBy('peserta_didik_id')
+                );
+            }
+        }
+
+        foreach ($paginator->items() as $row) {
+            $list = $events->get($row->peserta_didik_id, collect());
+            $pd = $pdMap->get($row->peserta_didik_id);
+            $row->nama = $pd->nama ?? '-';
+            $row->nisn = $pd->nisn ?? null;
+            $row->rombel = $pd->nama_rombel ?? ($pd->nama_rombel_terakhir ?? null);
+            $row->total = $list->count();
+            $row->update_terakhir = $row->terakhir;
+            $row->status_agregat = SiswaUsulanPerubahan::agregatStatus($list->pluck('status'));
+            $row->verifikator_terakhir = $list->whereNotNull('verified_by')->last()?->verified_by;
+            $row->events = $list;
+        }
+
+        return $paginator;
+    }
+
+    /**
      * Tandai Usulan Perubahan Data telah Di-update / Disinkronkan ke Aplikasi Dapodik.
      */
     public function markDapodikUpdated(string|int $id, mixed $user, string $modul = 'Kesiswaan'): array

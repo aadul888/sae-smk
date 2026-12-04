@@ -327,7 +327,7 @@
             @elseif ($page === 'berkas')
                 @include('dashboard.verval-pd.partials.tab-riwayat-berkas')
             @else
-                @include('dashboard.verval-pd.partials.tab-riwayat', ['riwayatList' => $riwayatList])
+                @include('dashboard.verval-pd.partials.tab-riwayat-perubahan')
             @endif
         @endif
     </div>

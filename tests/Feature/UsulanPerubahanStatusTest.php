@@ -157,4 +157,43 @@ class UsulanPerubahanStatusTest extends TestCase
         $masihMenunggu = array_filter($final['items'], fn($i) => $i['status'] === 'menunggu');
         $this->assertCount(0, $masihMenunggu, 'Cicil 2: tidak ada lagi butir menunggu.');
     }
+
+    public function test_riwayat_perubahan_dikelompokkan_per_siswa(): void
+    {
+        $this->buatSiswa();
+        $nisn = PesertaDidik::where('peserta_didik_id', $this->pdId)->value('nisn');
+        $this->usulan('nama', 'disetujui');
+        $this->usulan('nik', 'menunggu');
+
+        $svc = app(KesiswaanUsulanService::class);
+        $items = $svc->getUsulanDetail($this->pdId)['data']['items'];
+        $svc->verifikasiUsulan(
+            Request::create('/x', 'POST', ['items' => [['id' => $items[0]['id'], 'status' => 'disetujui']]]),
+            $this->pdId,
+            ['nama' => 'Verifikator Riwayat']
+        );
+
+        $riwayat = $svc->riwayatPerSiswa(Request::create('/x', 'GET', ['rq' => $nisn]));
+
+        $this->assertSame(1, $riwayat->total(), 'Riwayat dikelompokkan per peserta didik (1 kartu).');
+        $row = $riwayat->items()[0];
+        $this->assertSame($this->pdId, $row->peserta_didik_id);
+        $this->assertSame(2, $row->total, 'Kartu memuat seluruh butir usulan (2).');
+        $this->assertSame('menunggu', $row->status_agregat, 'Ada butir menunggu → agregat menunggu.');
+        $this->assertSame('Verifikator Riwayat', $row->verifikator_terakhir, 'Verifikator terakhir tercatat.');
+    }
+
+    public function test_riwayat_perubahan_filter_status(): void
+    {
+        $this->buatSiswa();
+        $nisn = PesertaDidik::where('peserta_didik_id', $this->pdId)->value('nisn');
+        $this->usulan('nama', 'disetujui');
+        $this->usulan('nik', 'menunggu');
+
+        $svc = app(KesiswaanUsulanService::class);
+        $filtered = $svc->riwayatPerSiswa(Request::create('/x', 'GET', ['rq' => $nisn, 'rstatus' => 'disetujui']));
+
+        $this->assertSame(1, $filtered->total());
+        $this->assertSame(1, $filtered->items()[0]->total, 'Filter status mempersempit butir pada kartu.');
+    }
 }
