@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $formulirBaru = false;
         if (!Schema::hasTable('formulir')) {
             Schema::create('formulir', function (Blueprint $table) {
                 $table->bigIncrements('id');
@@ -31,6 +32,7 @@ return new class extends Migration
                 $table->string('pengguna_id', 100)->nullable()->index();
                 $table->timestamps();
             });
+            $formulirBaru = true;
         }
 
         if (!Schema::hasTable('formulir_respon')) {
@@ -51,7 +53,13 @@ return new class extends Migration
             });
         }
 
-        // Seed template formulir sekolah awal
+        // Seed template formulir sekolah awal — hanya saat tabel baru dibuat,
+        // agar migrasi ulang tidak menyisipkan baris duplikat/gagal di tabel yang
+        // sudah ada (mis. setelah impor dump yang belum mencatat migrasi ini).
+        if (!$formulirBaru) {
+            return;
+        }
+
         $now = now();
         $sampleSchema1 = json_encode([
             [
@@ -176,7 +184,7 @@ return new class extends Migration
             'success_message' => 'Masukan berharga Anda telah tercatat dan akan menjadi bahan evaluasi manajemen sekolah.',
         ], JSON_UNESCAPED_UNICODE);
 
-        DB::table('formulir')->insert([
+        DB::table('formulir')->insertOrIgnore([
             [
                 'judul' => 'Pendaftaran Ekstrakurikuler Semester Genap',
                 'slug' => 'pendaftaran-ekstrakurikuler-2026',

@@ -154,4 +154,21 @@ class UpdateServiceDependencyTest extends TestCase
         $this->assertNull($method->invoke($svc, 'fatal: not a git repository'));
         $this->assertNull($method->invoke($svc, ''));
     }
+
+    /**
+     * Regresi: keluaran "'composer' is not recognized..." memuat kata "composer"
+     * sehingga findComposer() dulu salah menganggap Composer tersedia.
+     */
+    public function test_shell_command_error_is_detected(): void
+    {
+        $method = new \ReflectionMethod(UpdateService::class, 'isShellCommandError');
+        $method->setAccessible(true);
+        $svc = $this->service();
+
+        $this->assertTrue($method->invoke($svc, "'composer' is not recognized as an internal or external command"));
+        $this->assertTrue($method->invoke($svc, 'sh: composer: command not found'));
+        $this->assertTrue($method->invoke($svc, ''));
+        $this->assertFalse($method->invoke($svc, 'Composer version 2.11-dev 2026-09-03'));
+        $this->assertFalse($method->invoke($svc, 'git version 2.55.0.windows.4'));
+    }
 }

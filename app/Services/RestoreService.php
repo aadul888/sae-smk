@@ -68,6 +68,10 @@ class RestoreService
 
             DB::unprepared($sql);
 
+            // Impor yang berhenti di tengah meninggalkan kolom `id` tanpa
+            // AUTO_INCREMENT; rapikan segera setelah impor.
+            \App\Support\AutoIncrementRepair::ensureAll();
+
             return [
                 'filename' => $file->getClientOriginalName(),
                 'tables' => count(DB::select('SHOW TABLES')),

@@ -164,6 +164,10 @@ class InstallController extends Controller
                     $sql = \App\Support\SqlDumpNormalizer::normalize($sql);
                     $pdo->exec($sql);
                 }
+
+                // Impor dump manual sering berhenti sebelum ALTER AUTO_INCREMENT
+                // di akhir; rapikan kolom `id` yang kehilangan properti itu.
+                \App\Support\AutoIncrementRepair::ensureAll();
             }
 
             // Pastikan akun bawaan (Admin) ada jika tabel pengguna kosong

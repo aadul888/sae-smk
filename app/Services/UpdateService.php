@@ -18,53 +18,76 @@ class UpdateService
     const GITHUB_REPO = 'aadul888/sae-smk';
 
     /**
-     * Pastikan `git` dapat ditemukan proses PHP web.
+     * Pastikan `git` dan `composer` dapat ditemukan proses PHP web.
      *
      * PHP yang dijalankan lewat web server (mis. Apache/Nginx Laragon di Windows)
-     * sering mewarisi PATH minimal sehingga `git` tidak dikenali, padahal CLI
-     * menemukannya. Fungsi ini mencari git di lokasi umum lalu menambahkannya
-     * ke PATH proses saat ini. Aman dipanggil berulang.
+     * sering mewarisi PATH minimal sehingga `git`/`composer` tidak dikenali,
+     * padahal CLI menemukannya. Fungsi ini mencari keduanya di lokasi umum lalu
+     * menambahkannya ke PATH proses saat ini. Aman dipanggil berulang.
      */
     protected function ensureGitInPath(): void
     {
-        // Sudah tersedia? Tak perlu apa-apa.
-        $probe = trim((string) @shell_exec('git --version 2>&1'));
-        if ($probe !== '' && stripos($probe, 'git version') !== false) {
-            return;
-        }
-
-        $candidates = [];
+        $dirs = [];
         if (DIRECTORY_SEPARATOR === '\\') {
-            // Windows: Laragon, Program Files, Git for Windows.
-            $candidates = [
+            // Windows: Laragon, Program Files, Git for Windows, Composer.
+            $dirs = [
                 'C:/laragon/bin/git/cmd',
                 'C:/laragon/bin/git/bin',
+                'C:/laragon/bin/composer',
                 'C:/Program Files/Git/cmd',
                 'C:/Program Files (x86)/Git/cmd',
+                'C:/ProgramData/ComposerSetup/bin',
                 getenv('ProgramFiles') . '/Git/cmd',
                 getenv('LOCALAPPDATA') . '/Programs/Git/cmd',
+                getenv('APPDATA') . '/Composer/vendor/bin',
             ];
         } else {
-            $candidates = ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+            $dirs = ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
         }
 
+        // Git: sudah tersedia? Bila belum, cari & tambahkan ke PATH.
+        $probe = trim((string) @shell_exec('git --version 2>&1'));
+        if ($probe === '' || stripos($probe, 'git version') === false) {
+            $this->prependPathForBinary('git', $dirs);
+        }
+
+        // Composer: cek `composer --version`; bila tak dikenali, cari & tambahkan.
+        // Dulu probe hanya mencocokkan kata "composer" sehingga keluaran error
+        // "'composer' is not recognized" ikut dianggap ada.
+        $compProbe = trim((string) @shell_exec('composer --version 2>&1'));
+        if ($this->isShellCommandError($compProbe) || stripos($compProbe, 'composer') === false) {
+            $this->prependPathForBinary('composer', $dirs);
+        }
+    }
+
+    /**
+     * Tambahkan direktori pertama yang memuat biner `$binary` ke depan PATH
+     * proses saat ini, lalu verifikasi lewat shell.
+     *
+     * @param  string[]  $dirs
+     */
+    protected function prependPathForBinary(string $binary, array $dirs): void
+    {
+        $exeName = DIRECTORY_SEPARATOR === '\\' ? $binary . '.bat' : $binary;
+        $exeNameExe = $binary . (DIRECTORY_SEPARATOR === '\\' ? '.exe' : '');
+
         $existingPath = (string) getenv('PATH');
-        foreach ($candidates as $dir) {
+        foreach ($dirs as $dir) {
             $dir = rtrim((string) $dir, '/\\');
             if ($dir === '' || !is_dir($dir)) {
                 continue;
             }
-            $gitExe = $dir . DIRECTORY_SEPARATOR . (DIRECTORY_SEPARATOR === '\\' ? 'git.exe' : 'git');
-            if (!is_file($gitExe)) {
+            if (!is_file($dir . DIRECTORY_SEPARATOR . $exeName)
+                && !is_file($dir . DIRECTORY_SEPARATOR . $exeNameExe)
+                && !is_file($dir . DIRECTORY_SEPARATOR . $binary)) {
                 continue;
             }
 
             @putenv('PATH=' . $dir . PATH_SEPARATOR . $existingPath);
             $_SERVER['PATH'] = $dir . PATH_SEPARATOR . ($_SERVER['PATH'] ?? $existingPath);
 
-            // Verifikasi lewat shell supaya yakin berlaku di subprocess.
-            $check = trim((string) @shell_exec('git --version 2>&1'));
-            if (stripos($check, 'git version') !== false) {
+            $check = trim((string) @shell_exec($binary . ' --version 2>&1'));
+            if (!$this->isShellCommandError($check)) {
                 return;
             }
         }
@@ -260,6 +283,29 @@ class UpdateService
             'not recognized as an internal', 'is not recognized',
             'command not found', 'No such file or directory',
             'failed to write object', 'unpack-objects failed', 'unable to access',
+        ] as $needle) {
+            if (stripos($output, $needle) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Deteksi keluaran shell yang menandakan perintah TIDAK ADA / gagal dijalankan
+     * (berlaku umum, bukan hanya git). Dipakai untuk verifikasi `git`/`composer`.
+     */
+    protected function isShellCommandError(string $output): bool
+    {
+        if (trim($output) === '') {
+            return true; // tak ada keluaran = perintah tak jalan
+        }
+
+        foreach ([
+            'not recognized as an internal', 'is not recognized',
+            'command not found', 'not found', 'No such file or directory',
+            'is not defined', 'cannot find',
         ] as $needle) {
             if (stripos($output, $needle) !== false) {
                 return true;
@@ -694,6 +740,18 @@ class UpdateService
         // sudah sesuai, ketiadaan Composer bukan kegagalan (dulu selalu gagal).
         $composerCmd = $this->findComposer();
         if ($composerCmd === null) {
+            // Bila kerangka (laravel/framework) yang terpasang SUDAH sama dengan
+            // composer.lock, vendor dianggap cukup untuk menjalankan migrasi —
+            // selisih daftar paket lain tidak boleh memblokir migrasi DB (mis.
+            // perbaikan AUTO_INCREMENT) hanya karena Composer tak ada di PATH
+            // proses web server. Hanya blokir bila versi framework benar beda.
+            if ($lockedFramework !== null && $installedFramework === $lockedFramework) {
+                $logs[] = "[DEPS] Composer tidak ditemukan di PATH, tetapi framework {$installedFramework} "
+                    . "sudah sesuai composer.lock. Migrasi dilanjutkan. Jalankan manual bila perlu: "
+                    . "composer install --no-dev --optimize-autoloader";
+                return true;
+            }
+
             $logs[] = "[DEPS] Dependensi berubah tetapi Composer tidak ditemukan. Jalankan manual: composer install --no-dev --optimize-autoloader";
             return false;
         }
@@ -766,7 +824,11 @@ class UpdateService
 
         foreach ($candidates as $candidate) {
             $probe = trim(@shell_exec($candidate . ' --version 2>&1') ?: '');
-            if ($probe !== '' && stripos($probe, 'composer') !== false && stripos($probe, 'not found') === false) {
+            // Keluaran error "'composer' is not recognized..." JUGA memuat kata
+            // 'composer', jadi harus disaring dengan deteksi error shell.
+            if ($probe !== ''
+                && !$this->isShellCommandError($probe)
+                && stripos($probe, 'composer') !== false) {
                 return $candidate;
             }
         }
