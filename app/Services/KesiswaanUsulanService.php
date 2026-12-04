@@ -413,38 +413,47 @@ class KesiswaanUsulanService
             }
         }
 
-        if ($hasRejected) {
-            $this->notifyStudent(
-                $pdId,
-                'Usulan Perubahan Data Ditolak',
-                'Usulan perubahan data Anda ditolak oleh Tim Kesiswaan. Alasan: ' . ($catatan ?: 'Dokumen pendukung tidak sesuai.') . ' Silakan perbaiki dan ajukan ulang melalui formulir identitas.',
-                'danger',
-                'fas fa-circle-xmark'
-            );
-        } elseif ($remainingPending === 0) {
-            $this->notifyStudent(
-                $pdId,
-                'Usulan Perubahan Data Disetujui',
-                'Usulan perubahan data Anda telah disetujui Tim Kesiswaan dan menunggu di-input ke aplikasi Dapodik.',
-                'success',
-                'fas fa-circle-check'
-            );
+        if ($remainingPending === 0) {
+            // Baru notifikasi siswa setelah SEMUA butir diputuskan (dukung simpan
+            // parsial / cicilan: selama masih ada butir `menunggu`, belum difinalkan).
+            if ($hasRejected) {
+                $this->notifyStudent(
+                    $pdId,
+                    'Usulan Perubahan Data Ditolak',
+                    'Usulan perubahan data Anda ditolak oleh Tim Kesiswaan. Alasan: ' . ($catatan ?: 'Dokumen pendukung tidak sesuai.') . ' Silakan perbaiki dan ajukan ulang melalui formulir identitas.',
+                    'danger',
+                    'fas fa-circle-xmark'
+                );
+            } else {
+                $this->notifyStudent(
+                    $pdId,
+                    'Usulan Perubahan Data Disetujui',
+                    'Usulan perubahan data Anda telah disetujui Tim Kesiswaan dan menunggu di-input ke aplikasi Dapodik.',
+                    'success',
+                    'fas fa-circle-check'
+                );
+            }
         }
 
         // Notifikasi ke Tim Kesiswaan/Admin lain bahwa verifikasi telah dilakukan.
         $pdNamaAdmin = PesertaDidik::where('peserta_didik_id', $pdId)->value('nama');
+        $isPartial = $remainingPending > 0;
+        $ringkasButir = $hasRejected ? 'ada yang ditolak' : 'disetujui';
+        if ($isPartial) {
+            $ringkasButir .= ", sisa {$remainingPending} butir menunggu (dicicil)";
+        }
         $this->notifyKesiswaanAdmins(
             'Verifikasi Usulan: ' . ($pdNamaAdmin ?: ('Siswa #' . $pdId)),
-            ($pdNamaAdmin ?: 'Seorang siswa') . " — verifikasi usulan selesai oleh {$userName}. "
-                . count($usulanList) . ' butir: ' . ($hasRejected ? 'ada yang ditolak' : 'disetujui') . '.',
-            $hasRejected ? 'warning' : 'success',
+            ($pdNamaAdmin ?: 'Seorang siswa') . " — verifikasi usulan oleh {$userName}. "
+                . count($usulanList) . ' butir: ' . $ringkasButir . '.',
+            $hasRejected ? 'warning' : ($isPartial ? 'info' : 'success'),
             'fas fa-clipboard-check',
             is_array($user) ? ($user['pengguna_id'] ?? null) : ($user->pengguna_id ?? null)
         );
 
         if (class_exists(AdminAktivitas::class)) {
             $pd = PesertaDidik::where('peserta_didik_id', $pdId)->first();
-            $labelStatus = $hasRejected ? 'Disetujui/Ditolak Sebagian' : 'Disetujui';
+            $labelStatus = $hasRejected ? 'Disetujui/Ditolak Sebagian' : ($isPartial ? 'Disetujui Sebagian' : 'Disetujui');
             $count = count($usulanList);
             AdminAktivitas::record(
                 "Verifikasi Usulan Data Siswa: {$pd?->nama} ({$count} butir usulan) [{$labelStatus}]",
@@ -456,7 +465,9 @@ class KesiswaanUsulanService
 
         return [
             'status' => 'success',
-            'message' => "Verifikasi {$usulanList->count()} butir usulan berhasil disimpan.",
+            'message' => $isPartial
+                ? "Verifikasi {$usulanList->count()} butir usulan disimpan. Sisa {$remainingPending} butir masih menunggu & dapat dicicil."
+                : "Verifikasi {$usulanList->count()} butir usulan berhasil disimpan.",
             'data' => $usulanList,
         ];
     }

@@ -1312,19 +1312,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            // Simpan parsial: hanya butir yang sudah diceklis (✓/✕) yang dikirim.
+            // Butir lain tetap berstatus `menunggu` dan bisa dicicil pada sesi berikutnya.
             const items = [];
-            const belumDipilih = [];
             groups.forEach((g) => {
                 const id = parseInt(g.getAttribute('data-usulan-id'), 10);
                 const decision = g.dataset.decision;
                 if (decision === 'disetujui' || decision === 'ditolak') items.push({ id, status: decision });
-                else belumDipilih.push(id);
             });
 
-            if (belumDipilih.length > 0) {
-                Swal.fire('Belum Lengkap', 'Tentukan keputusan (✓ setujui / ✕ tolak) untuk setiap butir usulan terlebih dahulu.', 'warning');
+            if (items.length === 0) {
+                Swal.fire('Belum Ada Keputusan', 'Tentukan minimal satu butir usulan (✓ setujui / ✕ tolak) untuk disimpan.', 'warning');
                 return;
             }
+
+            const tersisa = groups.length - items.length;
             const adaTolak = items.some(i => i.status === 'ditolak');
             if (adaTolak && !catatan) {
                 Swal.fire('Catatan Wajib', 'Tuliskan atau pilih rekomendasi alasan penolakan agar siswa memahami perbaikannya.', 'warning');
@@ -1332,9 +1334,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            const jumlahSetuju = items.filter(i => i.status === 'disetujui').length;
+            const jumlahTolak = items.filter(i => i.status === 'ditolak').length;
             const confirm = await Swal.fire({
                 title: 'Simpan Verifikasi?',
-                text: `${items.filter(i => i.status === 'disetujui').length} disetujui, ${items.filter(i => i.status === 'ditolak').length} ditolak. Data yang disetujui langsung diperbarui ke database.`,
+                text: `${jumlahSetuju} disetujui, ${jumlahTolak} ditolak.`
+                    + (tersisa > 0
+                        ? ` ${tersisa} butir lain tetap menunggu & bisa dicicil pada sesi berikutnya.`
+                        : ' Data yang disetujui langsung diperbarui ke database.'),
                 icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal',
             });
             if (!confirm.isConfirmed) return;
@@ -1350,8 +1357,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 const json = await res.json();
                 if (json.status !== 'success') throw new Error(json.message || 'Gagal menyimpan verifikasi.');
                 Swal.fire({ title: 'Tersimpan', text: json.message, icon: 'success', timer: 1600, showConfirmButton: false });
-                window.closeModalPengelolaanUsulan();
-                window.refreshLiveTable ? window.refreshLiveTable(location.href) : location.reload();
+                if (tersisa > 0) {
+                    // Masih ada butir menunggu → muat ulang isi modal agar bisa dicicil tanpa menutup.
+                    window.openModalPengelolaanUsulan(pdId);
+                    if (typeof window.refreshLiveTable === 'function') window.refreshLiveTable(location.href);
+                } else {
+                    window.closeModalPengelolaanUsulan();
+                    window.refreshLiveTable ? window.refreshLiveTable(location.href) : location.reload();
+                }
             } catch (err) {
                 Swal.fire('Gagal', err.message, 'error');
             } finally {

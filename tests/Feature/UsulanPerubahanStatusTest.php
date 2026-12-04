@@ -6,6 +6,7 @@ use App\Models\PesertaDidik;
 use App\Models\SiswaUsulanPerubahan;
 use App\Services\KesiswaanUsulanService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 /**
@@ -112,5 +113,48 @@ class UsulanPerubahanStatusTest extends TestCase
             ['nama', 'tempat_lahir', 'nama_ayah', 'penghasilan_ibu_id', 'nomor_telepon_seluler'],
             $urutan
         );
+    }
+
+    public function test_verifikasi_parsial_cicil_per_butir(): void
+    {
+        $this->buatSiswa();
+        $this->usulan('nama', 'menunggu');
+        $this->usulan('tempat_lahir', 'menunggu');
+        $this->usulan('nik', 'menunggu');
+
+        $svc = app(KesiswaanUsulanService::class);
+        $items = $svc->getUsulanDetail($this->pdId)['data']['items'];
+        $this->assertCount(3, $items, 'Awal: 3 butir menunggu.');
+
+        // Cicil 1: setujui 1 butir saja (butir lain tetap menunggu).
+        $target = $items[0];
+        $svc->verifikasiUsulan(
+            Request::create('/x', 'POST', ['items' => [['id' => $target['id'], 'status' => 'disetujui']]]),
+            $this->pdId,
+            ['nama' => 'Verifikator Uji']
+        );
+
+        $setelah1 = $svc->getUsulanDetail($this->pdId)['data'];
+        $this->assertSame('menunggu', $setelah1['status'], 'Masih ada butir menunggu → status agregat menunggu.');
+        $sisaMenunggu = array_values(array_filter($setelah1['items'], fn($i) => $i['status'] === 'menunggu'));
+        $this->assertCount(2, $sisaMenunggu, 'Cicil 1: sisa 2 butir menunggu.');
+
+        // Cicil 2: putuskan sisa 2 butir (1 setuju, 1 tolak + catatan).
+        $svc->verifikasiUsulan(
+            Request::create('/x', 'POST', [
+                'catatan_verifikasi' => 'NIK tidak sesuai dokumen.',
+                'items' => [
+                    ['id' => $sisaMenunggu[0]['id'], 'status' => 'disetujui'],
+                    ['id' => $sisaMenunggu[1]['id'], 'status' => 'ditolak'],
+                ],
+            ]),
+            $this->pdId,
+            ['nama' => 'Verifikator Uji']
+        );
+
+        $final = $svc->getUsulanDetail($this->pdId)['data'];
+        $this->assertSame('ditolak', $final['status'], 'Semua butir diputuskan + ada tolak → agregat ditolak.');
+        $masihMenunggu = array_filter($final['items'], fn($i) => $i['status'] === 'menunggu');
+        $this->assertCount(0, $masihMenunggu, 'Cicil 2: tidak ada lagi butir menunggu.');
     }
 }
