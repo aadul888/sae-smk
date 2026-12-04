@@ -294,7 +294,7 @@ class BukuIndukNilaiController extends Controller
                 ? BukuIndukJurusanService::mapelSemesterTerpetakanJurusan($kunci)
                 : BukuIndukNilaiService::mapelSemesterTerpetakan(),
             'pklSemester' => BukuIndukNilaiService::pklSemester(),
-            'referensi' => BukuIndukNilaiService::referensiMapel(),
+            'referensi' => $this->referensiUntukJurusan($kunci),
             'jurusanList' => $jurusanList,
             'jurusanTerpilih' => $pilih,
             'jurusanMeta' => $kunci ? BukuIndukJurusanService::jurusan($kunci) : null,
@@ -302,6 +302,31 @@ class BukuIndukNilaiController extends Controller
             'daftarMapel' => $daftarMapel,
             'can' => $this->perms(),
         ]);
+    }
+
+    /** Referensi mapel untuk editor Maping: daftar Dapodik, disaring dari mapel jurusan lain. */
+    private function referensiUntukJurusan(?string $kunci): array
+    {
+        $ref = BukuIndukNilaiService::referensiMapel();
+        if ($kunci === null) {
+            return $ref;
+        }
+
+        $lain = BukuIndukJurusanService::mapelJurusanLain($kunci);
+        $saring = function (array $list) use ($lain) {
+            return array_values(array_filter($list, function ($n) use ($lain) {
+                $low = mb_strtolower(trim((string) $n));
+                foreach ($lain as $nama) {
+                    if (mb_strpos($low, $nama) !== false) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+        };
+
+        return ['umum' => $saring($ref['umum']), 'kejuruan' => $saring($ref['kejuruan'])];
     }
 
     /** Simpan pemetaan mapel per semester untuk jurusan terpilih (semua semester yang dikirim). */
@@ -338,11 +363,23 @@ class BukuIndukNilaiController extends Controller
                 continue;
             }
             if ($perJurusan) {
+                // Buang mapel jurusan lain agar pemetaan tidak tercemar lintas-jurusan.
+                $lain = BukuIndukJurusanService::mapelJurusanLain($kunci);
+                $buang = fn (array $list) => array_values(array_filter($list, function ($n) use ($lain) {
+                    $low = mb_strtolower(trim((string) $n));
+                    foreach ($lain as $nama) {
+                        if (mb_strpos($low, $nama) !== false) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }));
                 BukuIndukJurusanService::saveMapelSemesterJurusan(
                     $kunci,
                     $semester,
-                    $pecah($grup['umum'] ?? ''),
-                    $pecah($grup['kejuruan'] ?? '')
+                    $buang($pecah($grup['umum'] ?? '')),
+                    $buang($pecah($grup['kejuruan'] ?? ''))
                 );
             } else {
                 BukuIndukNilaiService::saveMapelSemester(
