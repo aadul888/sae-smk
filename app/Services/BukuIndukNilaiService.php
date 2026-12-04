@@ -638,7 +638,10 @@ class BukuIndukNilaiService
         $kunciJurusan = BukuIndukJurusanService::kunciJurusan($pd);
         $perSemester = BukuIndukJurusanService::mapelPerSemesterJurusan($kunciJurusan);
         $isAlumni = ($akademik === 'alumni');
-        $semesters = $isAlumni ? [5, 6] : [1, 2, 3, 4, 5, 6];
+        // Baris mapel SELALU disusun dari semester 1–6 agar susunan cetak sama
+        // dengan hasil pemetaan (tab Maping). Batas alumni (kelas XII: semester
+        // 5–6) hanya membatasi nilai yang boleh diisi/ditampilkan, bukan barisnya.
+        $semesters = [1, 2, 3, 4, 5, 6];
 
         // Pelaksanaan PKL tingkat siswa ini: mapel PKL dipindah ke semester
         // pelaksanaannya, dan semester itu DIKUNCI — hanya nilai PKL yang bisa diisi.
@@ -722,7 +725,8 @@ class BukuIndukNilaiService
                 // antar semester) dan semester itu tidak dikunci PKL.
                 $diajarkan = in_array($nama, $perSemester[$sem]['umum'] ?? [], true)
                     || in_array($nama, $perSemester[$sem]['kejuruan'] ?? [], true);
-                $boleh = $diajarkan && !isset($terkunci[$sem]);
+                // Alumni hanya punya nilai kelas XII (semester 5–6); barisnya tetap tampil.
+                $boleh = $diajarkan && !isset($terkunci[$sem]) && (!$isAlumni || $sem >= 5);
                 if ($boleh) {
                     $editableSem[] = $sem;
                 }
