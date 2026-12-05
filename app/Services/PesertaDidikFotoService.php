@@ -218,6 +218,88 @@ class PesertaDidikFotoService
     }
 
     /**
+     * Unduh masal seluruh pasfoto peserta didik yang tersedia (punya berkas fisik)
+     * dalam satu arsip ZIP. Opsi filter rombel; wali kelas terkunci ke kelas binaannya.
+     */
+    public function bulkDownloadFoto(Request $request, mixed $user)
+    {
+        if (!class_exists(ZipArchive::class)) {
+            abort(500, 'Ekstensi PHP ZipArchive belum aktif di server.');
+        }
+
+        $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
+        $isAdmin = ($role === 'admin');
+        $isWaliOrAdmin = RolePermission::isWaliKelasOrAdmin($user);
+
+        $rombel = trim((string) $request->get('rombel', ''));
+        if (!$isAdmin && $isWaliOrAdmin) {
+            $waliRombelInfo = RolePermission::getWaliKelasRombelInfo($user);
+            $rombel = $waliRombelInfo?->nama ?: (RolePermission::getWaliKelasRombel($user) ?: $rombel);
+        }
+
+        $metas = PesertaDidikMeta::whereNotNull('foto_path')
+            ->where('foto_path', '!=', '')
+            ->get(['peserta_didik_id', 'foto_path'])
+            ->keyBy('peserta_didik_id');
+
+        $students = DB::table('peserta_didik')
+            ->whereIn('peserta_didik_id', $metas->keys()->all())
+            ->when($rombel !== '', fn ($q) => $q->where('nama_rombel', $rombel))
+            ->select('peserta_didik_id', 'nama', 'nisn', 'nipd')
+            ->orderBy('nama', 'asc')
+            ->get();
+
+        @set_time_limit(0);
+        $zipPath = storage_path('app/temp/pasfoto_' . uniqid('', true) . '.zip');
+        File::ensureDirectoryExists(dirname($zipPath));
+
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal membuat arsip ZIP pasfoto.');
+        }
+
+        $added = 0;
+        $used = [];
+        foreach ($students as $s) {
+            $meta = $metas[$s->peserta_didik_id] ?? null;
+            if (!$meta || empty($meta->foto_path)) {
+                continue;
+            }
+            $fullPath = storage_path('app/public/' . ltrim($meta->foto_path, '/'));
+            if (!File::exists($fullPath)) {
+                continue;
+            }
+
+            // Nama berkas = NISN (konvensi baku), agar bisa langsung diunggah ulang.
+            $base = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) ($s->nisn ?: $s->nipd ?: $s->peserta_didik_id)) ?: 'foto';
+            $entryName = $base . '.png';
+            if (isset($used[$entryName])) {
+                $n = 2;
+                while (isset($used[$base . '_' . $n . '.png'])) {
+                    $n++;
+                }
+                $entryName = $base . '_' . $n . '.png';
+            }
+            $used[$entryName] = true;
+
+            $zip->addFile($fullPath, $entryName);
+            $added++;
+        }
+        $zip->close();
+
+        if ($added === 0) {
+            File::delete($zipPath);
+            abort(404, 'Tidak ada pasfoto peserta didik yang tersedia untuk diunduh.');
+        }
+
+        $suffix = $rombel !== '' ? '_' . preg_replace('/[^a-zA-Z0-9_\-]/', '_', $rombel) : '';
+        $zipName = 'Pasfoto_PesertaDidik' . $suffix . '_' . date('Ymd_His') . '.zip';
+
+        return response()->download($zipPath, $zipName, ['Content-Type' => 'application/zip'])
+            ->deleteFileAfterSend(true);
+    }
+
+    /**
      * Menerima upload foto masal atau batch multipart.
      */
     public function bulkUploadFoto(Request $request, ImageOptimizerService $optimizer, mixed $user): array

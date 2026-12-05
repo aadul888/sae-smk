@@ -95,4 +95,79 @@ class PesertaDidikDownloadFotoTest extends TestCase
             }
         }
     }
+
+    public function test_bulk_download_404_when_no_foto_available(): void
+    {
+        $sessionUser = [
+            'id'          => 'admin-test',
+            'pengguna_id' => 'admin-test',
+            'username'    => 'admin',
+            'nama'        => 'Administrator Test',
+            'role'        => 'admin',
+        ];
+
+        $response = $this->withSession(['user' => $sessionUser])
+            ->get('/dashboard/manajemen-data/peserta-didik-aktif/download-foto-masal?rombel=__rombel_kosong_' . uniqid());
+
+        $response->assertStatus(404);
+    }
+
+    public function test_bulk_download_returns_zip_with_available_fotos(): void
+    {
+        $sessionUser = [
+            'id'          => 'admin-test',
+            'pengguna_id' => 'admin-test',
+            'username'    => 'admin',
+            'nama'        => 'Administrator Test',
+            'role'        => 'admin',
+        ];
+
+        $pdId = 'test-pd-bulk-' . uniqid();
+        $nisn = '1122334455';
+        $rombel = 'Kelas Uji ' . uniqid();
+
+        DB::table('peserta_didik')->insert([
+            'peserta_didik_id' => $pdId,
+            'nama'             => 'Siti Aminah',
+            'nisn'             => $nisn,
+            'nama_rombel'      => $rombel,
+            'jenis_kelamin'    => 'P',
+        ]);
+
+        $relPath = 'assets/peserta-didik/foto/test_bulk_' . $nisn . '.png';
+        $fullPath = storage_path('app/public/' . $relPath);
+        File::ensureDirectoryExists(dirname($fullPath));
+        File::put($fullPath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        PesertaDidikMeta::create([
+            'peserta_didik_id' => $pdId,
+            'nisn'             => $nisn,
+            'foto_path'        => $relPath,
+            'foto_size'        => 68,
+            'foto_width'       => 1,
+            'foto_height'      => 1,
+        ]);
+
+        $downloaded = null;
+        try {
+            $response = $this->withSession(['user' => $sessionUser])
+                ->get('/dashboard/manajemen-data/peserta-didik-aktif/download-foto-masal?rombel=' . urlencode($rombel));
+
+            $response->assertStatus(200);
+            $response->assertHeader('content-type', 'application/zip');
+
+            $downloaded = $response->getFile()->getPathname();
+            $zip = new \ZipArchive();
+            $this->assertTrue($zip->open($downloaded) === true);
+            $this->assertSame(1, $zip->numFiles);
+            $this->assertSame($nisn . '.png', $zip->getNameIndex(0));
+            $zip->close();
+        } finally {
+            DB::table('peserta_didik')->where('peserta_didik_id', $pdId)->delete();
+            PesertaDidikMeta::where('peserta_didik_id', $pdId)->delete();
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
+    }
 }

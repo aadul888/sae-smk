@@ -771,6 +771,13 @@
                 </button>
 
                 <div style="display: flex; align-items: center; gap: 10px;">
+                    <button type="button" onclick="downloadBulkFotoMasal()"
+                        class="btn btn-outline"
+                        style="padding: 8px 18px; font-size: var(--text-sm, 0.8125rem); display: inline-flex; align-items: center; gap: 6px; border-color: var(--success, #10b981); color: var(--success, #10b981);"
+                        title="Unduh seluruh pasfoto yang tersedia pada kelas ini sebagai berkas ZIP">
+                        <i class="fas fa-file-zipper"></i>
+                        Unduh Foto Masal (ZIP)
+                    </button>
                     <button type="button" id="btnStartBulkUpload" onclick="executeBulkUploadQueue()"
                         class="btn btn-primary"
                         style="padding: 8px 22px; font-size: var(--text-base, 0.875rem); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;">
