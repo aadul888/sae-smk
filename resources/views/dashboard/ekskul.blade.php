@@ -213,6 +213,10 @@
                             </td>
                             <td style="padding: 14px 18px; text-align: right;" data-label="Aksi">
                                 <div class="table-actions">
+                                    <a href="{{ route('dashboard.ekskul.presensi.index', $item->id) }}" class="btn-icon"
+                                        title="Presensi &amp; Jurnal" aria-label="Presensi &amp; Jurnal">
+                                        <i class="fas fa-clipboard-check text-primary"></i>
+                                    </a>
                                     <button type="button" class="btn-icon btn-kelola-anggota"
                                         data-id="{{ $item->id }}" data-nama="{{ $item->nama_ekskul }}"
                                         title="Kelola Anggota" aria-label="Kelola Anggota">

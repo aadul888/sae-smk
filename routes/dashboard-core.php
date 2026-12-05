@@ -537,6 +537,13 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::post('/master-data/ekskul/{id}/anggota', [\App\Http\Controllers\EkskulController::class, 'storeAnggota'])->name('ekskul.anggota.store')->whereNumber('id')->middleware('permission:menu_ekskul,update');
     Route::delete('/master-data/ekskul/{id}/anggota/{anggotaId}', [\App\Http\Controllers\EkskulController::class, 'destroyAnggota'])->name('ekskul.anggota.destroy')->whereNumber('id')->whereNumber('anggotaId')->middleware('permission:menu_ekskul,update');
 
+    // Presensi & Jurnal Ekstrakurikuler (per pertemuan)
+    Route::get('/master-data/ekskul/{id}/presensi', [\App\Http\Controllers\EkskulPresensiController::class, 'index'])->name('ekskul.presensi.index')->whereNumber('id')->middleware('permission:menu_ekskul,read');
+    Route::post('/master-data/ekskul/{id}/presensi', [\App\Http\Controllers\EkskulPresensiController::class, 'store'])->name('ekskul.presensi.store')->whereNumber('id')->middleware('permission:menu_ekskul,create');
+    Route::get('/master-data/ekskul/{id}/presensi/{pertemuanId}', [\App\Http\Controllers\EkskulPresensiController::class, 'show'])->name('ekskul.presensi.show')->whereNumber('id')->whereNumber('pertemuanId')->middleware('permission:menu_ekskul,read');
+    Route::put('/master-data/ekskul/{id}/presensi/{pertemuanId}', [\App\Http\Controllers\EkskulPresensiController::class, 'update'])->name('ekskul.presensi.update')->whereNumber('id')->whereNumber('pertemuanId')->middleware('permission:menu_ekskul,update');
+    Route::delete('/master-data/ekskul/{id}/presensi/{pertemuanId}', [\App\Http\Controllers\EkskulPresensiController::class, 'destroy'])->name('ekskul.presensi.destroy')->whereNumber('id')->whereNumber('pertemuanId')->middleware('permission:menu_ekskul,delete');
+
     // Master Data — Pembelajaran (Sumber: Pembelajaran, GTK, & Rombongan Belajar)
     Route::get('/master-data/pembelajaran', [\App\Http\Controllers\PembelajaranController::class, 'index'])->name('pembelajaran.index')->middleware('permission:menu_pembelajaran,read');
     Route::get('/master-data/pembelajaran/{id}', [\App\Http\Controllers\PembelajaranController::class, 'show'])->name('pembelajaran.show')->middleware('permission:menu_pembelajaran,read');

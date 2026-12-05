@@ -53,10 +53,7 @@ class EkskulController extends Controller
         $sort = in_array($request->get('sort'), self::SORTABLE, true) ? $request->get('sort') : 'nama_ekskul';
         $sortDir = $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
 
-        [$uid, $ptkId] = $this->identity($user);
-
-        $query = Ekskul::query()->withCount('anggota');
-        $this->scopeToOwner($query, $user, $uid, $ptkId);
+        $query = Ekskul::forUser($user)->withCount('anggota');
 
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
@@ -73,8 +70,7 @@ class EkskulController extends Controller
         $list = $query->orderBy($sort, $sortDir)->paginate($perPage)->withQueryString();
 
         // Statistik mengikuti cakupan akses pengguna.
-        $statQuery = Ekskul::query();
-        $this->scopeToOwner($statQuery, $user, $uid, $ptkId);
+        $statQuery = Ekskul::forUser($user);
         $stats = [
             'total' => (clone $statQuery)->count(),
             'aktif' => (clone $statQuery)->where('is_active', true)->count(),
@@ -398,37 +394,10 @@ class EkskulController extends Controller
         return [$uid ? (string) $uid : null, $ptkId ? (string) $ptkId : null];
     }
 
-    /** Batasi query ke ekskul milik pembina; admin melihat semua. */
-    private function scopeToOwner($query, mixed $user, ?string $uid, ?string $ptkId): void
-    {
-        if ($this->sessionRole() === 'admin') {
-            return;
-        }
-        $query->where(function ($w) use ($uid, $ptkId) {
-            $has = false;
-            if ($uid) {
-                $w->where('pembina_user_id', $uid);
-                $has = true;
-            }
-            if ($ptkId) {
-                $has ? $w->orWhere('pembina_ptk_id', $ptkId) : $w->where('pembina_ptk_id', $ptkId);
-            }
-            if (!$has && !$ptkId) {
-                $w->whereRaw('1 = 0');
-            }
-        });
-    }
-
     /** Ambil ekskul bila berada dalam wewenang pengguna. */
     private function findOwned($id): ?Ekskul
     {
-        $user = $this->sessionUser();
-        [$uid, $ptkId] = $this->identity($user);
-
-        $query = Ekskul::query()->where('id', $id);
-        $this->scopeToOwner($query, $user, $uid, $ptkId);
-
-        return $query->first();
+        return Ekskul::forUser($this->sessionUser())->where('id', $id)->first();
     }
 
     private function validated(Request $request): array
