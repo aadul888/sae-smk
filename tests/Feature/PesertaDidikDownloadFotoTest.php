@@ -112,6 +112,78 @@ class PesertaDidikDownloadFotoTest extends TestCase
         $response->assertStatus(404);
     }
 
+    public function test_bulk_download_jpg_red_background_ratio_3x4(): void
+    {
+        $sessionUser = [
+            'id'          => 'admin-test',
+            'pengguna_id' => 'admin-test',
+            'username'    => 'admin',
+            'nama'        => 'Administrator Test',
+            'role'        => 'admin',
+        ];
+
+        $pdId = 'test-pd-jpg-' . uniqid();
+        $nisn = '5566778899';
+        $rombel = 'Kelas JPG ' . uniqid();
+
+        DB::table('peserta_didik')->insert([
+            'peserta_didik_id' => $pdId,
+            'nama'             => 'Andi Wijaya',
+            'nisn'             => $nisn,
+            'nama_rombel'      => $rombel,
+            'jenis_kelamin'    => 'L',
+        ]);
+
+        // Sumber PNG transparan 40x40 (kotak) untuk menguji pad ke rasio 3:4.
+        $relPath = 'assets/peserta-didik/foto/test_jpg_' . $nisn . '.png';
+        $fullPath = storage_path('app/public/' . $relPath);
+        File::ensureDirectoryExists(dirname($fullPath));
+        $src = imagecreatetruecolor(40, 40);
+        imagealphablending($src, false);
+        imagesavealpha($src, true);
+        imagefilledrectangle($src, 0, 0, 39, 39, imagecolorallocatealpha($src, 0, 0, 0, 127));
+        imagepng($src, $fullPath);
+        imagedestroy($src);
+
+        PesertaDidikMeta::create([
+            'peserta_didik_id' => $pdId,
+            'nisn'             => $nisn,
+            'foto_path'        => $relPath,
+            'foto_size'        => filesize($fullPath),
+            'foto_width'       => 40,
+            'foto_height'      => 40,
+        ]);
+
+        try {
+            $response = $this->withSession(['user' => $sessionUser])
+                ->get('/dashboard/manajemen-data/peserta-didik-aktif/download-foto-masal?format=jpg&rombel=' . urlencode($rombel));
+
+            $response->assertStatus(200);
+            $response->assertHeader('content-type', 'application/zip');
+
+            $downloaded = $response->getFile()->getPathname();
+            $zip = new \ZipArchive();
+            $this->assertTrue($zip->open($downloaded) === true);
+            $this->assertSame(1, $zip->numFiles);
+            $this->assertSame($nisn . '.jpg', $zip->getNameIndex(0));
+
+            $binary = $zip->getFromIndex(0);
+            $zip->close();
+
+            $this->assertSame("\xFF\xD8", substr($binary, 0, 2));
+
+            $size = getimagesizefromstring($binary);
+            $this->assertNotFalse($size);
+            $this->assertEqualsWithDelta(0.75, $size[0] / $size[1], 0.01);
+        } finally {
+            DB::table('peserta_didik')->where('peserta_didik_id', $pdId)->delete();
+            PesertaDidikMeta::where('peserta_didik_id', $pdId)->delete();
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
+    }
+
     public function test_bulk_download_returns_zip_with_available_fotos(): void
     {
         $sessionUser = [

@@ -12,7 +12,7 @@ let isBulkUploading = false;
 let bulkZipFile = null; // ZIP file pending upload
 
 // Unduh masal seluruh pasfoto yang tersedia pada kelas terpilih sebagai ZIP.
-window.downloadBulkFotoMasal = function (rombelOverride) {
+window.downloadBulkFotoMasal = function (rombelOverride, format) {
     const select = document.getElementById("bulkRombelSelect");
     const rombel =
         rombelOverride !== undefined && rombelOverride !== null
@@ -35,10 +35,14 @@ window.downloadBulkFotoMasal = function (rombelOverride) {
         }
     }
 
-    const url =
+    const params = new URLSearchParams();
+    if (rombel) params.set("rombel", rombel);
+    if (format) params.set("format", format);
+    const qs = params.toString();
+
+    window.location.href =
         "/dashboard/manajemen-data/peserta-didik-aktif/download-foto-masal" +
-        (rombel ? "?rombel=" + encodeURIComponent(rombel) : "");
-    window.location.href = url;
+        (qs ? "?" + qs : "");
 };
 
 window.openBulkUploadFotoModal = function (defaultRombel) {

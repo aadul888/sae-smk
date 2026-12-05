@@ -173,6 +173,13 @@
                         </button>
 
                         <button type="button" class="btn btn-outline"
+                            onclick="downloadBulkFotoMasal('{{ $rombel }}', 'jpg')"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: #ef4444; color: #ef4444;"
+                            title="Unduh Foto Masal JPG Latar Merah (3x4)">
+                            <i class="fas fa-file-image"></i>
+                        </button>
+
+                        <button type="button" class="btn btn-outline"
                             onclick="openCetakRombelModal('{{ $rombel }}')"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7);"
                             title="Cetak Kartu Pelajar Masal">

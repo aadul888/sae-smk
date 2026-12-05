@@ -220,12 +220,18 @@ class PesertaDidikFotoService
     /**
      * Unduh masal seluruh pasfoto peserta didik yang tersedia (punya berkas fisik)
      * dalam satu arsip ZIP. Opsi filter rombel; wali kelas terkunci ke kelas binaannya.
+     *
+     * `format=jpg` → tiap foto diratakan ke latar merah, di-crop/pad rasio 3:4,
+     * lalu di-encode JPEG (kebutuhan e-Rapor SMK). Default `png` = berkas asli.
      */
     public function bulkDownloadFoto(Request $request, mixed $user)
     {
         if (!class_exists(ZipArchive::class)) {
             abort(500, 'Ekstensi PHP ZipArchive belum aktif di server.');
         }
+
+        $asJpg = in_array(strtolower((string) $request->get('format', 'png')), ['jpg', 'jpeg'], true);
+        $ext = $asJpg ? 'jpg' : 'png';
 
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
         $isAdmin = ($role === 'admin');
@@ -272,17 +278,26 @@ class PesertaDidikFotoService
 
             // Nama berkas = NISN (konvensi baku), agar bisa langsung diunggah ulang.
             $base = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) ($s->nisn ?: $s->nipd ?: $s->peserta_didik_id)) ?: 'foto';
-            $entryName = $base . '.png';
+            $entryName = $base . '.' . $ext;
             if (isset($used[$entryName])) {
                 $n = 2;
-                while (isset($used[$base . '_' . $n . '.png'])) {
+                while (isset($used[$base . '_' . $n . '.' . $ext])) {
                     $n++;
                 }
-                $entryName = $base . '_' . $n . '.png';
+                $entryName = $base . '_' . $n . '.' . $ext;
             }
             $used[$entryName] = true;
 
-            $zip->addFile($fullPath, $entryName);
+            if ($asJpg) {
+                $binary = $this->renderFotoJpgMerah($fullPath);
+                if ($binary === null) {
+                    unset($used[$entryName]);
+                    continue;
+                }
+                $zip->addFromString($entryName, $binary);
+            } else {
+                $zip->addFile($fullPath, $entryName);
+            }
             $added++;
         }
         $zip->close();
@@ -293,10 +308,71 @@ class PesertaDidikFotoService
         }
 
         $suffix = $rombel !== '' ? '_' . preg_replace('/[^a-zA-Z0-9_\-]/', '_', $rombel) : '';
-        $zipName = 'Pasfoto_PesertaDidik' . $suffix . '_' . date('Ymd_His') . '.zip';
+        $zipName = 'Pasfoto_PesertaDidik' . $suffix . ($asJpg ? '_JPG_Merah' : '') . '_' . date('Ymd_His') . '.zip';
 
         return response()->download($zipPath, $zipName, ['Content-Type' => 'application/zip'])
             ->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Ratakan foto PNG (latar transparan) ke latar merah, pad ke rasio 3:4,
+     * lalu encode JPEG. Kembalikan biner JPEG, atau null bila gagal dibaca.
+     */
+    private function renderFotoJpgMerah(string $srcFullPath, int $quality = 90): ?string
+    {
+        if (!function_exists('imagecreatefrompng')) {
+            return null;
+        }
+
+        $src = @imagecreatefrompng($srcFullPath);
+        if (!$src) {
+            $src = @imagecreatefromstring((string) @file_get_contents($srcFullPath));
+        }
+        if (!$src) {
+            return null;
+        }
+
+        $srcW = imagesx($src);
+        $srcH = imagesy($src);
+        if ($srcW <= 0 || $srcH <= 0) {
+            imagedestroy($src);
+            return null;
+        }
+
+        // Kanvas rasio 3:4 (lebar : tinggi), minimal sebesar sumber agar tidak diperkecil.
+        $ratio = 3 / 4;
+        if ($srcW / $srcH > $ratio) {
+            $canvasW = $srcW;
+            $canvasH = (int) round($srcW / $ratio);
+        } else {
+            $canvasH = $srcH;
+            $canvasW = (int) round($srcH * $ratio);
+        }
+
+        $canvas = imagecreatetruecolor($canvasW, $canvasH);
+        imagefilledrectangle($canvas, 0, 0, $canvasW, $canvasH, imagecolorallocate($canvas, 255, 0, 0));
+
+        // Skala sumber agar muat (contain) lalu posisikan tengah.
+        $scale = min($canvasW / $srcW, $canvasH / $srcH);
+        $dstW = max(1, (int) round($srcW * $scale));
+        $dstH = max(1, (int) round($srcH * $scale));
+        $dstX = (int) round(($canvasW - $dstW) / 2);
+        $dstY = (int) round(($canvasH - $dstH) / 2);
+
+        imagealphablending($canvas, true);
+        imagesavealpha($canvas, false);
+        imagecopyresampled($canvas, $src, $dstX, $dstY, 0, 0, $dstW, $dstH, $srcW, $srcH);
+        imagedestroy($src);
+
+        $tmp = tempnam(sys_get_temp_dir(), 'sae_jpg_');
+        $ok = $tmp !== false && imagejpeg($canvas, $tmp, $quality);
+        $binary = $ok ? (string) @file_get_contents($tmp) : '';
+        if ($tmp !== false) {
+            @unlink($tmp);
+        }
+        imagedestroy($canvas);
+
+        return $binary !== '' ? $binary : null;
     }
 
     /**
