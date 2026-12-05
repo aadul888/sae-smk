@@ -119,7 +119,7 @@ trait RolePermissionDutyGate
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'PEMBINA_EKSKUL') {
-                foreach (['menu_kesiswaan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_pengumuman'] as $k) {
+                foreach (['menu_kesiswaan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_pengumuman', 'menu_ekskul'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif (in_array($kode, ['WAKA_SARPRAS', 'KEPALA_BENGKEL'], true)) {

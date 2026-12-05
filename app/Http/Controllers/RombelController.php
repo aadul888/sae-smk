@@ -39,6 +39,7 @@ class RombelController extends Controller
         if (!\App\Models\RolePermission::canAccess($user, 'menu_rombel')) {
             return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'))->with('error', 'Akses ke menu Rombel dinonaktifkan oleh Administrator.');
         }
+        $canEkskul = \App\Models\RolePermission::canAccess($user, 'menu_ekskul');
 
         $q       = trim($request->get('q', ''));
         $tingkat = trim($request->get('tingkat', ''));
@@ -61,6 +62,7 @@ class RombelController extends Controller
                 'perPage' => $perPage,
                 'sort' => $sort,
                 'sortDir' => $sortDir,
+                'canEkskul' => $canEkskul,
             ]);
         }
 
@@ -226,7 +228,8 @@ class RombelController extends Controller
             'jurusan',
             'perPage',
             'sort',
-            'sortDir'
+            'sortDir',
+            'canEkskul'
         ));
     }
 

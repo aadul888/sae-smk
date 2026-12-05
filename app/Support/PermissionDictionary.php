@@ -19,6 +19,7 @@ final class PermissionDictionary
         return [
             'menu_kompetensi_keahlian' => 'dashboard.kompetensi-keahlian.index',
             'menu_rombel' => 'dashboard.rombel.index',
+            'menu_ekskul' => 'dashboard.ekskul.index',
             'menu_pembelajaran' => 'dashboard.pembelajaran.index',
             'menu_jadwal_kbm' => 'dashboard.jadwal-kbm.index',
             'menu_jadwal_pelajaran' => 'dashboard.jadwal-pelajaran.index',
@@ -371,6 +372,11 @@ final class PermissionDictionary
                 'menu_kesiswaan_kegiatan' => [
                     'label' => 'Kesiswaan: Kegiatan Siswa & OSIS/Ekskul',
                     'icon' => 'fa-people-group',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_ekskul' => [
+                    'label' => 'Ekstrakurikuler (Pembina)',
+                    'icon' => 'fa-futbol',
                     'roles' => ['tugas_tambahan'],
                 ],
                 'menu_kesiswaan_prestasi' => [

@@ -91,6 +91,7 @@ final class DutyPermissionDefaults
                 'menu_kesiswaan_prestasi',
                 'menu_pengumuman',
                 'menu_poin',
+                'menu_ekskul',
             ],
             'GURU_PIKET' => [
                 'menu_piket',

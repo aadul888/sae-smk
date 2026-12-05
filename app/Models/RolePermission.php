@@ -434,6 +434,7 @@ class RolePermission extends Model
             'menu_waka_hubin',
             'menu_waka_sarpras',
             'menu_kaprog',
+            'menu_ekskul',
         ];
 
         foreach ($dutyPrefixes as $prefix) {

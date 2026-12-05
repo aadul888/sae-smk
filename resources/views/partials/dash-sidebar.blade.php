@@ -98,6 +98,7 @@
     $hasMasterData =
         $canRole('menu_kompetensi_keahlian') ||
         $canRole('menu_rombel') ||
+        $can('menu_ekskul') ||
         $canRole('menu_pembelajaran') ||
         $canRole('menu_jadwal_kbm') ||
         $canRole('menu_kalender_pendidikan') ||
@@ -163,6 +164,7 @@
         'menu_dapodik',
         'menu_kompetensi_keahlian',
         'menu_rombel',
+        'menu_ekskul',
         'menu_pembelajaran',
         'menu_kalender_pendidikan',
         'menu_peserta_didik_aktif',
@@ -338,6 +340,8 @@
                         request()->routeIs('dashboard.kompetensi-keahlian') ||
                         request()->routeIs('dashboard.rombel.*') ||
                         request()->routeIs('dashboard.rombel') ||
+                        request()->routeIs('dashboard.ekskul.*') ||
+                        request()->routeIs('dashboard.ekskul') ||
                         request()->routeIs('dashboard.pembelajaran.*') ||
                         request()->routeIs('dashboard.pembelajaran') ||
                         (request()->routeIs('dashboard.jadwal-kbm.*') && !request()->routeIs('dashboard.jadwal-kbm.manual*')) ||
@@ -370,6 +374,15 @@
                                 class="dash-nav-sublink {{ request()->routeIs('dashboard.rombel*') ? 'active' : '' }}">
                                 <span class="nav-icon sub-icon"><i class="fas fa-fw fa-school"></i></span>
                                 <span class="nav-label">Rombel</span>
+                            </a>
+                        @endif
+
+                        {{-- Ekstrakurikuler (pembina ekskul & admin) --}}
+                        @if ($can('menu_ekskul'))
+                            <a href="{{ route('dashboard.ekskul.index') }}"
+                                class="dash-nav-sublink {{ request()->routeIs('dashboard.ekskul*') ? 'active' : '' }}">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw fa-futbol"></i></span>
+                                <span class="nav-label">Ekstrakurikuler</span>
                             </a>
                         @endif
 

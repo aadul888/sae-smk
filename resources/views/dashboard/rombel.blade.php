@@ -97,6 +97,11 @@
                 class="periode-nav-tab {{ ($currentType ?? 'reguler') === 'matpel' ? 'active' : '' }}">
                 <i class="fas fa-book-open"></i> Matpel Pilihan
             </a>
+            @if ($canEkskul ?? false)
+                <a href="{{ route('dashboard.ekskul.index') }}" class="periode-nav-tab">
+                    <i class="fas fa-futbol"></i> Ekstrakurikuler
+                </a>
+            @endif
         </div>
         <div class="periode-nav-mobile">
             <div class="periode-mobile-select-box" style="margin-bottom: 0;">
@@ -111,6 +116,11 @@
                         {{ ($currentType ?? 'reguler') === 'matpel' ? 'selected' : '' }}>
                         Matpel Pilihan
                     </option>
+                    @if ($canEkskul ?? false)
+                        <option value="{{ route('dashboard.ekskul.index') }}">
+                            Ekstrakurikuler
+                        </option>
+                    @endif
                 </select>
             </div>
         </div>

@@ -527,6 +527,16 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/master-data/rombel/matpel', [\App\Http\Controllers\RombelController::class, 'matpel'])->name('rombel.matpel')->middleware('permission:menu_rombel,read');
     Route::get('/master-data/rombel/{id}/peserta-didik', [\App\Http\Controllers\RombelController::class, 'showPesertaDidik'])->name('rombel.peserta-didik')->middleware('permission:menu_rombel,read');
 
+    // Master Data — Ekstrakurikuler (Modul Dapodik; dikelola pembina, diawasi admin)
+    Route::get('/master-data/ekskul', [\App\Http\Controllers\EkskulController::class, 'index'])->name('ekskul.index')->middleware('permission:menu_ekskul,read');
+    Route::get('/master-data/ekskul/cari-pembina', [\App\Http\Controllers\EkskulController::class, 'searchPembina'])->name('ekskul.search-pembina')->middleware('permission:menu_ekskul,read');
+    Route::post('/master-data/ekskul', [\App\Http\Controllers\EkskulController::class, 'store'])->name('ekskul.store')->middleware('permission:menu_ekskul,create');
+    Route::get('/master-data/ekskul/{id}', [\App\Http\Controllers\EkskulController::class, 'show'])->name('ekskul.show')->whereNumber('id')->middleware('permission:menu_ekskul,read');
+    Route::put('/master-data/ekskul/{id}', [\App\Http\Controllers\EkskulController::class, 'update'])->name('ekskul.update')->whereNumber('id')->middleware('permission:menu_ekskul,update');
+    Route::delete('/master-data/ekskul/{id}', [\App\Http\Controllers\EkskulController::class, 'destroy'])->name('ekskul.destroy')->whereNumber('id')->middleware('permission:menu_ekskul,delete');
+    Route::post('/master-data/ekskul/{id}/anggota', [\App\Http\Controllers\EkskulController::class, 'storeAnggota'])->name('ekskul.anggota.store')->whereNumber('id')->middleware('permission:menu_ekskul,update');
+    Route::delete('/master-data/ekskul/{id}/anggota/{anggotaId}', [\App\Http\Controllers\EkskulController::class, 'destroyAnggota'])->name('ekskul.anggota.destroy')->whereNumber('id')->whereNumber('anggotaId')->middleware('permission:menu_ekskul,update');
+
     // Master Data — Pembelajaran (Sumber: Pembelajaran, GTK, & Rombongan Belajar)
     Route::get('/master-data/pembelajaran', [\App\Http\Controllers\PembelajaranController::class, 'index'])->name('pembelajaran.index')->middleware('permission:menu_pembelajaran,read');
     Route::get('/master-data/pembelajaran/{id}', [\App\Http\Controllers\PembelajaranController::class, 'show'])->name('pembelajaran.show')->middleware('permission:menu_pembelajaran,read');
