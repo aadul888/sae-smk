@@ -12,11 +12,17 @@ let isBulkUploading = false;
 let bulkZipFile = null; // ZIP file pending upload
 
 // Unduh masal seluruh pasfoto yang tersedia pada kelas terpilih sebagai ZIP.
-window.downloadBulkFotoMasal = function () {
+window.downloadBulkFotoMasal = function (rombelOverride) {
     const select = document.getElementById("bulkRombelSelect");
-    const rombel = select ? select.value : "";
+    const rombel =
+        rombelOverride !== undefined && rombelOverride !== null
+            ? rombelOverride
+            : select
+              ? select.value
+              : "";
 
-    if (bulkStudents.length > 0) {
+    const fromToolbar = rombelOverride !== undefined && rombelOverride !== null;
+    if (!fromToolbar && bulkStudents.length > 0) {
         const withFoto = bulkStudents.filter((s) => Boolean(s.foto_url)).length;
         if (withFoto === 0) {
             if (window.SAE && typeof window.SAE.toast === "function") {

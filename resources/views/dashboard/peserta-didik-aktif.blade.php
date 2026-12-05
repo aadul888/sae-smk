@@ -166,6 +166,13 @@
                         </button>
 
                         <button type="button" class="btn btn-outline"
+                            onclick="downloadBulkFotoMasal('{{ $rombel }}')"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--success, #10b981); color: var(--success, #10b981);"
+                            title="Unduh Foto Masal (ZIP)">
+                            <i class="fas fa-file-zipper"></i>
+                        </button>
+
+                        <button type="button" class="btn btn-outline"
                             onclick="openCetakRombelModal('{{ $rombel }}')"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7);"
                             title="Cetak Kartu Pelajar Masal">
@@ -771,13 +778,6 @@
                 </button>
 
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <button type="button" onclick="downloadBulkFotoMasal()"
-                        class="btn btn-outline"
-                        style="padding: 8px 18px; font-size: var(--text-sm, 0.8125rem); display: inline-flex; align-items: center; gap: 6px; border-color: var(--success, #10b981); color: var(--success, #10b981);"
-                        title="Unduh seluruh pasfoto yang tersedia pada kelas ini sebagai berkas ZIP">
-                        <i class="fas fa-file-zipper"></i>
-                        Unduh Foto Masal (ZIP)
-                    </button>
                     <button type="button" id="btnStartBulkUpload" onclick="executeBulkUploadQueue()"
                         class="btn btn-primary"
                         style="padding: 8px 22px; font-size: var(--text-base, 0.875rem); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s ease;">
