@@ -83,6 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
         url.searchParams.delete("riwayat_page");
         url.searchParams.delete("alumni_page");
         url.searchParams.delete("verif_page");
+        url.searchParams.delete("pd_page");
         url.searchParams.delete("page");
         history.replaceState(null, "", url.toString());
         if (typeof window.refreshLiveTable === "function") window.refreshLiveTable(url.toString());

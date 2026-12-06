@@ -37,7 +37,7 @@ class PipQueryService
         if (!$isAdmin && in_array($tab, ['kuota', 'pengaturan', 'verifikasi'], true)) {
             $tab = 'dashboard';
         }
-        if (!in_array($tab, ['dashboard', 'usulan', 'kuota', 'riwayat', 'pengaturan', 'verifikasi'], true)) {
+        if (!in_array($tab, ['dashboard', 'peserta_didik', 'usulan', 'kuota', 'riwayat', 'pengaturan', 'verifikasi'], true)) {
             $tab = 'dashboard';
         }
 
@@ -53,6 +53,10 @@ class PipQueryService
         $statusPipFilter = trim((string) $request->get('status_pip', 'penerima'));
         if (!in_array($statusPipFilter, ['penerima', 'belum', 'semua'], true)) {
             $statusPipFilter = 'penerima';
+        }
+        $statusMenerima = trim((string) $request->get('status_menerima', 'semua'));
+        if (!in_array($statusMenerima, ['semua', 'sudah', 'belum'], true)) {
+            $statusMenerima = 'semua';
         }
         $perPageVal = $request->get('perPage', '15');
         $perPage = in_array((int) $perPageVal, [10, 15, 25, 50, 100], true) ? (int) $perPageVal : 15;
@@ -373,6 +377,146 @@ class PipQueryService
                     'pageName' => 'kuota_page',
                     'query'    => $request->query(),
                 ]
+            );
+        }
+
+        // 2b. Data Tab: Peserta Didik (Daftar siswa kelas + status & riwayat PIP)
+        $pesertaDidikList = null;
+        $pesertaDidikStats = [
+            'total_siswa'    => 0,
+            'sudah_menerima' => 0,
+            'belum_menerima' => 0,
+            'total_nominal'  => 0,
+        ];
+
+        if ($tab === 'peserta_didik' && Table::exists('peserta_didik')) {
+            $pdScope = DB::table('peserta_didik as pd')
+                ->join('rombongan_belajar as rb', function ($j) {
+                    $j->on('pd.rombongan_belajar_id', '=', 'rb.rombongan_belajar_id')
+                      ->where('rb.jenis_rombel', '=', '1');
+                });
+
+            if ($activeRombel) {
+                $pdScope->where('pd.rombongan_belajar_id', $activeRombel->rombongan_belajar_id);
+            }
+
+            $pesertaDidikStats['total_siswa'] = (clone $pdScope)->count();
+
+            $sudahMenerimaRaw = "EXISTS (SELECT 1 FROM pip_riwayat pr WHERE pr.peserta_didik_id = pd.peserta_didik_id)"
+                . " OR EXISTS (SELECT 1 FROM pip_riwayat pr2 WHERE pr2.nisn = pd.nisn AND pr2.nisn IS NOT NULL AND pr2.nisn <> '')";
+
+            if ($hasRiwayatTable) {
+                $pesertaDidikStats['sudah_menerima'] = (clone $pdScope)
+                    ->whereRaw("({$sudahMenerimaRaw})")
+                    ->count();
+
+                $pesertaDidikStats['total_nominal'] = (float) (clone $pdScope)
+                    ->join('pip_riwayat as r', function ($j) {
+                        $j->on('r.peserta_didik_id', '=', 'pd.peserta_didik_id')
+                          ->orWhere(function ($sub) {
+                              $sub->whereNull('r.peserta_didik_id')
+                                  ->whereNotNull('r.nisn')
+                                  ->where('r.nisn', '!=', '')
+                                  ->whereColumn('r.nisn', 'pd.nisn');
+                          });
+                    })
+                    ->sum('r.nominal');
+            }
+
+            $pesertaDidikStats['belum_menerima'] = max(0, $pesertaDidikStats['total_siswa'] - $pesertaDidikStats['sudah_menerima']);
+
+            $pdListQuery = (clone $pdScope)
+                ->leftJoin('peserta_didik_meta as pdm', 'pd.peserta_didik_id', '=', 'pdm.peserta_didik_id')
+                ->select(
+                    'pd.peserta_didik_id',
+                    'pd.nama as nama_pd',
+                    'pd.nisn',
+                    'pd.nipd',
+                    'pd.nama_ibu',
+                    'pd.jenis_kelamin',
+                    'rb.nama as nama_rombel',
+                    'pdm.foto_path'
+                );
+
+            if ($q !== '') {
+                $pdListQuery->where(function ($sub) use ($q) {
+                    $sub->where('pd.nama', 'LIKE', "%{$q}%")
+                        ->orWhere('pd.nisn', 'LIKE', "%{$q}%")
+                        ->orWhere('pd.nipd', 'LIKE', "%{$q}%")
+                        ->orWhere('pd.nama_ibu', 'LIKE', "%{$q}%");
+                });
+            }
+
+            // Filter status penerimaan PIP
+            if ($hasRiwayatTable && $statusMenerima === 'sudah') {
+                $pdListQuery->whereRaw("({$sudahMenerimaRaw})");
+            } elseif ($hasRiwayatTable && $statusMenerima === 'belum') {
+                $pdListQuery->whereRaw("NOT ({$sudahMenerimaRaw})");
+            }
+
+            $pdSortColumn = match ($sort) {
+                'nama'  => 'pd.nama',
+                'nisn'  => 'pd.nisn',
+                'kelas' => 'rb.nama',
+                default => null,
+            };
+            if ($pdSortColumn) {
+                $pdListQuery->orderBy($pdSortColumn, $sortDir);
+            } else {
+                // Default: siswa yang BELUM menerima PIP tampil di atas.
+                if ($hasRiwayatTable) {
+                    $pdListQuery->orderByRaw("CASE WHEN ({$sudahMenerimaRaw}) THEN 1 ELSE 0 END ASC");
+                }
+                $pdListQuery->orderBy('rb.nama', 'asc')->orderBy('pd.nama', 'asc');
+            }
+
+            $pesertaDidikList = $pdListQuery
+                ->paginate($perPage, ['*'], 'pd_page')
+                ->withQueryString();
+
+            // Lampirkan riwayat PIP tiap siswa (match peserta_didik_id, fallback NISN)
+            $pdItems = $pesertaDidikList->getCollection();
+            $riwayatMap = collect();
+            $riwayatNisnMap = collect();
+            if ($hasRiwayatTable && $pdItems->isNotEmpty()) {
+                $pdIds = $pdItems->pluck('peserta_didik_id')->filter()->unique()->all();
+                $pdNisns = $pdItems->pluck('nisn')->filter()->unique()->all();
+
+                $riwayatRows = DB::table('pip_riwayat')
+                    ->where(function ($sub) use ($pdIds, $pdNisns) {
+                        if (!empty($pdIds)) {
+                            $sub->whereIn('peserta_didik_id', $pdIds);
+                        }
+                        if (!empty($pdNisns)) {
+                            $sub->orWhereIn('nisn', $pdNisns);
+                        }
+                    })
+                    ->orderByDesc('tahun')
+                    ->orderByDesc('id')
+                    ->get();
+
+                $riwayatMap = $riwayatRows->filter(fn($r) => !empty($r->peserta_didik_id))->groupBy('peserta_didik_id');
+                $riwayatNisnMap = $riwayatRows->filter(fn($r) => !empty($r->nisn))->groupBy('nisn');
+            }
+
+            $pdItems->transform(function ($item) use ($riwayatMap, $riwayatNisnMap) {
+                $riwayat = $riwayatMap->get($item->peserta_didik_id, collect());
+                if ($riwayat->isEmpty() && !empty($item->nisn)) {
+                    $riwayat = $riwayatNisnMap->get($item->nisn, collect());
+                }
+                $item->riwayat_list = $riwayat->values();
+                $item->sudah_menerima = $riwayat->isNotEmpty();
+                $item->total_nominal = (float) $riwayat->sum('nominal');
+                $item->foto_url = !empty($item->foto_path) ? asset('storage/' . ltrim($item->foto_path, '/')) : null;
+                return $item;
+            });
+        } else {
+            $pesertaDidikList = new LengthAwarePaginator(
+                collect(),
+                0,
+                $perPage,
+                1,
+                ['path' => $request->url(), 'pageName' => 'pd_page', 'query' => $request->query()]
             );
         }
 
@@ -981,6 +1125,9 @@ class PipQueryService
             'perPage',
             'usulanList',
             'stats',
+            'pesertaDidikList',
+            'pesertaDidikStats',
+            'statusMenerima',
             'kuotaList',
             'kuotaStats',
             'riwayatList',

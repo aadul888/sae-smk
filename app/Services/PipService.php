@@ -348,10 +348,19 @@ class PipService
     public static function parseTanggal(mixed $value): string
     {
         $s = trim((string) $value);
-        if ($s !== '' && is_numeric($s) && (float) $s > 20000 && (float) $s < 80000) {
+        if ($s === '') {
+            return '';
+        }
+        if (is_numeric($s) && (float) $s > 20000 && (float) $s < 80000) {
             return gmdate('Y-m-d', (int) (((float) $s - 25569) * 86400));
         }
-        return $s;
+        // SiPintar kadang mengisi kolom tanggal dengan teks status (mis.
+        // "Dana Sudah Kembali ke Kas Negara"). Hanya terima teks yang benar
+        // bertanggal agar tidak meluber ke kolom tanggal di DB.
+        if (preg_match('/^\d{4}-\d{1,2}-\d{1,2}/', $s) || preg_match('/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/', $s)) {
+            return $s;
+        }
+        return '';
     }
 
     /**

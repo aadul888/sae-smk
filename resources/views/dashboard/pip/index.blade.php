@@ -105,6 +105,8 @@
     <!-- 4. Stat Grid Baku SAE (4 Card Rekap Sesuai Tab Aktif - Di Atas Tab Navigasi) -->
     @if ($tab === 'dashboard')
         @include('dashboard.pip.partials.cards-dashboard')
+    @elseif ($tab === 'peserta_didik')
+        @include('dashboard.pip.partials.cards-peserta-didik')
     @elseif ($tab === 'usulan')
         @include('dashboard.pip.partials.cards-usulan')
     @elseif ($tab === 'kuota' && $isAdmin)
@@ -120,6 +122,10 @@
         <a href="{{ route('dashboard.pip.index', $routeParams(['tab' => 'dashboard'])) }}"
             class="tab-btn btn {{ $tab === 'dashboard' ? 'btn-primary active' : 'btn-outline' }}">
             <i class="fas fa-chart-pie me-1"></i> Dashboard
+        </a>
+        <a href="{{ route('dashboard.pip.index', $routeParams(['tab' => 'peserta_didik'])) }}"
+            class="tab-btn btn {{ $tab === 'peserta_didik' ? 'btn-primary active' : 'btn-outline' }}">
+            <i class="fas fa-users me-1"></i> Peserta Didik
         </a>
         <a href="{{ route('dashboard.pip.index', $routeParams(['tab' => 'usulan'])) }}"
             class="tab-btn btn {{ $tab === 'usulan' ? 'btn-primary active' : 'btn-outline' }}">
@@ -153,6 +159,8 @@
     <!-- 6. Konten Tab Aktif (Di Bawah Segmented Tabs) -->
     @if ($tab === 'dashboard')
         @include('dashboard.pip.partials.tab-dashboard')
+    @elseif ($tab === 'peserta_didik')
+        @include('dashboard.pip.partials.tab-peserta-didik')
     @elseif ($tab === 'usulan')
         @include('dashboard.pip.partials.tab-usulan')
     @elseif ($tab === 'kuota' && $isAdmin)
@@ -337,6 +345,26 @@
                 text-align: right !important;
                 align-items: flex-end !important;
                 max-width: 70% !important;
+            }
+
+            .table-responsive-stack tbody td.cell-pd-riwayat {
+                order: 4 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                padding: 9px 0 !important;
+                border-bottom: 1px dashed var(--border-color) !important;
+                width: 100% !important;
+            }
+
+            .table-responsive-stack tbody td.cell-pd-riwayat::before {
+                content: attr(data-label) !important;
+                font-weight: 700 !important;
+                font-size: var(--text-xs, 0.75rem) !important;
+                color: var(--text-muted) !important;
+                text-transform: uppercase !important;
+                text-align: left !important;
+                margin-bottom: 6px !important;
             }
 
             .table-responsive-stack tbody td.cell-pd-nominal {
