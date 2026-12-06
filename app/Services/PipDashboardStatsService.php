@@ -83,7 +83,7 @@ class PipDashboardStatsService
             $totalUsulanDiubah = (clone $uScope)->whereNotNull('diubah_at')->count();
 
             $recentQuery = DB::table('pip_usulan as u')
-                ->join('peserta_didik as pd', 'u.peserta_didik_id', '=', 'pd.peserta_didik_id')
+                ->leftJoin('peserta_didik as pd', 'u.peserta_didik_id', '=', 'pd.peserta_didik_id')
                 ->leftJoin('rombongan_belajar as rb', 'u.rombongan_belajar_id', '=', 'rb.rombongan_belajar_id')
                 ->leftJoin('peserta_didik_meta as pdm', 'pd.peserta_didik_id', '=', 'pdm.peserta_didik_id')
                 ->where('u.tahun', $activeTahun)
