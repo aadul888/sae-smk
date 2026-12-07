@@ -143,6 +143,7 @@
             timer = window.setTimeout(async function () {
                 controller = new AbortController();
                 const params = new URLSearchParams({ q: query, type: input.dataset.peopleKind || 'siswa' });
+                if (input.dataset.peopleIncludeInactive === 'true') params.set('include_inactive', '1');
                 if (input.dataset.peopleFilter) {
                     const filter = document.querySelector(input.dataset.peopleFilter);
                     if (filter) params.set(input.dataset.peopleFilterParam || 'rombel_id', filter.value);
@@ -206,6 +207,7 @@
             const state = states.get(input);
             if (!state || !id) return false;
             const params = new URLSearchParams({ id: id, type: input.dataset.peopleKind || 'siswa' });
+            if (input.dataset.peopleIncludeInactive === 'true') params.set('include_inactive', '1');
             try {
                 const response = await fetch(`${input.dataset.peopleSearch}?${params}`, {
                     headers: { Accept: 'application/json' },

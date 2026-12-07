@@ -14,11 +14,13 @@ class PeopleSearchController extends Controller
             'q' => 'nullable|required_without:id|string|min:2|max:100',
             'id' => 'nullable|string|max:100',
             'type' => 'required|in:siswa,gtk,all,personel',
+            'include_inactive' => 'nullable|in:0,1,true,false',
         ]);
 
         $query = trim($validated['q'] ?? '');
         $selectedId = $validated['id'] ?? null;
         $type = $validated['type'];
+        $includeInactive = filter_var($validated['include_inactive'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $results = collect();
 
         if (in_array($type, ['siswa', 'all'], true)) {
@@ -44,6 +46,32 @@ class PeopleSearchController extends Controller
                 ]);
 
             $results = $results->concat($students);
+
+            // Sertakan siswa yang sudah keluar/mutasi (semua status_keluar kecuali Alumni).
+            if ($includeInactive) {
+                $inactive = DB::table('peserta_didik_tidak_aktif')
+                    ->where('status_keluar', '<>', 'Alumni')
+                    ->when($selectedId, fn ($builder) => $builder->where('peserta_didik_id', $selectedId))
+                    ->when(!$selectedId, function ($builder) use ($query) {
+                        $builder->where(function ($search) use ($query) {
+                            $search->where('nama', 'like', "%{$query}%")
+                                ->orWhere('nisn', 'like', "%{$query}%")
+                                ->orWhere('nipd', 'like', "%{$query}%");
+                        });
+                    })
+                    ->orderBy('nama')
+                    ->limit($selectedId ? 1 : 20)
+                    ->get(['peserta_didik_id as id', 'nama', 'nisn', 'nipd', 'nama_rombel_terakhir as context', 'status_keluar'])
+                    ->map(fn ($student) => [
+                        'id' => $student->id,
+                        'nama' => $student->nama,
+                        'identifier' => collect(['NISN: ' . ($student->nisn ?: '-'), 'NIPD: ' . ($student->nipd ?: '-')])->implode(' | '),
+                        'context' => collect([$student->context ?: null, $student->status_keluar ?: 'Non-aktif'])->filter()->implode(' · '),
+                        'type' => 'siswa',
+                    ]);
+
+                $results = $results->concat($inactive);
+            }
         }
 
         if (in_array($type, ['gtk', 'all', 'personel'], true)) {
@@ -107,6 +135,6 @@ class PeopleSearchController extends Controller
             $results = $results->concat($manualUsers);
         }
 
-        return response()->json($results->sortBy('nama')->take($selectedId ? 1 : 30)->values());
+        return response()->json($results->unique('id')->sortBy('nama')->take($selectedId ? 1 : 30)->values());
     }
 }

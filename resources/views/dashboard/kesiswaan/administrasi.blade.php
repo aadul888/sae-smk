@@ -674,11 +674,15 @@
                             style="display: block; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Pilih
                             Peserta Didik <span class="text-danger">*</span></label>
                         <input type="search" id="mutasiSiswaLookup" class="form-control"
-                            placeholder="Cari nama, NISN, atau NIPD..." autocomplete="off"
+                            placeholder="Cari nama, NISN, atau NIPD (termasuk siswa yang sudah keluar)..." autocomplete="off"
                             data-people-search="{{ route('dashboard.people.search') }}" data-people-kind="siswa"
-                            data-people-target="#mutasiSiswaId" data-people-require-selection="true" required
+                            data-people-target="#mutasiSiswaId" data-people-require-selection="true"
+                            data-people-include-inactive="true" required
                             style="width: 100%; border-radius: var(--radius-md, 8px);">
                         <input type="hidden" id="mutasiSiswaId" name="peserta_didik_id">
+                        <p style="margin: 4px 0 0 0; font-size: var(--text-2xs, 11px); color: var(--text-muted);">
+                            <i class="fas fa-info-circle"></i> Daftar mencakup siswa aktif dan yang sudah keluar/mutasi/pindah. Alumni tidak ditampilkan.
+                        </p>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
                         <div class="form-group">
