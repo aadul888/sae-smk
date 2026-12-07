@@ -134,6 +134,52 @@
                             }
                         });
                     });
+
+                    // PWA desktop/mobile bisa terbuka berhari-hari tanpa navigasi, sehingga
+                    // browser tidak pernah memeriksa sw.js baru. Paksa cek berkala + saat
+                    // aplikasi kembali tampil (visibilitychange) / jaringan pulih (online).
+                    //
+                    // `registration.update()` saja tidak cukup: URL sw.js memakai query
+                    // ?v=<mtime>, jadi CDN bisa menyajikan versi lama untuk URL itu. Probe
+                    // di bawah memakai URL unik + no-store agar selalu sampai origin, lalu
+                    // membandingkan CACHE_NAME dengan cache yang benar-benar aktif.
+                    const probeUpdate = async () => {
+                        // Tanpa controller aktif (kunjungan pertama / SW belum siap),
+                        // cache belum terbentuk — probe hanya akan memicu reload palsu.
+                        if (!navigator.serviceWorker.controller) return;
+
+                        try {
+                            const res = await fetch('/sw.js?probe=' + Date.now(), { cache: 'no-store' });
+                            if (!res.ok) return;
+
+                            const match = (await res.text()).match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
+                            if (!match) return;
+
+                            const version = match[1];
+                            if ((await caches.keys()).includes(version)) return;
+                            if (sessionStorage.getItem('sae_pwa_probe') === version) return;
+
+                            sessionStorage.setItem('sae_pwa_probe', version);
+                            // Tandai: halaman ini sudah di-reload oleh probe, jadi
+                            // controllerchange setelah SW baru aktif tidak perlu reload lagi.
+                            sessionStorage.setItem('sae_pwa_skip_reload', '1');
+                            window.location.reload();
+                        } catch (_) {
+                            // Jaringan bermasalah / SW belum siap — coba lagi di siklus berikutnya.
+                        }
+                    };
+
+                    const checkUpdate = () => {
+                        registration.update().catch(() => {});
+                        probeUpdate();
+                    };
+
+                    probeUpdate();
+                    setInterval(checkUpdate, 30 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') checkUpdate();
+                    });
+                    window.addEventListener('online', checkUpdate);
                 })
                 .catch((err) => {
                     console.warn('[SAE-PWA] ServiceWorker registration failed:', err);
@@ -142,6 +188,10 @@
             // Reload otomatis saat controller berganti (setelah SKIP_WAITING)
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (sessionStorage.getItem('sae_pwa_skip_reload') === '1') {
+                    sessionStorage.removeItem('sae_pwa_skip_reload');
+                    return;
+                }
                 if (!refreshing) {
                     refreshing = true;
                     window.location.reload();

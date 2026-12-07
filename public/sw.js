@@ -1,10 +1,12 @@
 /* ==========================================================================
    SAE (Sistem Aplikasi Edukasi) — Progressive Web App Service Worker
-   Version: 1.4.0 - Full Offline / Self-Hosted Assets
+   Version: 1.5.0 - Full Offline / Self-Hosted Assets
    Scope: /
+   PENTING: naikkan CACHE_NAME setiap deploy yang mengubah aset di
+   PRECACHE_ASSETS. Tanpa itu perangkat lama tetap menyajikan berkas basi.
    ========================================================================== */
 
-const CACHE_NAME = "sae-pwa-v1.4.0";
+const CACHE_NAME = "sae-pwa-v1.5.0";
 const OFFLINE_URL = "/offline";
 
 // Aset inti yang di-precache saat instalasi service worker
