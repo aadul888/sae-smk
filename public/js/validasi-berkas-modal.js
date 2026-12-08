@@ -151,11 +151,15 @@
             html += `</div>`;
             content.innerHTML = html;
 
-            // -------- Stepper: satu dokumen terunggah per tampilan, urut.
-            // Dokumen tanpa berkas dilewati. Bila tak ada berkas → selesai (finish).
+            // -------- Stepper: semua slot dokumen ditampilkan agar bisa diunggah
+            // langsung dari modal (termasuk saat belum ada berkas sama sekali).
+            // Jika peran hanya-baca, cukup tampilkan dokumen yang sudah terunggah.
             const allCards = Array.from(content.querySelectorAll('.card-berkas-item'));
-            const vbCards = allCards.filter((c) => c.getAttribute('data-uploaded') === '1');
-            allCards.forEach((c) => { if (c.getAttribute('data-uploaded') !== '1') c.classList.add('vb-hidden'); });
+            let vbCards = canUpload
+                ? allCards
+                : allCards.filter((c) => c.getAttribute('data-uploaded') === '1');
+            if (!vbCards.length) vbCards = allCards;
+            allCards.forEach((c) => { if (!vbCards.includes(c)) c.classList.add('vb-hidden'); });
 
             if (!vbCards.length) {
                 finish();

@@ -32,6 +32,26 @@ class VervalPdBerkasRiwayatTest extends TestCase
         return $id;
     }
 
+    public function test_berkas_detail_tetap_berisi_semua_slot_saat_belum_ada_unggahan(): void
+    {
+        // Modal validasi harus tetap punya isi walau siswa belum pernah unggah
+        // dokumen apa pun — agar admin/wali kelas bisa mengunggah dari modal.
+        $pdId = $this->seedSiswa('9922' . random_int(100000, 999999));
+
+        $res = app(KesiswaanBerkasService::class)->getBerkasDetail($pdId);
+
+        $this->assertSame('success', $res['status']);
+        $this->assertNotEmpty($res['items'], 'Slot dokumen harus tetap dikirim walau belum ada unggahan.');
+        $this->assertSame(
+            [],
+            array_values(array_filter($res['items'], fn($it) => $it['is_uploaded'])),
+            'Belum ada dokumen yang terunggah.'
+        );
+        foreach ($res['items'] as $it) {
+            $this->assertSame('belum_unggah', $it['status']);
+        }
+    }
+
     public function test_verifikasi_berkas_tercatat_per_siswa_dengan_nisn(): void
     {
         $nisn = '9911' . random_int(100000, 999999);

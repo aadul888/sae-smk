@@ -707,12 +707,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 b.addEventListener('click', () => window.openSemuaBerkas());
             });
 
-            // -------- Stepper: satu dokumen terunggah per tampilan, urut, navigasi ikon saja.
-            // Dokumen tanpa berkas (belum unggah) dilewati otomatis. Bila TIDAK ADA berkas
-            // sama sekali → tutup modal & selesai (tak ada yang bisa divalidasi).
+            // -------- Stepper: semua slot dokumen ditampilkan agar admin bisa
+            // mengunggah langsung dari modal, termasuk saat belum ada berkas sama sekali.
             const allCards = Array.from(content.querySelectorAll('.card-berkas-item'));
-            const vbCards = allCards.filter((c) => c.getAttribute('data-uploaded') === '1');
-            allCards.forEach((c) => { if (c.getAttribute('data-uploaded') !== '1') c.classList.add('vb-hidden'); });
+            const vbCards = allCards;
 
             if (!vbCards.length) {
                 modal.style.display = 'none';
