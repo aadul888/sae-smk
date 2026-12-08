@@ -226,7 +226,7 @@
                                         : '&#9660;')
                                     : '&#9650;&#9660;' !!}</span>
                             </th>
-                            @foreach (['Akta' => 'Akta Kelahiran', 'KK' => 'Kartu Keluarga (KK)', 'Ijazah' => 'Ijazah SMP/MTs', 'KTP' => 'KTP Orang Tua', 'KIP' => 'KIP / PIP', 'KIS' => 'Kartu Indonesia Sehat (KIS)'] as $thLabel => $thTitle)
+                            @foreach (['KK' => 'Kartu Keluarga (KK)', 'Ijazah' => 'Ijazah SMP/MTs', 'Akte' => 'Akta Kelahiran', 'KIP/KKS' => 'KIP / PIP / KKS', 'KTP' => 'KTP Orang Tua', 'KIS' => 'Kartu Indonesia Sehat (KIS)'] as $thLabel => $thTitle)
                                 <th title="{{ $thTitle }}"
                                     style="padding: 13px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                                     {{ $thLabel }}
@@ -260,12 +260,6 @@
 
                                 $berkasSlots = [
                                     [
-                                        'label' => 'Akta',
-                                        'title' => 'Akta Kelahiran',
-                                        'file' => $aktaF,
-                                        'isValid' => strtolower(trim((string) ($aktaF?->status ?? ''))) === 'valid',
-                                    ],
-                                    [
                                         'label' => 'KK',
                                         'title' => 'Kartu Keluarga (KK) (Asli)',
                                         'file' => $kkF,
@@ -278,16 +272,22 @@
                                         'isValid' => $ijzVal,
                                     ],
                                     [
+                                        'label' => 'Akte',
+                                        'title' => 'Akta Kelahiran',
+                                        'file' => $aktaF,
+                                        'isValid' => strtolower(trim((string) ($aktaF?->status ?? ''))) === 'valid',
+                                    ],
+                                    [
+                                        'label' => 'KIP/KKS',
+                                        'title' => 'KIP / PIP / KKS',
+                                        'file' => $kipF,
+                                        'isValid' => strtolower(trim((string) ($kipF?->status ?? ''))) === 'valid',
+                                    ],
+                                    [
                                         'label' => 'KTP',
                                         'title' => 'KTP Orang Tua',
                                         'file' => $ktpF,
                                         'isValid' => strtolower(trim((string) ($ktpF?->status ?? ''))) === 'valid',
-                                    ],
-                                    [
-                                        'label' => 'KIP',
-                                        'title' => 'KIP / PIP',
-                                        'file' => $kipF,
-                                        'isValid' => strtolower(trim((string) ($kipF?->status ?? ''))) === 'valid',
                                     ],
                                     [
                                         'label' => 'KIS',
@@ -389,7 +389,7 @@
                                     </div>
                                 </td>
 
-                                <!-- Kolom 6 Berkas Persyaratan (Akta·KK·Ijazah·KTP·KIP·KIS), pola Kesiswaan → Peserta Didik -->
+                                <!-- Kolom 6 Berkas Persyaratan (KK·Ijazah·Akte·KIP/KKS·KTP·KIS), pola Kesiswaan → Peserta Didik -->
                                 @foreach ($berkasSlots as $slot)
                                     @php
                                         $bFile = $slot['file'];

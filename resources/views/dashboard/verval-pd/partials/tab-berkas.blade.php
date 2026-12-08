@@ -109,19 +109,19 @@
                     Konfirmasi</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                    Akta</th>
-                <th
-                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                     KK</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                     Ijazah</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                    KTP</th>
+                    Akte</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                    KIP</th>
+                    KIP/KKS</th>
+                <th
+                    style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                    KTP</th>
                 <th
                     style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                     KIS</th>
@@ -211,20 +211,20 @@
                         $kipF = $item->files['kip_pip'] ?? null;
                         $kisF = $item->files['lainnya'] ?? null;
                     @endphp
-                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akta">
-                        {!! $renderBerkasIcon($aktaF, false, 'Akta Lahir') !!}
-                    </td>
                     <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KK">
                         {!! $renderBerkasIcon($kkF, $item->kartu_keluarga, 'Kartu Keluarga') !!}
                     </td>
                     <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Ijazah">
                         {!! $renderBerkasIcon($ijzF, $item->ijazah_smp, 'Ijazah SMP') !!}
                     </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akte">
+                        {!! $renderBerkasIcon($aktaF, false, 'Akta Lahir') !!}
+                    </td>
+                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP/KKS">
+                        {!! $renderBerkasIcon($kipF, false, 'KIP / PIP') !!}
+                    </td>
                     <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KTP">
                         {!! $renderBerkasIcon($ktpF, false, 'KTP Orang Tua') !!}
-                    </td>
-                    <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP">
-                        {!! $renderBerkasIcon($kipF, false, 'KIP / PIP') !!}
                     </td>
                     <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIS">
                         {!! $renderBerkasIcon($kisF, false, 'Kartu Indonesia Sehat (KIS)') !!}

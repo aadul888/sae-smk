@@ -20,19 +20,19 @@
                             @endforeach
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                Akta</th>
-                            <th
-                                style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                                 KK</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                                 Ijazah</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                KTP</th>
+                                Akte</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
-                                KIP</th>
+                                KIP/KKS</th>
+                            <th
+                                style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
+                                KTP</th>
                             <th
                                 style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center;">
                                 KIS</th>
@@ -167,20 +167,20 @@
                                         return '<div class="berkas-chip berkas-chip--' . $class . '" title="' . e($title . ': ' . $text) . '" style="gap:4px;padding:3px 6px;">' . $html . '</div>';
                                     };
                                 @endphp
-                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akta">
-                                    {!! $renderBerkasIcon($aktaF, $item->akta_kelahiran, 'Akta Lahir') !!}
-                                </td>
                                 <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KK">
                                     {!! $renderBerkasIcon($kkF, $item->kartu_keluarga, 'Kartu Keluarga') !!}
                                 </td>
                                 <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Ijazah">
                                     {!! $renderBerkasIcon($ijzF, $item->ijazah_smp, 'Ijazah SMP') !!}
                                 </td>
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="Akte">
+                                    {!! $renderBerkasIcon($aktaF, $item->akta_kelahiran, 'Akta Lahir') !!}
+                                </td>
+                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP/KKS">
+                                    {!! $renderBerkasIcon($kipF, $item->kip_pip, 'KIP / PIP') !!}
+                                </td>
                                 <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KTP">
                                     {!! $renderBerkasIcon($ktpF, $item->ktp_orang_tua, 'KTP Orang Tua') !!}
-                                </td>
-                                <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIP">
-                                    {!! $renderBerkasIcon($kipF, $item->kip_pip, 'KIP / PIP') !!}
                                 </td>
                                 <td class="cell-pd-berkas-item" style="padding: 14px 10px; text-align: center;" data-label="KIS">
                                     {!! $renderBerkasIcon($kisF, false, 'Kartu Indonesia Sehat (KIS)') !!}
