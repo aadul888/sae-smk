@@ -15,8 +15,13 @@
             border: 1px solid #334155;
             padding: 4px 6px;
             vertical-align: top;
-            word-wrap: break-word;
-            overflow-wrap: anywhere;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+        .tbl-cetak .cetak-no {
+            white-space: nowrap;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
         }
         .tbl-cetak thead th { background: #e2e8f0; font-size: 9pt; text-align: center; }
         .tbl-cetak tbody td { font-size: 9pt; }
@@ -57,7 +62,7 @@
         <table class="tbl-cetak">
             <thead>
                 <tr>
-                    <th style="width: 34px;">No</th>
+                    <th class="cetak-no" style="width: 46px;">No</th>
                     @foreach ($kolom as $k)
                         <th style="width: {{ $k['width'] ?? 'auto' }}; text-align: {{ $k['align'] ?? 'left' }};">
                             {{ $k['label'] }}
@@ -68,7 +73,7 @@
             <tbody>
                 @forelse ($baris as $i => $nilaiBaris)
                     <tr>
-                        <td style="text-align: center;">{{ $i + 1 }}</td>
+                        <td class="cetak-no">{{ $i + 1 }}</td>
                         @foreach ($kolom as $j => $k)
                             <td style="text-align: {{ $k['align'] ?? 'left' }};">{{ $nilaiBaris[$j] ?? '' }}</td>
                         @endforeach
