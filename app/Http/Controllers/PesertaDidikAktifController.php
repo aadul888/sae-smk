@@ -33,7 +33,7 @@ class PesertaDidikAktifController extends Controller
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
 
         $isKoordinator = ($role === 'peserta_didik') && RolePermission::isKoordinator($user);
-        $isGuruBiasa = ($role === 'guru' && !RolePermission::isWaliKelasOrAdmin($user));
+        $isGuruBiasa = ($role === 'guru');
         $hasMenuAccess = RolePermission::canAccess($user, 'menu_peserta_didik_aktif') || RolePermission::canAccess($user, 'menu_wali_kelas_aktif')
             || ($isGuruBiasa && RolePermission::canAccess($user, 'menu_presensi_peserta_didik'));
 
@@ -56,7 +56,7 @@ class PesertaDidikAktifController extends Controller
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
         if ($role !== 'admin') {
             $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
-            $konteks = ($role === 'guru' && $ptkId && !RolePermission::isWaliKelasOrAdmin($user))
+            $konteks = ($role === 'guru' && $ptkId)
                 ? GuruPengampuService::konteks($ptkId) : null;
             if ($konteks === null) {
                 return response()->json(['status' => 'error', 'message' => 'Hanya Administrator yang memiliki wewenang melihat data lengkap peserta didik.'], 403);

@@ -45,14 +45,14 @@ class PesertaDidikQueryService
 
         $isAdmin = ($role === 'admin');
         $isWaliOrAdmin = RolePermission::isWaliKelasOrAdmin($user);
+        $rombel  = trim($request->get('rombel', ''));
         $canManageStudentPhotos = $canUpdate || $canCreate || $isAdmin || $isWaliOrAdmin;
         $waliRombel = RolePermission::getWaliKelasRombel($user);
 
-        // Guru murni (bukan admin/wali kelas/piket): default hanya kelas yang diajar,
-        // kecuali memilih "Semua Kelas" lewat filter scope.
+        // Guru (tanpa admin): default hanya kelas yang diajar, kecuali memilih "Semua Kelas".
         $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
         $scope = trim($request->get('scope', 'ajar'));
-        $isGuruBiasa = ($role === 'guru' && $ptkId && !$isWaliOrAdmin);
+        $isGuruBiasa = ($role === 'guru' && $ptkId);
         $guruKonteks = $isGuruBiasa ? GuruPengampuService::konteks($ptkId) : null;
         $isGuruScope = $isGuruBiasa;
         $lihatSemua = $isGuruBiasa && $scope === 'semua';
@@ -74,7 +74,6 @@ class PesertaDidikQueryService
         }
 
         $q       = trim($request->get('q', ''));
-        $rombel  = trim($request->get('rombel', ''));
         $gender  = trim($request->get('gender', ''));
         $perPage = (int) ($request->get('perPage') ?? $request->get('per_page') ?? $request->get('perPageSelect') ?? 15);
         if (!in_array($perPage, [10, 15, 25, 50, 100], true)) {
