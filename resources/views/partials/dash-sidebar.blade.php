@@ -1735,6 +1735,14 @@
                     </a>
                 @endif
 
+                @if ($can('menu_wali_kelas') || $can('menu_wali_kelas_validasi'))
+                    <a href="{{ route('dashboard.wali-kelas.kartu-pelajar.index') }}"
+                        class="dash-nav-sublink {{ request()->routeIs('dashboard.wali-kelas.kartu-pelajar*') ? 'active' : '' }}">
+                        <span class="nav-icon sub-icon"><i class="fas fa-fw fa-address-card"></i></span>
+                        <span class="nav-label">Kartu Pelajar</span>
+                    </a>
+                @endif
+
                 @if ($can('menu_e_izin') || $can('menu_wali_kelas'))
                     <a href="{{ route('dashboard.e-izin.index', ['tab' => 'wali']) }}"
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.e-izin*') && request('tab') === 'wali' ? 'active' : '' }}">

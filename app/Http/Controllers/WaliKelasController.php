@@ -5,8 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\RolePermission;
-use App\Models\PesertaDidikMeta;
-use App\Models\PresensiHarian;
+use App\Models\PesertaDidikMeta;use App\Models\PresensiHarian;
 use App\Models\PresensiPengaturan;
 use App\Models\KalenderPendidikan;
 use App\Models\PresensiIzin;
@@ -16,6 +15,8 @@ use App\Models\PesertaDidikIdentitas;
 use App\Models\AgendaKbm;
 use App\Models\JadwalKbm;
 use App\Models\JadwalPengaturan;
+use App\Models\KartuPelajarPengaturan;
+use App\Models\KartuPelajarRequest;
 use App\Models\PresensiMengajar;
 use App\Services\WaliKelasAgendaService;
 use App\Services\WaliKelasPresensiService;
@@ -315,6 +316,104 @@ class WaliKelasController extends Controller
         $viewData = WaliKelasValidasiService::getValidasiData($ctx, $request, $canUpdate);
 
         return view('dashboard.wali-kelas-validasi-data', $viewData);
+    }
+
+    /**
+     * Kartu Pelajar Kelas Binaan (read-only). Sumber data sama dengan
+     * Dashboard → Kartu Pelajar tab "Berhasil Cetak" milik admin, tetapi
+     * dibatasi ke peserta didik rombel binaan dan tanpa aksi pengelolaan.
+     */
+    public function kartuPelajar(Request $request)
+    {
+        $user = session('user');
+        if (!$user) return redirect()->route('login');
+        $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
+
+        if (!RolePermission::isWaliKelasOrAdmin($user)
+            || (!RolePermission::canAccess($user, 'menu_wali_kelas')
+                && !RolePermission::canAccess($user, 'menu_wali_kelas_validasi'))) {
+            return redirect()->route('dashboard.' . ($role ?: 'guru'))->with('error', 'Akses ke modul Kartu Pelajar Wali Kelas tidak diizinkan.');
+        }
+
+        $ctx = $this->resolveWaliKelasContext($request, $user);
+        $activeRombel = $ctx['activeRombel'] ?? null;
+
+        $settings = KartuPelajarPengaturan::getSettings();
+        $students = collect();
+        $stats = [
+            'total' => 0, 'sudah_cetak' => 0, 'belum_cetak' => 0,
+            'lunas' => 0, 'belum_bayar' => 0, 'klaim' => 0,
+        ];
+
+        if ($activeRombel) {
+            $rows = DB::table('peserta_didik as pd')
+                ->leftJoin('kartu_pelajar_pembayaran as kp', 'kp.peserta_didik_id', '=', 'pd.peserta_didik_id')
+                ->leftJoin('peserta_didik_meta as pdm', 'pdm.peserta_didik_id', '=', 'pd.peserta_didik_id')
+                ->where('pd.rombongan_belajar_id', $activeRombel->rombongan_belajar_id)
+                ->select(
+                    'pd.peserta_didik_id',
+                    'pd.nama',
+                    'pd.nisn',
+                    'pd.nipd',
+                    'pd.nama_rombel',
+                    'pdm.foto_path',
+                    DB::raw("COALESCE(kp.status_pembayaran, 'belum_bayar') as status_pembayaran"),
+                    DB::raw("COALESCE(kp.nominal, " . (int) $settings->biaya_standar . ") as nominal"),
+                    'kp.metode_pembayaran',
+                    'kp.tanggal_bayar',
+                    DB::raw("COALESCE(kp.status_cetak, 'belum_cetak') as status_cetak"),
+                    'kp.tanggal_cetak',
+                    DB::raw("COALESCE(kp.klaim_ganti_kartu, 0) as klaim_ganti_kartu"),
+                    DB::raw("COALESCE(kp.klaim_stiker, 0) as klaim_stiker")
+                )
+                ->orderBy('pd.nama')
+                ->get();
+
+            // Request cetak terbaru per peserta didik (1 query, dipilih di PHP).
+            $reqMap = collect();
+            if (Table::exists('kartu_pelajar_request') && $rows->isNotEmpty()) {
+                $reqMap = DB::table('kartu_pelajar_request')
+                    ->whereIn('peserta_didik_id', $rows->pluck('peserta_didik_id'))
+                    ->orderByDesc('id')
+                    ->get()
+                    ->groupBy('peserta_didik_id');
+            }
+
+            $students = $rows->map(function ($s) use ($reqMap) {
+                $s->foto_url = !empty($s->foto_path) ? asset('storage/' . ltrim($s->foto_path, '/')) : null;
+                $s->request  = $reqMap->get($s->peserta_didik_id)?->first();
+                return $s;
+            });
+
+            $stats = [
+                'total'       => $students->count(),
+                'sudah_cetak' => $students->where('status_cetak', 'sudah_cetak')->count(),
+                'belum_cetak' => $students->where('status_cetak', '!=', 'sudah_cetak')->count(),
+                'lunas'       => $students->where('status_pembayaran', 'lunas')->count(),
+                'belum_bayar' => $students->where('status_pembayaran', '!=', 'lunas')->count(),
+                'klaim'       => (int) $students->sum(fn ($s) => (int) $s->klaim_ganti_kartu + (int) $s->klaim_stiker),
+            ];
+
+            // Rombel maksimal ~40 siswa; paginasi di memori cukup.
+            $perPage = 25;
+            $page = max(1, (int) $request->get('page', 1));
+            $students = new \Illuminate\Pagination\LengthAwarePaginator(
+                $students->forPage($page, $perPage)->values(),
+                $stats['total'],
+                $perPage,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        }
+
+        return view('dashboard.wali-kelas-kartu-pelajar', array_merge($ctx, [
+            'hasRombel'    => (bool) $activeRombel,
+            'students'     => $students,
+            'stats'        => $stats,
+            'settings'     => $settings,
+            'jenisLabels'  => ['baru' => 'Cetak Kartu Baru'] + KartuPelajarRequest::JENIS,
+            'statusLabels' => KartuPelajarRequest::STATUS,
+        ]));
     }
 
     /**
