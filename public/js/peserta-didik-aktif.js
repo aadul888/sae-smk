@@ -733,14 +733,6 @@ document.addEventListener("DOMContentLoaded", function () {
             url.searchParams.delete("q");
         }
 
-        const fScope = document.getElementById("filterScope");
-        const scopeVal = fScope ? fScope.value : "";
-        if (scopeVal === "semua") {
-            url.searchParams.set("scope", "semua");
-        } else {
-            url.searchParams.delete("scope");
-        }
-
         const fRombel = document.getElementById("filterRombel");
         if (fRombel && fRombel.value) {
             url.searchParams.set("rombel", fRombel.value);
@@ -787,7 +779,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (window.location.pathname.includes("/kesiswaan/")) return;
         if (
             e.target.closest("#tableDataContainer, .datatable-toolbar") &&
-            (e.target.id === "filterScope" || e.target.id === "filterRombel" || e.target.id === "filterGender" || e.target.id === "perPageSelect")
+            (e.target.id === "filterRombel" || e.target.id === "filterGender" || e.target.id === "perPageSelect")
         ) {
             e.preventDefault();
             e.stopPropagation();

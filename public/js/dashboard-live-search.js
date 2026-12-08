@@ -213,6 +213,11 @@
             ].forEach((p) => url.searchParams.delete(p));
         }
 
+        // Mode "Semua Kelas" (tab guru) hanya bermakna tanpa filter rombel
+        if (url.searchParams.get("scope") === "semua" && url.searchParams.has("rombel") && !("rombel" in overrideParams)) {
+            url.searchParams.delete("scope");
+        }
+
         return url.toString();
     };
 

@@ -16,7 +16,25 @@
                 'count' => $total ?? null,
             ],
         ];
-        if (\App\Models\RolePermission::canAccess(session('user'), 'menu_peserta_didik_tidak_aktif')) {
+        if (!empty($isGuruScope)) {
+            $pdTabs = [
+                [
+                    'key' => 'ajar',
+                    'label' => 'Kelas Mengajar',
+                    'icon' => 'fa-chalkboard-user',
+                    'href' => route('dashboard.peserta-didik-aktif.index'),
+                    'active' => $scope !== 'semua',
+                ],
+                [
+                    'key' => 'semua',
+                    'label' => 'Semua Kelas',
+                    'icon' => 'fa-users',
+                    'href' => route('dashboard.peserta-didik-aktif.index', ['scope' => 'semua']),
+                    'active' => $scope === 'semua',
+                    'count' => $scope === 'semua' ? ($total ?? null) : null,
+                ],
+            ];
+        } elseif (\App\Models\RolePermission::canAccess(session('user'), 'menu_peserta_didik_tidak_aktif')) {
             $pdTabs[] = [
                 'key' => 'tidak-aktif',
                 'label' => 'Tidak Aktif / Alumni',
@@ -40,14 +58,14 @@
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            @if ($canCreate || $isAdmin)
+            @if (empty($isGuruScope) && ($canCreate || $isAdmin))
                 <button type="button" class="btn btn-outline" onclick="openImportExcelModal()"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--success, #10b981); color: var(--success, #10b981);"
                     title="Import Excel Peserta Didik Aktif (Sementara)" aria-label="Import Excel Peserta Didik Aktif">
                     <i class="fas fa-file-excel"></i>
                 </button>
             @endif
-            @if (\App\Models\RolePermission::canAccess($user ?? session('user'), 'menu_dapodik'))
+            @if (empty($isGuruScope) && \App\Models\RolePermission::canAccess($user ?? session('user'), 'menu_dapodik'))
                 <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                     title="Tarik Data Dapodik">
@@ -129,13 +147,6 @@
                         <span>entri</span>
                     </div>
 
-                    @if (!empty($isGuruScope))
-                        <select id="filterScope" name="scope" class="toolbar-filter-select" style="height: 38px;">
-                            <option value="ajar" {{ $scope === 'ajar' ? 'selected' : '' }}>Kelas yang Diajar</option>
-                            <option value="semua" {{ $scope === 'semua' ? 'selected' : '' }}>Semua Kelas</option>
-                        </select>
-                    @endif
-
                     <select id="filterRombel" name="rombel" class="toolbar-filter-select" style="height: 38px;">
                         <option value="">Semua Rombel</option>
                         @foreach ($filterRombel as $r)
@@ -151,8 +162,8 @@
                         <option value="P" {{ $gender === 'P' ? 'selected' : '' }}>Perempuan (P)</option>
                     </select>
 
-                    @if ($q || $rombel || $gender || (!empty($isGuruScope) && $scope === 'semua'))
-                        <a href="{{ route('dashboard.peserta-didik-aktif.index') }}"
+                    @if ($q || $rombel || $gender)
+                        <a href="{{ route('dashboard.peserta-didik-aktif.index', !empty($isGuruScope) && $scope === 'semua' ? ['scope' => 'semua'] : []) }}"
                             class="btn btn-outline btn-reset-filter"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
                             title="Reset filter" data-live-reset>
@@ -352,7 +363,7 @@
                             <td class="cell-pd-aksi" style="padding: 14px 18px; text-align: right;" data-label="Aksi">
                                 <div class="table-actions">
                                     @if (!empty($isGuruScope))
-                                        <button type="button" class="btn-icon" title="Lihat Biodata Lengkap"
+                                        <button type="button" class="btn-icon" title="Lihat Detail Peserta Didik"
                                             onclick="openBiodataPesertaDidikModal('{{ $item->peserta_didik_id }}')">
                                             <i class="fas fa-id-card"></i>
                                         </button>

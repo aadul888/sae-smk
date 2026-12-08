@@ -60,6 +60,9 @@ class PesertaDidikQueryService
             $scope = 'semua';
         } elseif ($isGuruBiasa) {
             $scope = 'ajar';
+            if ($rombel !== '') {
+                $lihatSemua = false;
+            }
         } else {
             $scope = '';
         }
