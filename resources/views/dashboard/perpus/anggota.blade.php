@@ -17,6 +17,12 @@
                 </div>
             </div>
             <div class="dash-banner-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <a href="{{ route('dashboard.perpustakaan.anggota.index', array_merge(request()->query(), ['cetak' => 1])) }}"
+                    target="_blank" class="btn btn-outline"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Cetak Daftar Anggota" aria-label="Cetak Daftar Anggota">
+                    <i class="fas fa-print"></i>
+                </a>
                 <a href="{{ route('dashboard.perpustakaan.anggota.kartu.cetak') }}" target="_blank" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                     title="Cetak Kartu Massal" aria-label="Cetak Kartu Massal">

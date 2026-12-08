@@ -38,6 +38,43 @@ class PerpusAnggotaController extends Controller
                     ->orWhere('rombel_atau_unit', 'like', "%{$q}%");
             });
         }
+        if ($request->boolean('cetak')) {
+            $rows = $query->orderByDesc('id')->get();
+
+            return view('dashboard.perpus.cetak-daftar', [
+                'judul' => 'Daftar Anggota Perpustakaan',
+                'subjudul' => 'Tipe: ' . ($tipe ?: 'Semua') . ' • Pencarian: ' . ($q ?: '-'),
+                'kembali' => route('dashboard.perpustakaan.anggota.index'),
+                'kolom' => [
+                    ['label' => 'No. Anggota', 'width' => '14%'],
+                    ['label' => 'Nama', 'width' => '26%'],
+                    ['label' => 'Tipe', 'width' => '12%'],
+                    ['label' => 'NISN / NIP', 'width' => '14%'],
+                    ['label' => 'Rombel / Unit', 'width' => '16%'],
+                    ['label' => 'Status', 'width' => '10%', 'align' => 'center'],
+                ],
+                'baris' => $rows->map(fn($a) => [
+                    $a->nomor_anggota,
+                    $a->nama,
+                    match ($a->tipe) {
+                        'siswa' => 'Peserta Didik',
+                        'gtk' => 'GTK',
+                        'umum' => 'Umum',
+                        default => ucfirst($a->tipe ?: '-'),
+                    },
+                    $a->nisn_nip ?: '-',
+                    $a->rombel_atau_unit ?: '-',
+                    $a->is_active ? 'Aktif' : 'Nonaktif',
+                ])->all(),
+                'ringkasan' => [
+                    'Total Anggota' => $rows->count(),
+                    'Peserta Didik' => $rows->where('tipe', 'siswa')->count(),
+                    'GTK' => $rows->where('tipe', 'gtk')->count(),
+                    'Umum' => $rows->where('tipe', 'umum')->count(),
+                ],
+            ]);
+        }
+
         $list = $query->orderByDesc('id')->paginate(20)->withQueryString();
 
         $stats = [

@@ -52,6 +52,38 @@ class PerpusKoleksiController extends Controller
             });
         }
 
+        if ($request->boolean('cetak')) {
+            $rows = $query->orderBy($sort, $sortDir)->get();
+
+            return view('dashboard.perpus.cetak-daftar', [
+                'judul' => 'Katalog Koleksi Buku & Bahan Pustaka',
+                'subjudul' => 'Kategori: ' . ($kategori ?: 'Semua') . ' • Pencarian: ' . ($q ?: '-'),
+                'kembali' => route('dashboard.perpustakaan.koleksi.index'),
+                'kolom' => [
+                    ['label' => 'Kode / ISBN', 'width' => '11%'],
+                    ['label' => 'Judul Buku'],
+                    ['label' => 'Penulis / Penerbit', 'width' => '18%'],
+                    ['label' => 'Kategori / DDC', 'width' => '13%'],
+                    ['label' => 'Stok', 'width' => '8%', 'align' => 'center'],
+                    ['label' => 'Lokasi Rak', 'width' => '10%'],
+                ],
+                'baris' => $rows->map(fn($r) => [
+                    trim($r->kode_buku . ($r->isbn ? ' / ' . $r->isbn : '')),
+                    $r->judul . ($r->tahun_terbit ? ' (' . $r->tahun_terbit . ')' : ''),
+                    trim(($r->penulis ?: '—') . ($r->penerbit ? ' / ' . $r->penerbit : '')),
+                    trim(($r->kategori ?: '-') . ($r->klasifikasi_ddc ? ' / ' . $r->klasifikasi_ddc : '')),
+                    (int) $r->eksemplar_tersedia . ' / ' . (int) $r->jumlah_eksemplar,
+                    $r->lokasi_rak ?: '-',
+                ])->all(),
+                'ringkasan' => [
+                    'Total Judul' => $rows->count(),
+                    'Total Eksemplar' => (int) $rows->sum('jumlah_eksemplar'),
+                    'Tersedia' => (int) $rows->sum('eksemplar_tersedia'),
+                    'Dipinjam' => max(0, (int) $rows->sum('jumlah_eksemplar') - (int) $rows->sum('eksemplar_tersedia')),
+                ],
+            ]);
+        }
+
         $list = $query->orderBy($sort, $sortDir)->paginate($perPage)->withQueryString();
 
         // Kategori List

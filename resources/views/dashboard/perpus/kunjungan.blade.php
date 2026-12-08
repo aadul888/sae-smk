@@ -23,6 +23,12 @@
             </div>
 
             <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="{{ route('dashboard.perpustakaan.kunjungan', array_merge(request()->query(), ['cetak' => 1])) }}"
+                    target="_blank" class="btn btn-outline"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Cetak Buku Kunjungan" aria-label="Cetak Buku Kunjungan">
+                    <i class="fas fa-print"></i>
+                </a>
                 <button type="button" class="btn btn-primary" id="btnTambahKunjungan" onclick="openModalKunjungan()"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
                     title="Catat Pengunjung Perpustakaan">

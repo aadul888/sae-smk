@@ -54,6 +54,41 @@ class PerpusKunjunganController extends Controller
             });
         }
 
+        if ($request->boolean('cetak')) {
+            $rows = $query->orderBy($sort, $sortDir)->get();
+
+            return view('dashboard.perpus.cetak-daftar', [
+                'judul' => 'Buku Kunjungan Perpustakaan',
+                'subjudul' => 'Tanggal: ' . ($tanggal ?: 'Semua') . ' • Tipe: ' . ($tipe ?: 'Semua') . ' • Pencarian: ' . ($q ?: '-'),
+                'kembali' => route('dashboard.perpustakaan.kunjungan'),
+                'kolom' => [
+                    ['label' => 'Tanggal', 'width' => '10%', 'align' => 'center'],
+                    ['label' => 'Jam', 'width' => '7%', 'align' => 'center'],
+                    ['label' => 'Nama Pengunjung', 'width' => '22%'],
+                    ['label' => 'Tipe', 'width' => '10%'],
+                    ['label' => 'Rombel / Unit', 'width' => '13%'],
+                    ['label' => 'Keperluan'],
+                ],
+                'baris' => $rows->map(fn($r) => [
+                    $r->tanggal ? \Carbon\Carbon::parse($r->tanggal)->format('d/m/Y') : '-',
+                    $r->jam_kunjung ?: '-',
+                    $r->nama,
+                    match ($r->pengunjung_tipe) {
+                        'siswa' => 'Peserta Didik',
+                        'guru', 'tendik', 'gtk' => 'Guru / Staf',
+                        default => ucfirst($r->pengunjung_tipe ?: '-'),
+                    },
+                    $r->rombel_atau_unit ?: '-',
+                    $r->keperluan ?: '-',
+                ])->all(),
+                'ringkasan' => [
+                    'Total Kunjungan' => $rows->count(),
+                    'Peserta Didik' => $rows->where('pengunjung_tipe', 'siswa')->count(),
+                    'Guru / Staf' => $rows->whereIn('pengunjung_tipe', ['guru', 'tendik', 'gtk'])->count(),
+                ],
+            ]);
+        }
+
         $kunjungan = $query->orderBy($sort, $sortDir)->paginate($perPage)->withQueryString();
 
         $stats = [

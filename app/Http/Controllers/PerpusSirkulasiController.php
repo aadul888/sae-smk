@@ -63,6 +63,43 @@ class PerpusSirkulasiController extends Controller
             });
         }
 
+        if ($request->boolean('cetak')) {
+            $rows = $query->orderBy('s.' . $sort, $sortDir)->get();
+
+            return view('dashboard.perpus.cetak-daftar', [
+                'judul' => 'Sirkulasi Peminjaman & Pengembalian',
+                'subjudul' => 'Status: ' . ($status ?: 'Semua') . ' • Tanggal Pinjam: ' . ($tanggal ?: 'Semua') . ' • Pencarian: ' . ($q ?: '-'),
+                'kembali' => route('dashboard.perpustakaan.sirkulasi'),
+                'kolom' => [
+                    ['label' => 'Kode', 'width' => '11%'],
+                    ['label' => 'Peminjam', 'width' => '16%'],
+                    ['label' => 'Judul Buku'],
+                    ['label' => 'Pinjam', 'width' => '8%', 'align' => 'center'],
+                    ['label' => 'Tempo', 'width' => '8%', 'align' => 'center'],
+                    ['label' => 'Kembali', 'width' => '8%', 'align' => 'center'],
+                    ['label' => 'Status', 'width' => '8%', 'align' => 'center'],
+                    ['label' => 'Denda', 'width' => '8%', 'align' => 'right'],
+                ],
+                'baris' => $rows->map(fn($r) => [
+                    $r->kode_transaksi,
+                    $r->peminjam_nama,
+                    $r->judul_buku ?: '-',
+                    $r->tgl_pinjam ? \Carbon\Carbon::parse($r->tgl_pinjam)->format('d/m/Y') : '-',
+                    $r->tgl_jatuh_tempo ? \Carbon\Carbon::parse($r->tgl_jatuh_tempo)->format('d/m/Y') : '-',
+                    $r->tgl_kembali ? \Carbon\Carbon::parse($r->tgl_kembali)->format('d/m/Y') : '-',
+                    ucfirst($r->status),
+                    $r->denda > 0 ? number_format((float) $r->denda, 0, ',', '.') : '-',
+                ])->all(),
+                'ringkasan' => [
+                    'Total Transaksi' => $rows->count(),
+                    'Dipinjam' => $rows->where('status', 'dipinjam')->count(),
+                    'Terlambat' => $rows->where('status', 'dipinjam')->filter(fn($r) => $r->tgl_jatuh_tempo && $r->tgl_jatuh_tempo < date('Y-m-d'))->count(),
+                    'Dikembalikan' => $rows->where('status', 'kembali')->count(),
+                    'Denda (Rp)' => (float) $rows->sum('denda'),
+                ],
+            ]);
+        }
+
         $sirkulasi = $query->orderBy('s.' . $sort, $sortDir)->paginate($perPage)->withQueryString();
 
         // Daftar Buku Tersedia untuk Modal Pinjam

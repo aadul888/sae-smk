@@ -7,27 +7,54 @@
     <title>Laporan Perpustakaan TA {{ $ta }} — A3</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <style>
-        @page { size: A3 landscape; margin: 12mm; }
-        body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; background: #e5e7eb; }
-        .sheet { background: #fff; width: 397mm; min-height: 273mm; margin: 0 auto 16px; padding: 10mm 12mm; box-sizing: border-box; }
-        .no-print { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 10px 16px; display: flex; gap: 10px; justify-content: flex-end; }
-        .no-print a, .no-print button { padding: 8px 16px; border-radius:var(--radius-md); border: none; font-weight: 700; cursor: pointer; text-decoration: none; font-size: var(--text-sm, 13px); }
+        @page { size: A3 landscape; margin: 10mm; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000;
+            margin: 0;
+            background: #e5e7eb;
+            font-size: 9pt;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .sheet {
+            background: #fff;
+            width: 400mm;
+            max-width: 400mm;
+            min-height: 277mm;
+            margin: 0 auto 14px;
+            padding: 8mm 10mm;
+        }
+        .no-print { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 10px 16px; display: flex; gap: 10px; justify-content: flex-end; }
+        .no-print a, .no-print button { padding: 8px 16px; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 12px; }
         .btn-print { background: #3b82f6; color: #fff; }
         .btn-back { background: #334155; color: #fff; }
-        table.data { width: 100%; border-collapse: collapse; font-size: 9pt; }
-        table.data th, table.data td { border: 1px solid #64748b; padding: 4px 6px; }
-        table.data thead th { background: #f1f5f9; }
-        .title { text-align: center; margin: 10px 0 14px; }
-        .title h2 { margin: 0; font-size: 15pt; text-transform: uppercase; }
-        .chart-wrap { display: flex; gap: 16px; margin: 14px 0; }
-        .chart-box { flex: 1; border: 1px solid #cbd5e1; border-radius:var(--radius-md); padding: 8px; }
-        .chart-box canvas { width: 100%; height: 300px; }
-        .ttd { display: flex; justify-content: space-between; margin-top: 28px; font-size: 10pt; text-align: center; }
-        .ttd div { width: 30%; }
+
+        .kop-container { width: 100%; text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px; }
+        .kop-image, .kop-container img { width: 100%; max-width: 100%; height: auto; display: block; object-fit: contain; margin: 0 auto; }
+        .kop-fallback { display: flex; align-items: center; gap: 14px; text-align: center; width: 100%; }
+        .kop-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+        .kop-text-wrap { flex: 1; text-align: center; }
+        .kop-title { font-size: 13pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.25; margin: 0; }
+        .kop-subtitle { font-size: 8.5pt; color: #374151; margin-top: 3px; line-height: 1.3; }
+
+        table.data { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; }
+        table.data th, table.data td { border: 1px solid #475569; padding: 3px 5px; vertical-align: middle; }
+        table.data thead th { background: #e2e8f0; font-size: 8pt; }
+        table.data tfoot td { background: #f1f5f9; font-weight: 800; }
+        .title { text-align: center; margin: 6px 0 10px; }
+        .title h2 { margin: 0; font-size: 14pt; text-transform: uppercase; letter-spacing: 0.3px; }
+        .chart-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
+        .chart-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; height: 70mm; page-break-inside: avoid; }
+        .chart-box canvas { width: 100% !important; height: 100% !important; }
+        .ttd { display: flex; justify-content: space-between; margin-top: 14px; font-size: 9.5pt; text-align: center; }
+        .ttd div { width: 32%; }
         @media print {
             body { background: #fff; }
             .no-print { display: none !important; }
-            .sheet { width: auto; margin: 0; padding: 0; box-shadow: none; }
+            .sheet { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; }
+            table.data tr { page-break-inside: avoid; }
         }
     </style>
 </head>
@@ -54,7 +81,7 @@
         <table class="data">
             <thead>
                 <tr>
-                    <th style="width:150px;">Bulan</th>
+                    <th style="width:13%;">Bulan</th>
                     <th>Peminjaman</th>
                     <th>Dikembalikan</th>
                     <th>Kunjungan</th>
@@ -93,12 +120,12 @@
         </table>
 
         <div class="ttd">
-            <div>Mengetahui,<br><strong>Kepala Sekolah</strong><div style="height:55px;"></div>
+            <div>Mengetahui,<br><strong>Kepala Sekolah</strong><div style="height:42px;"></div>
                 <strong><u>{{ $kepalaSekolah->nama ?? '( .............................................. )' }}</u></strong><br>
                 NIP. {{ $kepalaSekolah->nip ?? '......................' }}</div>
             <div>&nbsp;</div>
             <div>{{ config('app.kota_sekolah', 'Sekolah') }}, {{ now()->translatedFormat('d F Y') }}<br>
-                <strong>Pustakawan / Pengelola Perpustakaan</strong><div style="height:55px;"></div>
+                <strong>Pustakawan / Pengelola Perpustakaan</strong><div style="height:42px;"></div>
                 <strong><u>{{ $pustakawan->nama ?? '( .............................................. )' }}</u></strong><br>
                 NIP. {{ $pustakawan->nip ?? '......................' }}</div>
         </div>
