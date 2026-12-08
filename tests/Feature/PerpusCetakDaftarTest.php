@@ -91,6 +91,47 @@ class PerpusCetakDaftarTest extends TestCase
         }
     }
 
+    public function test_cetak_menampilkan_gelar_kepala_sekolah_dan_pustakawan(): void
+    {
+        DB::beginTransaction();
+
+        try {
+            $kepala = DB::table('gtk')->where(function ($w) {
+                $w->where('jenis_ptk_id_str', 'like', '%Kepala Sekolah%')
+                  ->orWhere('jabatan_ptk_id_str', 'like', '%Kepala Sekolah%');
+            })->first();
+
+            $pustakawan = DB::table('ptk_tugas_tambahan as ptt')
+                ->join('ref_tugas_tambahan as rtt', 'ptt.tugas_tambahan_id', '=', 'rtt.id')
+                ->join('gtk', 'ptt.ptk_id', '=', 'gtk.ptk_id')
+                ->where('rtt.kode', 'PUSTAKAWAN')
+                ->where('ptt.is_active', true)
+                ->select('gtk.ptk_id', 'gtk.nama')
+                ->first();
+
+            $this->assertNotNull($kepala, 'Data kepala sekolah tidak tersedia.');
+            $this->assertNotNull($pustakawan, 'Data pustakawan tidak tersedia.');
+
+            DB::table('gtk_meta')->updateOrInsert(
+                ['ptk_id' => $kepala->ptk_id],
+                ['gelar_depan' => 'Prof.', 'gelar_belakang' => 'M.Pd.', 'created_at' => now(), 'updated_at' => now()]
+            );
+            DB::table('gtk_meta')->updateOrInsert(
+                ['ptk_id' => $pustakawan->ptk_id],
+                ['gelar_depan' => 'Dra.', 'gelar_belakang' => 'S.IP.', 'created_at' => now(), 'updated_at' => now()]
+            );
+
+            $res = $this->withSession($this->adminSession())
+                ->get('/dashboard/perpustakaan/koleksi?cetak=1');
+
+            $res->assertOk();
+            $res->assertSee('Prof. ' . $kepala->nama . ', M.Pd.', false);
+            $res->assertSee('Dra. ' . $pustakawan->nama . ', S.IP.', false);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
     public function test_cetak_laporan_tahunan_a3_tampil(): void
     {
         $res = $this->withSession($this->adminSession())

@@ -10,8 +10,12 @@
         ->join('gtk', 'ptt.ptk_id', '=', 'gtk.ptk_id')
         ->where('rtt.kode', 'PUSTAKAWAN')
         ->where('ptt.is_active', true)
-        ->select('gtk.nama', 'gtk.nip')
+        ->select('gtk.ptk_id', 'gtk.nama', 'gtk.nip')
         ->first();
+
+    $metaGtk = app(\App\Services\GtkMetaService::class);
+    $namaKepala = $metaGtk->namaLengkapPtk($kepalaSekolah->nama ?? null, $kepalaSekolah->ptk_id ?? null);
+    $namaPustakawan = $metaGtk->namaLengkapPtk($pustakawan->nama ?? null, $pustakawan->ptk_id ?? null);
 @endphp
 
 <table style="width: 100%; border: none; font-size: 9pt; text-align: center; margin-top: 22px;">
@@ -20,14 +24,14 @@
             Mengetahui,<br>
             <strong>Kepala Sekolah</strong>
             <div style="height: 48px;"></div>
-            <strong><u>{{ $kepalaSekolah->nama ?? '( .............................................. )' }}</u></strong><br>
+            <strong><u>{{ $namaKepala ?: '( .............................................. )' }}</u></strong><br>
             <span>NIP. {{ $kepalaSekolah->nip ?? '......................' }}</span>
         </td>
         <td style="width: 50%; vertical-align: top;">
             {{ config('app.kota_sekolah', 'Sekolah') }}, {{ now()->translatedFormat('d F Y') }}<br>
             <strong>Pustakawan / Pengelola Perpustakaan</strong>
             <div style="height: 48px;"></div>
-            <strong><u>{{ $pustakawan->nama ?? '( .............................................. )' }}</u></strong><br>
+            <strong><u>{{ $namaPustakawan ?: '( .............................................. )' }}</u></strong><br>
             <span>NIP. {{ $pustakawan->nip ?? '......................' }}</span>
         </td>
     </tr>

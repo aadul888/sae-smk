@@ -3,6 +3,12 @@
 @section('title', 'Cetak Laporan Perpustakaan')
 
 @section('content')
+    @php
+        $metaGtk = app(\App\Services\GtkMetaService::class);
+        $namaKepala = $metaGtk->namaLengkapPtk($kepalaSekolah->nama ?? null, $kepalaSekolah->ptk_id ?? null);
+        $namaPustakawan = $metaGtk->namaLengkapPtk($pustakawan->nama ?? null, $pustakawan->ptk_id ?? null);
+    @endphp
+
     <div class="paper" style="font-family: var(--font-family-base, Arial, sans-serif); color: #000;">
         @include('partials.kop-surat')
 
@@ -184,14 +190,14 @@
                     Mengetahui,<br>
                     <strong>Kepala Sekolah</strong>
                     <div style="height: 55px;"></div>
-                    <strong><u>{{ $kepalaSekolah->nama ?? '( .............................................. )' }}</u></strong><br>
+                    <strong><u>{{ $namaKepala ?: '( .............................................. )' }}</u></strong><br>
                     <span>NIP. {{ $kepalaSekolah->nip ?? '......................' }}</span>
                 </td>
                 <td style="width: 50%; vertical-align: top;">
                     {{ config('app.kota_sekolah', 'Sekolah') }}, {{ now()->translatedFormat('d F Y') }}<br>
                     <strong>Pustakawan / Pengelola Perpustakaan</strong>
                     <div style="height: 55px;"></div>
-                    <strong><u>{{ $pustakawan->nama ?? '( .............................................. )' }}</u></strong><br>
+                    <strong><u>{{ $namaPustakawan ?: '( .............................................. )' }}</u></strong><br>
                     <span>NIP. {{ $pustakawan->nip ?? '......................' }}</span>
                 </td>
             </tr>

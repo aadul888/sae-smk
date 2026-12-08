@@ -66,7 +66,7 @@ class PerpusLaporanController extends Controller
             ->join('gtk', 'ptt.ptk_id', '=', 'gtk.ptk_id')
             ->where('rtt.kode', 'PUSTAKAWAN')
             ->where('ptt.is_active', true)
-            ->select('gtk.nama', 'gtk.nip')
+            ->select('gtk.ptk_id', 'gtk.nama', 'gtk.nip')
             ->first();
     }
 

@@ -60,6 +60,12 @@
 </head>
 
 <body>
+    @php
+        $metaGtk = app(\App\Services\GtkMetaService::class);
+        $namaKepala = $metaGtk->namaLengkapPtk($kepalaSekolah->nama ?? null, $kepalaSekolah->ptk_id ?? null);
+        $namaPustakawan = $metaGtk->namaLengkapPtk($pustakawan->nama ?? null, $pustakawan->ptk_id ?? null);
+    @endphp
+
     <div class="no-print">
         <a href="{{ route('dashboard.perpustakaan.laporan.tahunan', ['ta' => $ta]) }}" class="btn-back"><i class="fas fa-arrow-left"></i> Kembali</a>
         <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Cetak A3 (Print / PDF)</button>
@@ -121,12 +127,12 @@
 
         <div class="ttd">
             <div>Mengetahui,<br><strong>Kepala Sekolah</strong><div style="height:42px;"></div>
-                <strong><u>{{ $kepalaSekolah->nama ?? '( .............................................. )' }}</u></strong><br>
+                <strong><u>{{ $namaKepala ?: '( .............................................. )' }}</u></strong><br>
                 NIP. {{ $kepalaSekolah->nip ?? '......................' }}</div>
             <div>&nbsp;</div>
             <div>{{ config('app.kota_sekolah', 'Sekolah') }}, {{ now()->translatedFormat('d F Y') }}<br>
                 <strong>Pustakawan / Pengelola Perpustakaan</strong><div style="height:42px;"></div>
-                <strong><u>{{ $pustakawan->nama ?? '( .............................................. )' }}</u></strong><br>
+                <strong><u>{{ $namaPustakawan ?: '( .............................................. )' }}</u></strong><br>
                 NIP. {{ $pustakawan->nip ?? '......................' }}</div>
         </div>
     </div>
