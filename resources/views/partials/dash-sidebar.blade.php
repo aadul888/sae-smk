@@ -569,6 +569,7 @@
                     (!request('view') && $role !== 'peserta_didik' && $role !== 'orang_tua'));
             $isAkademikActive =
                 request()->routeIs('dashboard.guru') ||
+                request()->routeIs('dashboard.peserta-didik-aktif*') ||
                 ((!$isKaprogDuty && !$isWakaKurikulumDuty &&
                     (request()->routeIs('dashboard.presensi-mengajar.*') ||
                         request()->routeIs('dashboard.presensi-mengajar') ||
@@ -613,6 +614,14 @@
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi.kelas*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-users-viewfinder"></i></span>
                             <span class="nav-label">Presensi Kelas</span>
+                        </a>
+                    @endif
+
+                    @if (($can('menu_presensi_peserta_didik') || $can('menu_peserta_didik_aktif') || $can('menu_wali_kelas_aktif')) && !$isKaprogDuty && !$isWakaKesiswaanDuty)
+                        <a href="{{ route('dashboard.peserta-didik-aktif.index') }}"
+                            class="dash-nav-sublink {{ request()->routeIs('dashboard.peserta-didik-aktif*') ? 'active' : '' }}">
+                            <span class="nav-icon sub-icon"><i class="fas fa-fw fa-address-book"></i></span>
+                            <span class="nav-label">Daftar Peserta Didik</span>
                         </a>
                     @endif
 

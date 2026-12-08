@@ -29,10 +29,14 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-user-graduate text-primary me-2"></i> Manajemen Data — Peserta Didik Aktif
+                <i class="fas fa-user-graduate text-primary me-2"></i> {{ !empty($isGuruScope) ? 'Daftar Peserta Didik Kelas Ajar' : 'Manajemen Data — Peserta Didik Aktif' }}
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Direktori data peserta didik aktif bersumber langsung dari tabel <strong>Peserta Didik</strong> (Dapodik).
+                @if (!empty($isGuruScope))
+                    Daftar peserta didik pada kelas yang Anda ajar. Data bersumber dari tabel <strong>Peserta Didik</strong> (Dapodik).
+                @else
+                    Direktori data peserta didik aktif bersumber langsung dari tabel <strong>Peserta Didik</strong> (Dapodik).
+                @endif
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -125,6 +129,13 @@
                         <span>entri</span>
                     </div>
 
+                    @if (!empty($isGuruScope))
+                        <select id="filterScope" name="scope" class="toolbar-filter-select" style="height: 38px;">
+                            <option value="ajar" {{ $scope === 'ajar' ? 'selected' : '' }}>Kelas yang Diajar</option>
+                            <option value="semua" {{ $scope === 'semua' ? 'selected' : '' }}>Semua Kelas</option>
+                        </select>
+                    @endif
+
                     <select id="filterRombel" name="rombel" class="toolbar-filter-select" style="height: 38px;">
                         <option value="">Semua Rombel</option>
                         @foreach ($filterRombel as $r)
@@ -140,7 +151,7 @@
                         <option value="P" {{ $gender === 'P' ? 'selected' : '' }}>Perempuan (P)</option>
                     </select>
 
-                    @if ($q || $rombel || $gender)
+                    @if ($q || $rombel || $gender || (!empty($isGuruScope) && $scope === 'semua'))
                         <a href="{{ route('dashboard.peserta-didik-aktif.index') }}"
                             class="btn btn-outline btn-reset-filter"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
@@ -187,7 +198,7 @@
                         </button>
                     @endif
 
-                    @if ($isAdmin || $isWaliOrAdmin || $canRead)
+                    @if (!$isGuruScope && ($isAdmin || $isWaliOrAdmin || $canRead))
                         <button type="button" class="btn btn-outline"
                             onclick="openCetakDataRombelModal('{{ $rombel }}')"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--success, #10b981); color: var(--success, #10b981);"
@@ -340,7 +351,12 @@
                             </td>
                             <td class="cell-pd-aksi" style="padding: 14px 18px; text-align: right;" data-label="Aksi">
                                 <div class="table-actions">
-                                    @if ($isAdmin || $canUpdate)
+                                    @if (!empty($isGuruScope))
+                                        <button type="button" class="btn-icon" title="Lihat Biodata Lengkap"
+                                            onclick="openBiodataPesertaDidikModal('{{ $item->peserta_didik_id }}')">
+                                            <i class="fas fa-id-card"></i>
+                                        </button>
+                                    @elseif ($isAdmin || $canUpdate)
                                         @if ($canManageStudentPhotos)
                                             <button type="button" class="btn-icon"
                                                 title="{{ !empty($item->foto_url) ? 'Ganti / Lihat Pasfoto Peserta Didik' : 'Unggah Pasfoto Peserta Didik (PNG)' }}"

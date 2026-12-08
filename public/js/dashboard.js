@@ -835,7 +835,7 @@ window.refreshLiveTable = async function (url, options = {}) {
 
         // 4c. Sync filter select values in toolbar if present
         const curSelects = document.querySelectorAll(
-            ".per-page-select, #filterRombel, #filterGender, #filterStatus, #filterTahun, #filterTahunAjaran, #filterSemester, #filterBulan, #filterModePresensi, #filterTipe, #filterDampak"
+            ".per-page-select, #filterScope, #filterRombel, #filterGender, #filterStatus, #filterTahun, #filterTahunAjaran, #filterSemester, #filterBulan, #filterModePresensi, #filterTipe, #filterDampak"
         );
         if (curSelects.length > 0) {
             curSelects.forEach((curSel) => {

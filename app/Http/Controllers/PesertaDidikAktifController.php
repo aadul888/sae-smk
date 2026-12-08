@@ -7,6 +7,8 @@ use App\Services\ImageOptimizerService;
 use App\Services\PesertaDidikFotoService;
 use App\Services\PesertaDidikImportService;
 use App\Services\PesertaDidikQueryService;
+use App\Services\GuruPengampuService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Http\Requests\PesertaDidik\ImportPesertaDidikRequest;
@@ -31,7 +33,9 @@ class PesertaDidikAktifController extends Controller
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
 
         $isKoordinator = ($role === 'peserta_didik') && RolePermission::isKoordinator($user);
-        $hasMenuAccess = RolePermission::canAccess($user, 'menu_peserta_didik_aktif') || RolePermission::canAccess($user, 'menu_wali_kelas_aktif');
+        $isGuruBiasa = ($role === 'guru' && !RolePermission::isWaliKelasOrAdmin($user));
+        $hasMenuAccess = RolePermission::canAccess($user, 'menu_peserta_didik_aktif') || RolePermission::canAccess($user, 'menu_wali_kelas_aktif')
+            || ($isGuruBiasa && RolePermission::canAccess($user, 'menu_presensi_peserta_didik'));
 
         if (($role === 'peserta_didik' && !$isKoordinator) || !$hasMenuAccess) {
             return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'))->with('error', 'Akses ke menu Peserta Didik Aktif dinonaktifkan.');
@@ -51,7 +55,19 @@ class PesertaDidikAktifController extends Controller
         if (!$user) return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
         if ($role !== 'admin') {
-            return response()->json(['status' => 'error', 'message' => 'Hanya Administrator yang memiliki wewenang melihat data lengkap peserta didik.'], 403);
+            $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
+            $konteks = ($role === 'guru' && $ptkId && !RolePermission::isWaliKelasOrAdmin($user))
+                ? GuruPengampuService::konteks($ptkId) : null;
+            if ($konteks === null) {
+                return response()->json(['status' => 'error', 'message' => 'Hanya Administrator yang memiliki wewenang melihat data lengkap peserta didik.'], 403);
+            }
+            $pd = DB::table('peserta_didik')->where('peserta_didik_id', $id)
+                ->select('rombongan_belajar_id', 'nama_rombel')->first();
+            $rombelIds = $konteks['rombelIds'] ?: ['__none__'];
+            $rombelNames = $konteks['rombelNames'] ?: ['__none__'];
+            if (!$pd || (!in_array($pd->rombongan_belajar_id, $rombelIds, true) && !in_array($pd->nama_rombel, $rombelNames, true))) {
+                return response()->json(['status' => 'error', 'message' => 'Peserta didik bukan anggota kelas yang Anda ajar.'], 403);
+            }
         }
 
         $data = $this->queryService->getShowData($id);

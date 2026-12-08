@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 
 use App\Support\Table;
 use App\Support\LaboranScope;
+use App\Services\GuruPengampuService;
 
 class PesertaDidikQueryService
 {
@@ -46,6 +47,28 @@ class PesertaDidikQueryService
         $isWaliOrAdmin = RolePermission::isWaliKelasOrAdmin($user);
         $canManageStudentPhotos = $canUpdate || $canCreate || $isAdmin || $isWaliOrAdmin;
         $waliRombel = RolePermission::getWaliKelasRombel($user);
+
+        // Guru murni (bukan admin/wali kelas/piket): default hanya kelas yang diajar,
+        // kecuali memilih "Semua Kelas" lewat filter scope.
+        $ptkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
+        $scope = trim($request->get('scope', 'ajar'));
+        $isGuruBiasa = ($role === 'guru' && $ptkId && !$isWaliOrAdmin);
+        $guruKonteks = $isGuruBiasa ? GuruPengampuService::konteks($ptkId) : null;
+        $isGuruScope = $isGuruBiasa;
+        $lihatSemua = $isGuruBiasa && $scope === 'semua';
+        if ($lihatSemua) {
+            $scope = 'semua';
+        } elseif ($isGuruBiasa) {
+            $scope = 'ajar';
+        } else {
+            $scope = '';
+        }
+        if ($isGuruBiasa) {
+            $canCreate = false;
+            $canUpdate = false;
+            $canDelete = false;
+            $canManageStudentPhotos = false;
+        }
 
         $q       = trim($request->get('q', ''));
         $rombel  = trim($request->get('rombel', ''));
@@ -77,12 +100,16 @@ class PesertaDidikQueryService
                 'canDelete' => $canDelete,
                 'isWaliOrAdmin' => $isWaliOrAdmin,
                 'isAdmin' => $isAdmin,
+                'isGuruScope' => $isGuruScope,
+                'lihatSemua' => $lihatSemua,
+                'scope' => $scope,
             ];
         }
 
         $filterRombel = DB::table('peserta_didik')
             ->whereNotNull('nama_rombel')
             ->where('nama_rombel', '<>', '')
+            ->when($isGuruScope && !$lihatSemua, fn ($q) => $q->whereIn('nama_rombel', $guruKonteks['rombelNames'] ?: ['__none__']))
             ->distinct()
             ->pluck('nama_rombel')
             ->sort()
@@ -140,6 +167,16 @@ class PesertaDidikQueryService
         if ($jIds = LaboranScope::scopedJurusanIds()) {
             $rombelIds = DB::table('rombongan_belajar')->whereIn('jurusan_id', $jIds)->pluck('rombongan_belajar_id');
             $baseQuery->whereIn('rombongan_belajar_id', $rombelIds->all() ?: ['__none__']);
+        }
+
+        // Scope guru: default hanya peserta didik pada rombel yang diajar
+        if ($isGuruScope && !$lihatSemua) {
+            $baseQuery->where(function ($w) use ($guruKonteks) {
+                $w->whereIn('rombongan_belajar_id', $guruKonteks['rombelIds'] ?: ['__none__']);
+                if (!empty($guruKonteks['rombelNames'])) {
+                    $w->orWhereIn('nama_rombel', $guruKonteks['rombelNames']);
+                }
+            });
         }
 
         if ($sort === 'nama') {
@@ -209,7 +246,10 @@ class PesertaDidikQueryService
             'canUpdate',
             'canDelete',
             'isWaliOrAdmin',
-            'isAdmin'
+            'isAdmin',
+            'isGuruScope',
+            'lihatSemua',
+            'scope'
         );
     }
 
