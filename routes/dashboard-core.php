@@ -741,6 +741,7 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
         Route::post('/validasi-data/berkas-verifikasi/{id}', [\App\Http\Controllers\KesiswaanPesertaDidikController::class, 'verifikasiBerkasItem'])->name('validasi.berkas-verifikasi')->middleware('permission:menu_wali_kelas_validasi|menu_wali_kelas,update');
         Route::post('/validasi-data/berkas-upload/{id}', [\App\Http\Controllers\KesiswaanPesertaDidikController::class, 'uploadBerkasTendik'])->name('validasi.berkas-upload')->middleware('permission:menu_wali_kelas_validasi|menu_wali_kelas,update');
 
+        Route::get('/peserta-didik-aktif/export-erapor', [\App\Http\Controllers\WaliKelasController::class, 'exportPelengkapSiswa'])->name('peserta-didik-aktif.export-erapor')->middleware('permission:menu_wali_kelas_aktif,read');
         // Kartu Pelajar Kelas Binaan (read-only: status, request cetak, berhasil cetak, pembayaran, garansi)
         Route::get('/kartu-pelajar', [\App\Http\Controllers\WaliKelasController::class, 'kartuPelajar'])->name('kartu-pelajar.index')->middleware('permission:menu_wali_kelas|menu_wali_kelas_validasi,read');
     });

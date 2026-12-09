@@ -148,9 +148,15 @@
                         @if ($activeRombel)
                             <a href="{{ url('/dashboard/kartu-pelajar/cetak-rombel/' . urlencode($activeRombel->rombongan_belajar_id ?? $activeRombel->nama)) }}"
                                 target="_blank" class="btn btn-outline"
-                                style="height: 38px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-md, 8px); font-size: var(--text-base, 0.875rem); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7);"
-                                title="Cetak Seluruh Kartu Pelajar Rombel {{ $activeRombel->nama }}">
-                                <i class="fas fa-id-card me-1"></i> Cetak Kartu Rombel
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7);"
+                                title="Cetak Kartu Rombel {{ $activeRombel->nama }}" aria-label="Cetak Kartu Rombel">
+                                <i class="fas fa-id-card"></i>
+                            </a>
+                            <a href="{{ route('dashboard.wali-kelas.peserta-didik-aktif.export-erapor', array_filter(['gender' => $gender, 'q' => $q, 'rombel_id' => $isAdmin ? $activeRombel->rombongan_belajar_id : null])) }}"
+                                class="btn btn-outline"
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: var(--success, #10b981); color: var(--success, #10b981);"
+                                title="Unduh Pelengkap Data Siswa (Format eRapor)" aria-label="Unduh Pelengkap Data Siswa">
+                                <i class="fas fa-download"></i>
                             </a>
                         @endif
                     </div>

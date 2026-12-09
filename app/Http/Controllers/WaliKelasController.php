@@ -21,6 +21,7 @@ use App\Models\PresensiMengajar;
 use App\Services\WaliKelasAgendaService;
 use App\Services\WaliKelasPresensiService;
 use App\Services\WaliKelasValidasiService;
+use App\Services\PelengkapSiswaXlsx;
 use Carbon\Carbon;
 
 
@@ -31,8 +32,19 @@ class WaliKelasController extends Controller
     private const SORTABLE_AKTIF = ['nama', 'nisn', 'nipd', 'jenis_kelamin', 'nama_rombel', 'tingkat_pendidikan_id'];
     private const SORTABLE_TIDAK_AKTIF = ['nama', 'nisn', 'nipd', 'jenis_kelamin', 'nama_rombel_terakhir', 'tingkat_pendidikan_terakhir', 'tahun_lulus', 'status_keluar'];
 
-    private function getIndoDayName($date = null): string
+    /** Filter rombel binaan (id atau nama), konsisten dengan halaman peserta didik aktif. */
+    private function rombelFilter($activeRombel): \Closure
     {
+        $id = $activeRombel->rombongan_belajar_id ?? null;
+        $nama = $activeRombel->nama ?? null;
+
+        return function ($w) use ($id, $nama) {
+            if ($id) $w->where('pd.rombongan_belajar_id', $id);
+            if ($nama) $w->orWhere('pd.nama_rombel', $nama);
+        };
+    }
+
+    private function getIndoDayName($date = null): string    {
         $c = $date ? Carbon::parse($date) : Carbon::now();
         return match ($c->dayOfWeekIso) {
             1 => 'Senin',
@@ -179,18 +191,7 @@ class WaliKelasController extends Controller
             ]);
         }
 
-        $targetRombelId = $activeRombel->rombongan_belajar_id ?? null;
-        $targetRombelName = $activeRombel->nama ?? null;
-
-        $baseQuery = DB::table('peserta_didik as pd')
-            ->where(function ($w) use ($targetRombelId, $targetRombelName) {
-                if ($targetRombelId) {
-                    $w->where('pd.rombongan_belajar_id', $targetRombelId);
-                }
-                if ($targetRombelName) {
-                    $w->orWhere('pd.nama_rombel', $targetRombelName);
-                }
-            });
+        $baseQuery = DB::table('peserta_didik as pd')->where($this->rombelFilter($activeRombel));
 
         // Hitung Statistik Kelas Binaan
         $totalAll = (clone $baseQuery)->count();
@@ -414,6 +415,104 @@ class WaliKelasController extends Controller
             'jenisLabels'  => ['baru' => 'Cetak Kartu Baru'] + KartuPelajarRequest::JENIS,
             'statusLabels' => KartuPelajarRequest::STATUS,
         ]));
+    }
+
+    /**
+     * Unduh "Pelengkap Data Siswa" kelas binaan dalam format import eRapor
+     * (f_pelengkapsiswa). Mengikuti filter aktif di halaman (gender, q, sort).
+     */
+    public function exportPelengkapSiswa(Request $request)
+    {
+        $user = session('user');
+        if (!$user) return redirect()->route('login');
+        $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
+
+        if (!RolePermission::isWaliKelasOrAdmin($user) || !RolePermission::canAccess($user, 'menu_wali_kelas_aktif')) {
+            return redirect()->route('dashboard.' . ($role ?: 'guru'))->with('error', 'Akses ke modul Wali Kelas tidak diizinkan.');
+        }
+
+        $ctx = $this->resolveWaliKelasContext($request, $user);
+        $activeRombel = $ctx['activeRombel'];
+        if (!$activeRombel) {
+            return redirect()->route('dashboard.wali-kelas.peserta-didik-aktif.index')
+                ->with('error', 'Belum ada rombel binaan untuk diunduh.');
+        }
+
+        $q       = trim($request->get('q', ''));
+        $gender  = trim($request->get('gender', ''));
+
+        $query = DB::table('peserta_didik as pd')
+            ->leftJoin('peserta_didik_identitas as pdid', 'pdid.peserta_didik_id', '=', 'pd.peserta_didik_id')
+            ->where($this->rombelFilter($activeRombel));
+
+        if ($q !== '') {
+            $query->where(function ($s) use ($q) {
+                $s->where('pd.nama', 'LIKE', "%{$q}%")
+                  ->orWhere('pd.nisn', 'LIKE', "%{$q}%")
+                  ->orWhere('pd.nipd', 'LIKE', "%{$q}%");
+            });
+        }
+        if ($gender !== '') {
+            $query->where('pd.jenis_kelamin', $gender);
+        }
+
+        $rows = $query->orderByRaw('LOWER(TRIM(pd.nama)) asc')->get([
+            'pd.peserta_didik_id', 'pd.nama_rombel', 'pd.tingkat_pendidikan_id', 'pd.nisn',
+            'pd.sekolah_asal', 'pd.anak_keberapa', 'pd.alamat_jalan',
+            'pd.nama_ayah', 'pd.pekerjaan_ayah_id_str', 'pd.nama_ibu', 'pd.pekerjaan_ibu_id_str',
+            'pd.nama_wali', 'pd.pekerjaan_wali_id_str', 'pd.nomor_telepon_rumah', 'pd.nomor_telepon_seluler',
+            'pdid.alamat_jalan as id_alamat', 'pdid.rt', 'pdid.rw', 'pdid.desa_kelurahan',
+            'pdid.kecamatan', 'pdid.kabupaten_kota', 'pdid.provinsi',
+            'pdid.pekerjaan_ayah_str', 'pdid.pekerjaan_ibu_str', 'pdid.pekerjaan_wali_str',
+            'pdid.nomor_telepon_rumah as id_telp_rumah', 'pdid.nomor_telepon_seluler as id_telp_seluler',
+        ]);
+
+        $alamat = function ($r) {
+            $parts = [$r->id_alamat ?: $r->alamat_jalan];
+            if ($r->rt) $parts[] = 'RT ' . $r->rt;
+            if ($r->rw) $parts[] = 'RW ' . $r->rw;
+            $parts[] = $r->desa_kelurahan;
+            $parts[] = $r->kecamatan;
+            $parts[] = $r->kabupaten_kota;
+            $parts[] = $r->provinsi;
+            return trim(implode(' ', array_filter(array_map('trim', $parts), 'strlen')));
+        };
+
+        $data = [];
+        foreach ($rows as $i => $r) {
+            $telpOrtu = array_filter([$r->nomor_telepon_rumah, $r->nomor_telepon_seluler, $r->id_telp_rumah, $r->id_telp_seluler], 'strlen');
+            $data[] = [
+                $i + 1,
+                $r->peserta_didik_id,
+                $r->nama,
+                $r->nama_rombel,
+                $r->nisn,
+                $alamat($r),
+                '-', // STATUS DLM KELUARGA: tidak ada di data sumber
+                $r->anak_keberapa,
+                $r->sekolah_asal,
+                $r->tingkat_pendidikan_id,
+                $r->pekerjaan_ayah_str ?: $r->pekerjaan_ayah_id_str,
+                $r->pekerjaan_ibu_str ?: $r->pekerjaan_ibu_id_str,
+                $alamat($r),
+                $telpOrtu ? implode(' / ', array_unique($telpOrtu)) : '',
+                $r->pekerjaan_wali_str ?: $r->pekerjaan_wali_id_str,
+                '',
+                '',
+            ];
+        }
+
+        $tempDir = storage_path('app/temp');
+        if (!file_exists($tempDir)) mkdir($tempDir, 0755, true);
+        $tempPath = $tempDir . '/' . \Illuminate\Support\Str::random(16) . '.xlsx';
+
+        PelengkapSiswaXlsx::export($tempPath, $data, (string) \Illuminate\Support\Str::uuid(), 'SMK');
+
+        $filename = 'f_pelengkapsiswa_' . \Illuminate\Support\Str::slug($activeRombel->nama, '_') . '_' . date('Ymd_His') . '.xlsx';
+
+        return response()->download($tempPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**
