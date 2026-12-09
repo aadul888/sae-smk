@@ -108,6 +108,83 @@ class EkskulController extends Controller
         ]);
     }
 
+    /** Halaman Anggota: daftar anggota seluruh ekskul yang boleh diakses pengguna. */
+    public function anggota(Request $request)
+    {
+        if ($res = $this->checkAuth()) {
+            return $res;
+        }
+
+        $user = $this->sessionUser();
+        $role = $this->sessionRole();
+
+        if (!RolePermission::canAccess($user ?: $role, self::PERMISSION, 'read')) {
+            return redirect()->route('dashboard.' . ($role ?: 'admin'))
+                ->with('error', 'Akses modul Ekstrakurikuler dinonaktifkan oleh Administrator.');
+        }
+
+        $q = trim((string) $request->get('q', ''));
+        $ekskulId = (int) $request->get('ekskul_id', 0);
+        $perPage = (int) $request->get('perPage', 25);
+        if (!in_array($perPage, [10, 15, 25, 50, 100], true)) {
+            $perPage = 25;
+        }
+
+        $ekskulQuery = Ekskul::forUser($user)->orderBy('nama_ekskul');
+        $ekskulList = $ekskulQuery->get(['id', 'nama_ekskul']);
+
+        $query = DB::table('ekskul_anggota as ea')
+            ->join('ekskul as e', 'ea.ekskul_id', '=', 'e.id')
+            ->leftJoin('peserta_didik as pd', 'ea.peserta_didik_id', '=', 'pd.peserta_didik_id')
+            ->whereIn('ea.ekskul_id', $ekskulList->pluck('id'))
+            ->select(
+                'ea.id',
+                'e.nama_ekskul',
+                'e.jenis',
+                'pd.nama',
+                'pd.nisn',
+                'pd.nipd',
+                'pd.nama_rombel'
+            )
+            ->orderBy('e.nama_ekskul')
+            ->orderBy('pd.nama');
+
+        if ($ekskulId > 0) {
+            $query->where('ea.ekskul_id', $ekskulId);
+        }
+        if ($q !== '') {
+            $query->where(function ($w) use ($q) {
+                $w->where('pd.nama', 'like', "%{$q}%")
+                    ->orWhere('pd.nisn', 'like', "%{$q}%")
+                    ->orWhere('pd.nipd', 'like', "%{$q}%")
+                    ->orWhere('e.nama_ekskul', 'like', "%{$q}%");
+            });
+        }
+
+        $list = $query->paginate($perPage)->withQueryString();
+
+        $stats = [
+            'anggota' => (int) DB::table('ekskul_anggota')->whereIn('ekskul_id', $ekskulList->pluck('id'))->count(),
+            'ekskul' => $ekskulList->count(),
+            'kelas' => (int) DB::table('ekskul_anggota as ea')
+                ->join('peserta_didik as pd', 'ea.peserta_didik_id', '=', 'pd.peserta_didik_id')
+                ->whereIn('ea.ekskul_id', $ekskulList->pluck('id'))
+                ->distinct()->count('pd.nama_rombel'),
+            'pembina' => (int) Ekskul::forUser($user)->whereNotNull('pembina_nama')->where('pembina_nama', '<>', '')
+                ->distinct()->count('pembina_nama'),
+        ];
+
+        return view('dashboard.ekskul-anggota', [
+            'ekskulList' => $ekskulList,
+            'list' => $list,
+            'stats' => $stats,
+            'q' => $q,
+            'ekskulId' => $ekskulId,
+            'perPage' => $perPage,
+            'canRombel' => RolePermission::canAccess($user ?: $role, 'menu_rombel', 'read'),
+        ]);
+    }
+
     // ---------------------------------------------------------------------
     // CRUD
     // ---------------------------------------------------------------------

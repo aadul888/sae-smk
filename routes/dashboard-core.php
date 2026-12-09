@@ -529,6 +529,7 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
 
     // Master Data — Ekstrakurikuler (Modul Dapodik; dikelola pembina, diawasi admin)
     Route::get('/master-data/ekskul', [\App\Http\Controllers\EkskulController::class, 'index'])->name('ekskul.index')->middleware('permission:menu_ekskul,read');
+    Route::get('/master-data/ekskul/anggota', [\App\Http\Controllers\EkskulController::class, 'anggota'])->name('ekskul.anggota.index')->middleware('permission:menu_ekskul,read');
     Route::get('/master-data/ekskul/cari-pembina', [\App\Http\Controllers\EkskulController::class, 'searchPembina'])->name('ekskul.search-pembina')->middleware('permission:menu_ekskul,read');
     Route::post('/master-data/ekskul', [\App\Http\Controllers\EkskulController::class, 'store'])->name('ekskul.store')->middleware('permission:menu_ekskul,create');
     Route::get('/master-data/ekskul/{id}', [\App\Http\Controllers\EkskulController::class, 'show'])->name('ekskul.show')->whereNumber('id')->middleware('permission:menu_ekskul,read');

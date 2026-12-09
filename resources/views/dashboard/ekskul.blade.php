@@ -61,19 +61,14 @@
         </div>
     </div>
 
-    {{-- 3. Tab Navigasi (di bawah stat grid) --}}
+    {{-- 3. Tab Navigasi Modul (Ekstrakurikuler & Anggota) --}}
     <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
         <div class="periode-nav-desktop">
-            @if ($canRombel)
-                <a href="{{ route('dashboard.rombel.reguler') }}" class="periode-nav-tab">
-                    <i class="fas fa-users-rectangle"></i> Kelas (Reguler)
-                </a>
-                <a href="{{ route('dashboard.rombel.matpel') }}" class="periode-nav-tab">
-                    <i class="fas fa-book-open"></i> Matpel Pilihan
-                </a>
-            @endif
             <a href="{{ route('dashboard.ekskul.index') }}" class="periode-nav-tab active">
                 <i class="fas fa-futbol"></i> Ekstrakurikuler
+            </a>
+            <a href="{{ route('dashboard.ekskul.anggota.index') }}" class="periode-nav-tab">
+                <i class="fas fa-user-graduate"></i> Anggota
             </a>
         </div>
         <div class="periode-nav-mobile">
@@ -81,11 +76,8 @@
                 <label><i class="fas fa-filter text-primary me-1"></i> Pilih Kategori:</label>
                 <select class="periode-mobile-select form-select"
                     onchange="if(this.value) window.location.href=this.value;">
-                    @if ($canRombel)
-                        <option value="{{ route('dashboard.rombel.reguler') }}">Kelas (Reguler)</option>
-                        <option value="{{ route('dashboard.rombel.matpel') }}">Matpel Pilihan</option>
-                    @endif
                     <option value="{{ route('dashboard.ekskul.index') }}" selected>Ekstrakurikuler</option>
+                    <option value="{{ route('dashboard.ekskul.anggota.index') }}">Anggota</option>
                 </select>
             </div>
         </div>
