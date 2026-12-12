@@ -170,9 +170,16 @@
     @endif
 
     @if (!empty($charts))
-        <div class="dash-chart-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="dash-chart-grid">
             @foreach ($charts as $chart)
-                <div class="card" style="display: flex; flex-direction: column; padding: 18px 22px; border-radius: var(--radius-lg, 12px); {{ !empty($chart['full_width']) ? 'grid-column: 1 / -1;' : (!empty($chart['col_span']) ? 'grid-column: span '.$chart['col_span'].';' : '') }}">
+                @php
+                    $chartSpan = (int) ($chart['col_span'] ?? 1);
+                    $chartCardClass = 'card chart-card'
+                        . (! empty($chart['full_width']) ? ' chart-card--full chart-card--tall' : '')
+                        . (! empty($chart['col_span']) && $chartSpan > 1 ? ' chart-card--span' : '');
+                @endphp
+                <div class="{{ $chartCardClass }}"
+                    @if (! empty($chart['col_span']) && $chartSpan > 1) style="--chart-span: {{ $chartSpan }};" @endif>
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 {{ (!empty($chart['subtitle']) || !empty($chart['action_route'])) ? '2' : '14' }}px 0;">
                         <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
                             <i class="fas fa-chart-{{ $chart['type'] === 'doughnut' ? 'pie' : ($chart['type'] === 'line' ? 'area' : 'column') }} text-primary"></i> {{ $chart['title'] }}
@@ -187,7 +194,7 @@
                     @if (!empty($chart['subtitle']))
                         <p style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin: 0 0 14px 0;">{{ $chart['subtitle'] }}</p>
                     @endif
-                    <div style="position: relative; flex: 1; min-height: {{ !empty($chart['full_width']) ? '320' : '260' }}px;">
+                    <div class="chart-canvas-wrap">
                         <canvas id="{{ $chart['id'] }}"></canvas>
                     </div>
                 </div>
@@ -287,6 +294,7 @@
                         : 0;
 
                     ctx.save();
+                    const narrow = chart.width < 400;
                     data.datasets.forEach(function (dataset, dIdx) {
                         const meta = chart.getDatasetMeta(dIdx);
                         if (!meta || meta.hidden) return;
@@ -301,17 +309,17 @@
                                 if (pct < 5) return;
                                 const pos = el.tooltipPosition();
                                 ctx.fillStyle = '#ffffff';
-                                ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+                                ctx.font = 'bold ' + (narrow ? 10 : 12) + 'px Plus Jakarta Sans, sans-serif';
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 ctx.fillText(fmt(val), pos.x, pos.y - 6);
-                                ctx.font = '600 10px Plus Jakarta Sans, sans-serif';
+                                ctx.font = '600 ' + (narrow ? 9 : 10) + 'px Plus Jakarta Sans, sans-serif';
                                 ctx.fillText(Math.round(pct) + '%', pos.x, pos.y + 8);
                                 return;
                             }
 
                             ctx.fillStyle = labelColor;
-                            ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+                            ctx.font = 'bold ' + (narrow ? 9 : 11) + 'px Plus Jakarta Sans, sans-serif';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'bottom';
                             // Dua garis: dataset ke-2 digeser lebih atas agar tak bertabrakan.
@@ -330,7 +338,7 @@
                         ctx.font = '700 9px Plus Jakarta Sans, sans-serif';
                         ctx.fillText('TOTAL', cx, cy - 12);
                         ctx.fillStyle = labelColor;
-                        ctx.font = '800 20px Plus Jakarta Sans, sans-serif';
+                        ctx.font = '800 ' + (narrow ? 16 : 20) + 'px Plus Jakarta Sans, sans-serif';
                         ctx.fillText(fmt(total), cx, cy + 5);
                     }
                     ctx.restore();
@@ -342,6 +350,7 @@
                 if (!el) return;
                 const isLine = cfg.type === 'line';
                 const isDoughnut = cfg.type === 'doughnut';
+                const isNarrow = (el.parentElement ? el.parentElement.clientWidth : window.innerWidth) < 520;
                 const ds = (cfg.datasets || []).map(function (d) {
                     return {
                         label: d.label,
@@ -370,7 +379,7 @@
                         maintainAspectRatio: false,
                         layout: { padding: { top: isDoughnut ? 0 : 18, bottom: isLine ? 5 : 0 } },
                         plugins: {
-                            legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12 } },
+                            legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12, font: { size: isNarrow ? 10 : 12 } } },
                             tooltip: {
                                 callbacks: {
                                     label: isDoughnut
@@ -390,10 +399,19 @@
                             y: {
                                 beginAtZero: true,
                                 max: cfg.unit === '%' ? 100 : undefined,
-                                ticks: { color: tickColor, precision: 0, callback: (v) => fmt(v, cfg.unit || '') },
+                                ticks: { color: tickColor, precision: 0, font: { size: isNarrow ? 9 : 11 }, callback: (v) => fmt(v, cfg.unit || '') },
                                 grid: { color: gridColor }
                             },
-                            x: { ticks: { color: tickColor }, grid: { display: false } }
+                            x: {
+                                ticks: {
+                                    color: tickColor,
+                                    font: { size: isNarrow ? 9 : 11 },
+                                    autoSkip: isNarrow,
+                                    maxRotation: isNarrow ? 60 : 0,
+                                    minRotation: isNarrow ? 45 : 0
+                                },
+                                grid: { display: false }
+                            }
                         }
                     }
                 });

@@ -1248,6 +1248,60 @@
     gap: 24px;
 }
 
+/* Grid chart dashboard tugas (Kaprog/Wakasek) — responsif mobile */
+.dash-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    min-width: 0;
+}
+
+.dash-chart-grid > .chart-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+    border-radius: var(--radius-lg, 12px);
+    min-width: 0;
+}
+
+.dash-chart-grid > .chart-card .chart-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+    min-width: 0;
+}
+
+.dash-chart-grid > .chart-card.chart-card--tall .chart-canvas-wrap {
+    min-height: 320px;
+}
+
+@media (min-width: 1024px) {
+    .dash-chart-grid > .chart-card--span {
+        grid-column: span var(--chart-span, 1);
+    }
+
+    .dash-chart-grid > .chart-card--full {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .dash-chart-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .dash-chart-grid > .chart-card {
+        padding: 14px 16px;
+    }
+
+    .dash-chart-grid > .chart-card .chart-canvas-wrap,
+    .dash-chart-grid > .chart-card.chart-card--tall .chart-canvas-wrap {
+        min-height: 220px;
+    }
+}
+
 .dash-admin-main-grid {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
