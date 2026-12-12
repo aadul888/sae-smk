@@ -91,10 +91,15 @@
         return $canRoleCache[$key] = ($row ? (bool) ($row->is_allowed && $row->can_read) : false);
     };
 
+    // Ekstrakurikuler: admin lewat Master Data, pembina lewat menu grup sendiri
+    $hasEkskulAdmin = $role === 'admin' && $can('menu_ekskul');
+    $hasEkskulPembina = $role !== 'admin' && $can('menu_ekskul');
+
     // Master Data Submenus (Hanya jika diizinkan di tingkat role dasar atau admin)
     $hasMasterData =
         $canRole('menu_kompetensi_keahlian') ||
         $canRole('menu_rombel') ||
+        $hasEkskulAdmin ||
         $canRole('menu_pembelajaran') ||
         $canRole('menu_jadwal_kbm') ||
         $canRole('menu_kalender_pendidikan') ||
@@ -368,6 +373,15 @@
                                 class="dash-nav-sublink {{ request()->routeIs('dashboard.rombel*') ? 'active' : '' }}">
                                 <span class="nav-icon sub-icon"><i class="fas fa-fw fa-school"></i></span>
                                 <span class="nav-label">Rombel</span>
+                            </a>
+                        @endif
+
+                        {{-- Ekstrakurikuler (admin; berisi tab Ekstrakurikuler & Anggota) --}}
+                        @if ($hasEkskulAdmin)
+                            <a href="{{ route('dashboard.ekskul.index') }}"
+                                class="dash-nav-sublink {{ request()->routeIs('dashboard.ekskul*') ? 'active' : '' }}">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw fa-futbol"></i></span>
+                                <span class="nav-label">Ekstrakurikuler</span>
                             </a>
                         @endif
 
@@ -1751,18 +1765,32 @@
         </div>
     @endif
 
-    {{-- Modul Ekstrakurikuler (Pembina Ekskul) — menu top-level --}}
-    @if ($can('menu_ekskul'))
-        <a href="{{ route('dashboard.ekskul.index') }}"
-            class="dash-nav-link {{ request()->routeIs('dashboard.ekskul*') && !request()->routeIs('dashboard.ekskul.anggota*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="fas fa-fw fa-futbol"></i></span>
-            <span class="nav-label">Ekstrakurikuler</span>
-        </a>
-        <a href="{{ route('dashboard.ekskul.anggota.index') }}"
-            class="dash-nav-link {{ request()->routeIs('dashboard.ekskul.anggota*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="fas fa-fw fa-user-graduate"></i></span>
-            <span class="nav-label">Anggota</span>
-        </a>
+    {{-- Modul Ekstrakurikuler (Pembina Ekskul) — grup menu seperti Wali Kelas --}}
+    @if ($hasEkskulPembina)
+        @php
+            $isEkskulActive = request()->routeIs('dashboard.ekskul*');
+        @endphp
+        <div class="dash-nav-group {{ $isEkskulActive ? 'open active-group' : '' }}">
+            <button type="button" class="dash-nav-toggle">
+                <div class="dash-nav-toggle-main">
+                    <span class="nav-icon"><i class="fas fa-fw fa-futbol"></i></span>
+                    <span class="nav-label">Ekstrakurikuler</span>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </button>
+            <div class="dash-nav-submenu">
+                <a href="{{ route('dashboard.ekskul.index') }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.ekskul*') && !request()->routeIs('dashboard.ekskul.anggota*') ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-futbol"></i></span>
+                    <span class="nav-label">Ekstrakurikuler</span>
+                </a>
+                <a href="{{ route('dashboard.ekskul.anggota.index') }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.ekskul.anggota*') ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-user-graduate"></i></span>
+                    <span class="nav-label">Anggota</span>
+                </a>
+            </div>
+        </div>
     @endif
 
     {{-- Portal Dashboard Waka & Kaprog (Tugas Tambahan, bukan role baru) --}}
