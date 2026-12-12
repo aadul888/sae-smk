@@ -77,9 +77,6 @@
 
     // Izin tingkat peran dasar (Master/Manajemen data hanya tampil di grup utama jika diizinkan di level role)
     $canRoleCache = [];
-    $isKaprogDuty = collect($userDuties)->contains('kode', 'KAPROG');
-    $isWakaKurikulumDuty = collect($userDuties)->contains('kode', 'WAKA_KURIKULUM');
-    $isWakaKesiswaanDuty = collect($userDuties)->contains('kode', 'WAKA_KESISWAAN');
     $canRole = function (string $key) use ($role, $can, &$canRoleCache) {
         if (array_key_exists($key, $canRoleCache)) {
             return $canRoleCache[$key];
@@ -547,9 +544,11 @@
                 $role === 'guru' &&
                 ($can('menu_jadwal_pelajaran') ||
                     $can('menu_jadwal_kbm') ||
-                    (!$isKaprogDuty && !$isWakaKurikulumDuty && ($can('menu_presensi_mengajar') ||
-                        $can('menu_agenda_kbm') ||
-                        $can('menu_presensi_peserta_didik'))));
+                    $can('menu_presensi_mengajar') ||
+                    $can('menu_agenda_kbm') ||
+                    $can('menu_presensi_peserta_didik') ||
+                    $can('menu_peserta_didik_aktif') ||
+                    $can('menu_wali_kelas_aktif'));
             $isJadwalGuruActive =
                 request()->routeIs('dashboard.jadwal-pelajaran*') &&
                 ($role === 'guru' ||
@@ -558,13 +557,11 @@
             $isAkademikActive =
                 request()->routeIs('dashboard.guru') ||
                 request()->routeIs('dashboard.peserta-didik-aktif*') ||
-                ((!$isKaprogDuty && !$isWakaKurikulumDuty &&
-                    (request()->routeIs('dashboard.presensi-mengajar.*') ||
-                        request()->routeIs('dashboard.presensi-mengajar') ||
-                        request()->routeIs('dashboard.agenda-kbm.*') ||
-                        request()->routeIs('dashboard.agenda-kbm') ||
-                        request()->routeIs('dashboard.presensi.kelas*'))) &&
-                    request('ref') !== 'piket') ||
+                request()->routeIs('dashboard.presensi-mengajar.*') ||
+                request()->routeIs('dashboard.presensi-mengajar') ||
+                request()->routeIs('dashboard.agenda-kbm.*') ||
+                request()->routeIs('dashboard.agenda-kbm') ||
+                request()->routeIs('dashboard.presensi.kelas*') ||
                 $isJadwalGuruActive;
         @endphp
         @if ($hasAkademik)
@@ -578,7 +575,7 @@
                 </button>
                 <div class="dash-nav-submenu">
 
-                    @if (($can('menu_presensi_peserta_didik') || $can('menu_peserta_didik_aktif') || $can('menu_wali_kelas_aktif')) && !$isKaprogDuty && !$isWakaKesiswaanDuty)
+                    @if ($can('menu_presensi_peserta_didik') || $can('menu_peserta_didik_aktif') || $can('menu_wali_kelas_aktif'))
                         <a href="{{ route('dashboard.peserta-didik-aktif.index') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.peserta-didik-aktif*') ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-address-book"></i></span>
@@ -594,7 +591,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_presensi_mengajar') && !$isKaprogDuty && !$isWakaKurikulumDuty)
+                    @if ($can('menu_presensi_mengajar'))
                         <a href="{{ route('dashboard.presensi-mengajar.index') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi-mengajar*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-check"></i></span>
@@ -605,7 +602,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_presensi_peserta_didik') && !$isKaprogDuty && !$isWakaKesiswaanDuty)
+                    @if ($can('menu_presensi_peserta_didik'))
                         <a href="{{ route('dashboard.presensi.kelas') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.presensi.kelas*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-users-viewfinder"></i></span>
@@ -613,7 +610,7 @@
                         </a>
                     @endif
 
-                    @if ($can('menu_agenda_kbm') && !$isWakaKurikulumDuty)
+                    @if ($can('menu_agenda_kbm'))
                         <a href="{{ route('dashboard.agenda-kbm.index') }}"
                             class="dash-nav-sublink {{ request()->routeIs('dashboard.agenda-kbm*') && request('ref') !== 'piket' ? 'active' : '' }}">
                             <span class="nav-icon sub-icon"><i class="fas fa-fw fa-book-open-reader"></i></span>
