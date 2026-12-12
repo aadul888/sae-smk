@@ -162,6 +162,9 @@
         <script
             src="{{ asset('js/field-mask.js') }}?v={{ file_exists(public_path('js/field-mask.js')) ? filemtime(public_path('js/field-mask.js')) : time() }}">
         </script>
+        <script
+            src="{{ asset('js/update-badge.js') }}?v={{ file_exists(public_path('js/update-badge.js')) ? filemtime(public_path('js/update-badge.js')) : time() }}">
+        </script>
         @stack('scripts')
 </body>
 

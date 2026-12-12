@@ -2144,6 +2144,11 @@
                 class="dash-nav-link {{ request()->routeIs('dashboard.update*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-fw fa-arrows-rotate"></i></span>
                 <span class="nav-label">Update Sistem</span>
+                {{-- Badge diisi JS (public/js/update-badge.js): cek update maksimal
+                     1x/jam per browser agar sidebar tidak memanggil git tiap render. --}}
+                <span class="dash-nav-count" id="saeNavUpdateBadge" hidden
+                    title="Pembaruan tersedia"
+                    data-check-url="{{ route('dashboard.update.check') }}">Baru</span>
             </a>
         @endif
 

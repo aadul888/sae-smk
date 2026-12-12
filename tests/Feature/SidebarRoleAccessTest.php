@@ -22,6 +22,9 @@ class SidebarRoleAccessTest extends TestCase
         $this->assertStringContainsString('Data Kebutuhan MBG', $html);
         $this->assertStringContainsString('e-Izin Siswa', $html);
         $this->assertStringContainsString('Layanan Digital', $html);
+        // Badge "Update Sistem": tampil (hidden) + endpoint cek untuk JS.
+        $this->assertStringContainsString('id="saeNavUpdateBadge"', $html);
+        $this->assertStringContainsString(route('dashboard.update.check'), $html);
     }
 
     public function test_regular_guru_sidebar_does_not_show_unauthorized_menus(): void
