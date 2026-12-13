@@ -28,6 +28,18 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="modalSumberPembelajaran"
+                        style="display: block; font-size: var(--text-base, 0.875rem); font-weight: 700; margin-bottom: 6px; color: var(--text-color);">
+                        Sumber Pembelajaran
+                    </label>
+                    <select id="modalSumberPembelajaran" name="sumber_pembelajaran" class="form-control"
+                        style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm, 6px); background: var(--bg-card); color: var(--text-color);">
+                        <option value="dapodik">Dapodik (data tarik)</option>
+                        <option value="analisis">Analisis Pembelajaran (manual)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
                     <label for="modalRombelId"
                         style="display: block; font-size: var(--text-base, 0.875rem); font-weight: 700; margin-bottom: 6px; color: var(--text-color);">
                         Rombongan Belajar (Kelas) <span style="color: var(--danger, #ef4444);">*</span>

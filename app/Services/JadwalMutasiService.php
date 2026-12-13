@@ -13,7 +13,7 @@ class JadwalMutasiService
      */
     public function store(array $validated, bool $overwrite): array
     {
-        $pembelajaran = DB::table('pembelajaran')->where('pembelajaran_id', $validated['pembelajaran_id'])->first();
+        $pembelajaran = \App\Support\PembelajaranSumber::resolve($validated['pembelajaran_id']);
         if (!$pembelajaran) {
             return ['success' => false, 'message' => 'Data pembelajaran tidak valid.', 'status_code' => 422];
         }
@@ -122,7 +122,7 @@ class JadwalMutasiService
             ];
         }
 
-        $pembelajaran = DB::table('pembelajaran')->where('pembelajaran_id', $validated['pembelajaran_id'])->first();
+        $pembelajaran = \App\Support\PembelajaranSumber::resolve($validated['pembelajaran_id']);
         if (!$pembelajaran) {
             return ['success' => false, 'message' => 'Data pembelajaran tidak valid.', 'status_code' => 422];
         }

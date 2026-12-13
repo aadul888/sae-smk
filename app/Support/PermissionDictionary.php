@@ -21,6 +21,7 @@ final class PermissionDictionary
             'menu_rombel' => 'dashboard.rombel.index',
             'menu_ekskul' => 'dashboard.ekskul.index',
             'menu_pembelajaran' => 'dashboard.pembelajaran.index',
+            'menu_analisis_pembelajaran' => 'dashboard.analisis-pembelajaran.index',
             'menu_jadwal_kbm' => 'dashboard.jadwal-kbm.index',
             'menu_jadwal_pelajaran' => 'dashboard.jadwal-pelajaran.index',
             'menu_kalender_pendidikan' => 'dashboard.kalender-pendidikan.index',
@@ -85,6 +86,11 @@ final class PermissionDictionary
                 'menu_pembelajaran' => [
                     'label' => 'Pembelajaran',
                     'icon' => 'fa-book-bookmark',
+                    'roles' => ['admin'],
+                ],
+                'menu_analisis_pembelajaran' => [
+                    'label' => 'Analisis Pembelajaran',
+                    'icon' => 'fa-calculator',
                     'roles' => ['admin'],
                 ],
                 'menu_jadwal_kbm' => [

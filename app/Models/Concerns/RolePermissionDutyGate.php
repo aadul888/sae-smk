@@ -99,7 +99,7 @@ trait RolePermissionDutyGate
                     $allowedKeys[$k] = true;
                 }
             } elseif (in_array($kode, ['KEPALA_SEKOLAH', 'WAKA_KURIKULUM'], true)) {
-                foreach (['menu_waka_kurikulum', 'menu_rombel', 'menu_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm', 'menu_kalender_pendidikan'] as $k) {
+                foreach (['menu_waka_kurikulum', 'menu_rombel', 'menu_pembelajaran', 'menu_analisis_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'WAKA_KESISWAAN') {

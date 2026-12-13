@@ -101,6 +101,7 @@
         $canRole('menu_rombel') ||
         $hasEkskulAdmin ||
         $canRole('menu_pembelajaran') ||
+        $canRole('menu_analisis_pembelajaran') ||
         $canRole('menu_jadwal_kbm') ||
         $canRole('menu_kalender_pendidikan') ||
         $canRole('menu_peta_sekolah');
@@ -167,6 +168,7 @@
         'menu_rombel',
         'menu_ekskul',
         'menu_pembelajaran',
+        'menu_analisis_pembelajaran',
         'menu_kalender_pendidikan',
         'menu_peserta_didik_aktif',
         'menu_peserta_didik_tidak_aktif',
@@ -343,6 +345,7 @@
                         request()->routeIs('dashboard.rombel') ||
                         request()->routeIs('dashboard.pembelajaran.*') ||
                         request()->routeIs('dashboard.pembelajaran') ||
+                        request()->routeIs('dashboard.analisis-pembelajaran.*') ||
                         (request()->routeIs('dashboard.jadwal-kbm.*') && !request()->routeIs('dashboard.jadwal-kbm.manual*')) ||
                         (request()->routeIs('dashboard.jadwal-kbm') && !request()->routeIs('dashboard.jadwal-kbm.manual*')) ||
                         request()->routeIs('dashboard.kalender-pendidikan.*') ||
@@ -382,6 +385,15 @@
                                 class="dash-nav-sublink {{ request()->routeIs('dashboard.ekskul*') ? 'active' : '' }}">
                                 <span class="nav-icon sub-icon"><i class="fas fa-fw fa-futbol"></i></span>
                                 <span class="nav-label">Ekstrakurikuler</span>
+                            </a>
+                        @endif
+
+                        {{-- Analisis Pembelajaran (submenu Master Data, sebelum Pembelajaran) --}}
+                        @if ($can('menu_analisis_pembelajaran'))
+                            <a href="{{ route('dashboard.analisis-pembelajaran.index') }}"
+                                class="dash-nav-sublink {{ request()->routeIs('dashboard.analisis-pembelajaran*') ? 'active' : '' }}">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calculator"></i></span>
+                                <span class="nav-label">Analisis Pembelajaran</span>
                             </a>
                         @endif
 
@@ -1809,6 +1821,7 @@
                 ['dashboard.jadwal-kbm.index', 'Jadwal KBM', 'fa-calendar-alt', 'menu_jadwal_kbm', 'dashboard.jadwal-kbm.*'],
                 ['dashboard.rombel.index', 'Rombel', 'fa-chalkboard-user', 'menu_rombel', 'dashboard.rombel.*'],
                 ['dashboard.pembelajaran.index', 'Pembelajaran', 'fa-book-bookmark', 'menu_pembelajaran', 'dashboard.pembelajaran.*'],
+                ['dashboard.analisis-pembelajaran.index', 'Analisis Pembelajaran', 'fa-calculator', 'menu_analisis_pembelajaran', 'dashboard.analisis-pembelajaran.*'],
                 ['dashboard.presensi-mengajar.index', 'Presensi Guru Mengajar', 'fa-calendar-check', 'menu_presensi_mengajar', 'dashboard.presensi-mengajar.*'],
                 ['dashboard.agenda-kbm.index', 'Jurnal & Agenda KBM', 'fa-book-open-reader', 'menu_agenda_kbm', 'dashboard.agenda-kbm.*'],
                 [null, 'Supervisi / Observasi Kelas', 'fa-clipboard-check', null, null, true],

@@ -391,6 +391,20 @@
                         Mapel</span>
                 </div>
 
+                {{-- Sumber pembelajaran: Dapodik atau hasil Analisis Pembelajaran --}}
+                <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+                    <a href="{{ route('dashboard.jadwal-kbm.manual.index', ['rombel_id' => $activeRombel->rombongan_belajar_id, 'sumber' => 'dapodik']) }}"
+                        class="btn {{ ($sumberPembelajaran ?? 'dapodik') === 'dapodik' ? 'btn-primary' : 'btn-outline' }}"
+                        style="padding: 6px 12px; font-size: var(--text-sm);">
+                        <i class="fas fa-cloud-arrow-down me-1"></i> Dapodik
+                    </a>
+                    <a href="{{ route('dashboard.jadwal-kbm.manual.index', ['rombel_id' => $activeRombel->rombongan_belajar_id, 'sumber' => 'analisis']) }}"
+                        class="btn {{ ($sumberPembelajaran ?? 'dapodik') === 'analisis' ? 'btn-primary' : 'btn-outline' }}"
+                        style="padding: 6px 12px; font-size: var(--text-sm);">
+                        <i class="fas fa-calculator me-1"></i> Analisis
+                    </a>
+                </div>
+
                 <div style="display: flex; flex-direction: column; gap: 10px;" id="pembelajaranListWrap">
                     @forelse ($pembelajaranData as $p)
                         @php

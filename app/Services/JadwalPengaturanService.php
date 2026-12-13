@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\JadwalGuruPreferensi;
 use App\Models\JadwalPengaturan;
+use App\Support\PembelajaranSumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -269,23 +270,7 @@ class JadwalPengaturanService
             $targetRombelIds = array_unique(array_merge($targetRombelIds, $pilihanRombelIds));
         }
 
-        $items = DB::table('pembelajaran as p')
-            ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
-            ->leftJoin('rombongan_belajar as r', 'p.rombongan_belajar_id', '=', 'r.rombongan_belajar_id')
-            ->whereIn('p.rombongan_belajar_id', $targetRombelIds)
-            ->select(
-                'p.pembelajaran_id',
-                'p.mata_pelajaran_id',
-                'p.rombongan_belajar_id',
-                DB::raw('COALESCE(p.nama_mata_pelajaran, p.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
-                'p.jam_mengajar_per_minggu',
-                'p.ptk_id',
-                'g.nama as nama_guru',
-                'r.jenis_rombel'
-            )
-            ->orderBy('r.jenis_rombel', 'asc')
-            ->orderBy('p.nama_mata_pelajaran', 'asc')
-            ->get();
+        $items = $this->pembelajaranQuery($rombelId, $targetRombelIds, $request->get('sumber'));
 
         $terjadwalJp = $this->petaJpTerjadwal($items->pluck('pembelajaran_id')->all());
 
@@ -306,6 +291,34 @@ class JadwalPengaturanService
         });
 
         return ['pembelajaran' => $items];
+    }
+
+    /**
+     * Query pembelajaran sesuai sumber: Dapodik (default) atau analisis manual SAE.
+     */
+    private function pembelajaranQuery(string $rombelId, array $targetRombelIds, ?string $sumber): \Illuminate\Support\Collection
+    {
+        if (PembelajaranSumber::normalisasi($sumber) === PembelajaranSumber::ANALISIS) {
+            return collect(PembelajaranSumber::listByRombel($rombelId, PembelajaranSumber::ANALISIS));
+        }
+
+        return DB::table('pembelajaran as p')
+            ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
+            ->leftJoin('rombongan_belajar as r', 'p.rombongan_belajar_id', '=', 'r.rombongan_belajar_id')
+            ->whereIn('p.rombongan_belajar_id', $targetRombelIds)
+            ->select(
+                'p.pembelajaran_id',
+                'p.mata_pelajaran_id',
+                'p.rombongan_belajar_id',
+                DB::raw('COALESCE(p.nama_mata_pelajaran, p.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
+                'p.jam_mengajar_per_minggu',
+                'p.ptk_id',
+                'g.nama as nama_guru',
+                'r.jenis_rombel'
+            )
+            ->orderBy('r.jenis_rombel', 'asc')
+            ->orderBy('p.nama_mata_pelajaran', 'asc')
+            ->get();
     }
 
     /**

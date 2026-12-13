@@ -549,6 +549,18 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/master-data/pembelajaran', [\App\Http\Controllers\PembelajaranController::class, 'index'])->name('pembelajaran.index')->middleware('permission:menu_pembelajaran,read');
     Route::get('/master-data/pembelajaran/{id}', [\App\Http\Controllers\PembelajaranController::class, 'show'])->name('pembelajaran.show')->middleware('permission:menu_pembelajaran,read');
 
+    // Master Data — Analisis Pembelajaran (rencana jam mengajar manual, sumber jadwal)
+    Route::get('/master-data/analisis-pembelajaran', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'index'])->name('analisis-pembelajaran.index')->middleware('permission:menu_analisis_pembelajaran,read');
+    Route::get('/master-data/analisis-pembelajaran/opsi', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'opsi'])->name('analisis-pembelajaran.opsi')->middleware('permission:menu_analisis_pembelajaran|menu_jadwal_kbm,read');
+    Route::get('/master-data/analisis-pembelajaran/rekap', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'rekap'])->name('analisis-pembelajaran.rekap')->middleware('permission:menu_analisis_pembelajaran,read');
+    Route::post('/master-data/analisis-pembelajaran/batas', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'batasSimpan'])->name('analisis-pembelajaran.batas-simpan')->middleware('permission:menu_analisis_pembelajaran,create');
+    Route::post('/master-data/analisis-pembelajaran/grid', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'gridSimpan'])->name('analisis-pembelajaran.grid-simpan')->middleware('permission:menu_analisis_pembelajaran,update');
+    Route::post('/master-data/analisis-pembelajaran/struktur', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'strukturSimpan'])->name('analisis-pembelajaran.struktur-simpan')->middleware('permission:menu_analisis_pembelajaran,update');
+    Route::post('/master-data/analisis-pembelajaran/referensi/kelompok', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'kelompokSimpan'])->name('analisis-pembelajaran.kelompok-simpan')->middleware('permission:menu_analisis_pembelajaran,create');
+    Route::delete('/master-data/analisis-pembelajaran/referensi/kelompok/{id}', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'kelompokHapus'])->name('analisis-pembelajaran.kelompok-hapus')->middleware('permission:menu_analisis_pembelajaran,delete');
+    Route::post('/master-data/analisis-pembelajaran/referensi/mapel', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'mapelSimpan'])->name('analisis-pembelajaran.mapel-simpan')->middleware('permission:menu_analisis_pembelajaran,create');
+    Route::delete('/master-data/analisis-pembelajaran/referensi/mapel/{id}', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'mapelHapus'])->name('analisis-pembelajaran.mapel-hapus')->middleware('permission:menu_analisis_pembelajaran,delete');
+
     // Master Data — Jadwal KBM (Anti-Bentrok & Integrasi Presensi/Jurnal Guru)
     Route::get('/master-data/jadwal-kbm', [\App\Http\Controllers\JadwalKbmController::class, 'index'])->name('jadwal-kbm.index')->middleware('permission:menu_jadwal_kbm,read');
     Route::post('/master-data/jadwal-kbm/toggle-pemberlakuan', [\App\Http\Controllers\JadwalKbmController::class, 'togglePemberlakuan'])->name('jadwal-kbm.toggle-pemberlakuan')->middleware('permission:menu_jadwal_kbm,update');

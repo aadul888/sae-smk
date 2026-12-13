@@ -7584,3 +7584,162 @@ input:disabled + .slider-toggle-crud {
     border-radius: var(--radius-md, 8px);
     background: #fff;
 }
+/* ===== Analisis Pembelajaran: matriks guru x rombel ===== */
+.analisis-grid-wrap {
+    overflow: auto;
+    max-height: 72vh;
+    border-top: 1px solid var(--border-color);
+}
+
+.analisis-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: var(--text-xs);
+}
+
+.analisis-grid th,
+.analisis-grid td {
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    padding: 4px 6px;
+    background: var(--bg-card);
+}
+
+.analisis-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.analisis-grid thead tr:first-child th {
+    top: 0;
+}
+
+.analisis-grid thead tr:nth-child(2) th {
+    top: 32px;
+}
+
+.analisis-grid .ag-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 220px;
+    max-width: 260px;
+}
+
+.analisis-grid thead .ag-sticky {
+    z-index: 4;
+}
+
+.analisis-grid tfoot th {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--bg-card);
+    font-weight: 700;
+    /* Samakan tinggi baris total dengan baris input. */
+    height: 34px;
+    padding: 0 6px;
+    vertical-align: middle;
+}
+
+.analisis-grid tfoot .ag-sticky {
+    z-index: 4;
+}
+
+.analisis-grid input.ag-cell {
+    width: 48px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-color);
+    font-size: var(--text-xs);
+    text-align: center;
+}
+
+.analisis-grid input.ag-cell:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.analisis-grid input.ag-cell.over {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.analisis-grid .ag-total {
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+/* ===== Analisis Pembelajaran: stat cards 4 x 2 ===== */
+.analisis-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .analisis-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .analisis-stat-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Analisis Pembelajaran: struktur kurikulum ===== */
+.struktur-grid .ag-sticky {
+    min-width: 280px;
+    max-width: 340px;
+}
+
+.struktur-grid tr.sk-group td {
+    background: rgba(99, 102, 241, 0.08);
+    font-weight: 800;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.struktur-grid tr.sk-subtotal td,
+.struktur-grid tr.sk-subtotal th {
+    background: rgba(16, 185, 129, 0.08);
+    font-weight: 700;
+}
+
+.struktur-grid tr.sk-grand th {
+    background: rgba(99, 102, 241, 0.12);
+    font-weight: 800;
+}
+
+.struktur-grid th.sk-sem {
+    color: var(--text-muted);
+    min-width: 38px;
+}
+
+/* Umpan balik simpan + bantu baca baris saat mengisi cepat. */
+.analisis-grid input.ag-cell.is-saved {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: var(--success);
+}
+
+.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td {
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td.ag-sticky {
+    background: rgba(99, 102, 241, 0.08);
+}

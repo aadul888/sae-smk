@@ -220,7 +220,13 @@ class JadwalKbmManualController extends Controller
         $pilihanRombelIds = $pilihanRombelQuery->pluck('rombongan_belajar_id')->toArray();
         $targetRombelIds = array_unique(array_merge($targetRombelIds, $pilihanRombelIds));
 
-        // Ambil data pembelajaran
+        // Ambil data pembelajaran (sumber: Dapodik atau Analisis Pembelajaran)
+        $sumberPembelajaran = \App\Support\PembelajaranSumber::normalisasi($request->get('sumber'));
+        if ($sumberPembelajaran === \App\Support\PembelajaranSumber::ANALISIS) {
+            $pembelajaranList = collect(
+                \App\Support\PembelajaranSumber::listByRombel($rombelId, \App\Support\PembelajaranSumber::ANALISIS)
+            );
+        } else {
         $pembelajaranList = DB::table('pembelajaran as p')
             ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
             ->leftJoin('rombongan_belajar as r', 'p.rombongan_belajar_id', '=', 'r.rombongan_belajar_id')
@@ -239,6 +245,7 @@ class JadwalKbmManualController extends Controller
             ->orderBy('r.jenis_rombel', 'asc')
             ->orderBy('p.nama_mata_pelajaran', 'asc')
             ->get();
+        }
 
         // 2. Ambil seluruh jadwal manual yang telah terinput untuk rombel ini
         $existingSchedules = DB::table('jadwal_kbm as j')
@@ -410,6 +417,7 @@ class JadwalKbmManualController extends Controller
             'currentPtkId',
             'role',
             'pembelajaranData',
+            'sumberPembelajaran',
             'summary',
             'hariAktif',
             'timeSlotsByDay',
@@ -452,7 +460,7 @@ class JadwalKbmManualController extends Controller
         ]);
 
         // Ambil Data Pembelajaran
-        $pembelajaran = DB::table('pembelajaran')->where('pembelajaran_id', $validated['pembelajaran_id'])->first();
+        $pembelajaran = \App\Support\PembelajaranSumber::resolve($validated['pembelajaran_id']);
         if (!$pembelajaran) {
             return response()->json(['success' => false, 'message' => 'Data pembelajaran mata pelajaran tidak ditemukan.'], 422);
         }
@@ -663,7 +671,7 @@ class JadwalKbmManualController extends Controller
             'keterangan'      => 'nullable|string|max:255',
         ]);
 
-        $pembelajaran = DB::table('pembelajaran')->where('pembelajaran_id', $validated['pembelajaran_id'])->first();
+        $pembelajaran = \App\Support\PembelajaranSumber::resolve($validated['pembelajaran_id']);
         if (!$pembelajaran) {
             return response()->json(['success' => false, 'message' => 'Data pembelajaran tidak ditemukan.'], 422);
         }

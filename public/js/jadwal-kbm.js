@@ -86,6 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnBatal = document.getElementById("btnBatalJadwal");
     const btnSimpan = document.getElementById("btnSimpanJadwal");
     const selectRombel = document.getElementById("modalRombelId");
+    const selectSumber = document.getElementById("modalSumberPembelajaran");
     const selectPembelajaran = document.getElementById("modalPembelajaranId");
     const conflictAlertBox = document.getElementById("conflictAlertBox");
     const inputHari = document.getElementById("modalHari");
@@ -141,6 +142,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 '<i class="fas fa-calendar-check text-primary me-2"></i> Edit Jadwal KBM';
             inputJadwalId.value = data.id || "";
             selectRombel.value = data.rombel || "";
+            if (selectSumber) {
+                selectSumber.value = String(data.pembelajaran || "").startsWith("ANL-")
+                    ? "analisis"
+                    : "dapodik";
+            }
             inputHari.value = data.hari || "Senin";
             inputJamKeMulai.value = data.jamKeMulai || 1;
             inputJamKeSelesai.value = data.jamKeSelesai || 1;
@@ -155,6 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
             modalTitle.innerHTML =
                 '<i class="fas fa-calendar-plus text-primary me-2"></i> Tambah Jadwal KBM';
             inputJadwalId.value = "";
+            if (selectSumber) selectSumber.value = "dapodik";
 
             if (data && data.rombel) {
                 // Quick Slot Click dari Grid Sel Kosong
@@ -307,8 +314,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const routePembelajaran =
             modal?.dataset?.routePembelajaran ||
             "/dashboard/master-data/jadwal-kbm/pembelajaran-by-rombel";
+        const sumber = selectSumber?.value === "analisis" ? "analisis" : "dapodik";
 
-        fetch(`${routePembelajaran}?rombel_id=${encodeURIComponent(rombelId)}`)
+        fetch(`${routePembelajaran}?rombel_id=${encodeURIComponent(rombelId)}&sumber=${sumber}`)
             .then(async (res) => {
                 if (!res.ok) {
                     const errText = await res.text();
@@ -383,6 +391,12 @@ document.addEventListener("DOMContentLoaded", function () {
         selectRombel.addEventListener("change", function () {
             loadPembelajaran(this.value);
             triggerConflictCheck();
+        });
+    }
+
+    if (selectSumber) {
+        selectSumber.addEventListener("change", function () {
+            if (selectRombel?.value) loadPembelajaran(selectRombel.value);
         });
     }
 

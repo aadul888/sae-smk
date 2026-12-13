@@ -138,7 +138,15 @@
 
         <!-- 2. Konten Datatable Responsive Stack -->
         <div class="table-responsive-stack" style="overflow-x: auto; width: 100%;">
-            <table class="table table-pd" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
+            <table class="table table-pd" style="width: 100%; border-collapse: collapse; margin-bottom: 0; table-layout: fixed;">
+                <colgroup>
+                    <col style="width: 28%;">
+                    <col style="width: 20%;">
+                    <col style="width: 24%;">
+                    <col style="width: 9%;">
+                    <col style="width: 13%;">
+                    <col style="width: 64px;">
+                </colgroup>
                 <thead>
                     <tr style="border-bottom: 1px solid var(--border-color);">
                         @php
@@ -159,7 +167,7 @@
                             </th>
                         @endforeach
                         <th
-                            style="padding: 12px 18px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: right;">
+                            style="padding: 12px 10px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: right;">
                             Aksi
                         </th>
                     </tr>
@@ -169,13 +177,13 @@
                         <tr style="border-bottom: 1px solid var(--border-color); transition: background 0.2s ease;">
                             <td style="padding: 14px 18px; font-weight: 700; color: var(--text-color); font-size: var(--text-base, 0.875rem);"
                                 data-label="Mapel">
-                                <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="display: flex; align-items: flex-start; gap: 10px; min-width: 0;">
                                     <div
                                         style="width: 32px; height: 32px; border-radius: var(--radius-md, 8px); background: rgba(99,102,241,0.12); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: var(--text-sm, 0.8125rem); flex-shrink: 0;">
                                         <i class="fas fa-book"></i>
                                     </div>
-                                    <div>
-                                        <div style="font-weight: 700; color: var(--text-color);">
+                                    <div style="min-width: 0; line-height: 1.4;">
+                                        <div style="font-weight: 700; color: var(--text-color); overflow-wrap: anywhere;">
                                             {{ $item->nama_mata_pelajaran }}</div>
                                         @if ($item->mata_pelajaran_id)
                                             <div
@@ -191,22 +199,22 @@
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-base, 0.875rem);" data-label="Kelas">
                                 <div
-                                    style="display: flex; flex-direction: column; align-items: flex-end; text-align: right;">
+                                    style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-width: 0;">
                                     <div
-                                        style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 6px;">
-                                        <span>{{ $item->nama_rombel ?: '-' }}</span>
+                                        style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0;">
+                                        <span style="overflow-wrap: anywhere;">{{ $item->nama_rombel ?: '-' }}</span>
                                         @if (!empty($item->is_pilihan))
                                             <span class="badge"
                                                 style="background: rgba(245, 158, 11, 0.15); color: var(--warning, #f59e0b); font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px; font-weight: 700;"
                                                 title="Matapelajaran Pilihan (Tergabung via Ruang)">Pilihan</span>
                                         @endif
                                     </div>
-                                    <div style="display: flex; gap: 4px; margin-top: 2px;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;">
                                         @if ($item->tingkat)
                                             <span class="badge badge-outline"
                                                 style="font-size: var(--text-xs, 0.75rem); padding: 2px 6px;">{{ $item->tingkat }}</span>
                                         @endif
-                                        @if (!empty($item->ruang))
+                                        @if (!empty($item->ruang) && $item->ruang !== $item->nama_rombel)
                                             <span class="badge badge-outline"
                                                 style="font-size: var(--text-xs, 0.75rem); padding: 2px 6px; color: var(--text-muted);"
                                                 title="Ruang Kelas: {{ $item->ruang }}">
@@ -218,17 +226,17 @@
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-base, 0.875rem);" data-label="Guru">
                                 <div
-                                    style="display: flex; flex-direction: column; align-items: flex-end; text-align: right;">
+                                    style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-width: 0;">
                                     @if ($item->nama_guru)
                                         <div
-                                            style="display: flex; align-items: center; gap: 6px; justify-content: flex-end;">
+                                            style="display: flex; align-items: center; gap: 6px; justify-content: flex-start; min-width: 0;">
                                             <span
                                                 class="badge {{ $item->guru_gender === 'P' ? 'badge-danger' : 'badge-primary' }}"
-                                                style="font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px;">
+                                                style="font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px; flex-shrink: 0;">
                                                 {{ $item->guru_gender ?: 'PTK' }}
                                             </span>
                                             <span
-                                                style="font-weight: 600; color: var(--text-color);">{{ $item->nama_guru }}</span>
+                                                style="font-weight: 600; color: var(--text-color); overflow-wrap: anywhere;">{{ $item->nama_guru }}</span>
                                         </div>
                                         @if ($item->nuptk || $item->nip)
                                             <div
@@ -259,12 +267,12 @@
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-sm, 0.8125rem);" data-label="Kurikulum">
                                 <span class="badge badge-outline"
-                                    style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;"
+                                    style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;"
                                     title="{{ $item->status_di_kurikulum_str ?: 'Wajib' }}">
                                     {{ $item->status_di_kurikulum_str ?: 'Wajib' }}
                                 </span>
                             </td>
-                            <td style="padding: 14px 18px; text-align: right;" data-label="Aksi">
+                            <td style="padding: 14px 10px; text-align: right;" data-label="Aksi">
                                 <div class="table-actions">
                                     <button type="button" class="btn-icon" title="Lihat Detail Pembelajaran"
                                         onclick="openPembelajaranModal('{{ $item->pembelajaran_id }}')">

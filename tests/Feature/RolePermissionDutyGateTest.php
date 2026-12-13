@@ -124,6 +124,23 @@ class RolePermissionDutyGateTest extends TestCase
     }
 
     /**
+     * Waka Kurikulum wajib membuka modul Analisis Pembelajaran agar bisa
+     * merencanakan pembagian jam mengajar sebelum input jadwal.
+     */
+    public function test_waka_kurikulum_membuka_analisis_pembelajaran(): void
+    {
+        $keys = $this->allowedKeysUntuk('WAKA_KURIKULUM');
+
+        foreach (['menu_pembelajaran', 'menu_analisis_pembelajaran'] as $menu) {
+            $this->assertArrayHasKey(
+                $menu,
+                $keys,
+                "Waka Kurikulum harus membuka '{$menu}'."
+            );
+        }
+    }
+
+    /**
      * Jalankan pemetaan bawaan untuk satu kode tugas.
      *
      * @return array<string, bool>
