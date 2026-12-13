@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -16,6 +17,9 @@ class UpdateService
 {
     const CURRENT_VERSION = '1.0.6';
     const GITHUB_REPO = 'aadul888/sae-smk';
+
+    /** Cache hasil cek pembaruan untuk badge sidebar (lihat cachedPendingUpdate). */
+    const BADGE_CACHE_KEY = 'sae:update-badge';
 
     /**
      * Pastikan `git` dan `composer` dapat ditemukan proses PHP web.
@@ -169,6 +173,11 @@ class UpdateService
 
         // 3. Cek database migrations yang pending
         $pendingMigrations = $this->getPendingMigrations();
+        $pendingUpdate = $updatesAvailable || !empty($pendingMigrations);
+
+        // Sinkronkan badge sidebar tanpa biaya tambahan: setiap cek (panel/API)
+        // memperbarui cache yang dibaca render sidebar.
+        self::rememberPendingUpdate($pendingUpdate);
 
         return [
             'current_version' => $currentVersion,
@@ -179,11 +188,34 @@ class UpdateService
             'git_commit' => $localCommit ? substr($localCommit, 0, 7) : '-',
             'remote_commit' => $remoteCommit ?: '-',
             'behind_count' => $behindCount,
-            'updates_available' => $updatesAvailable || !empty($pendingMigrations),
+            'updates_available' => $pendingUpdate,
             'has_git_updates' => $updatesAvailable,
             'pending_migrations' => $pendingMigrations,
             'changes' => $changes,
         ];
+    }
+
+    /**
+     * Status badge sidebar dari cache saja — tanpa git fetch/GitHub API.
+     * Cache diisi checkUpdate() (panel/admin cek) dan dihapus setelah update.
+     */
+    public static function cachedPendingUpdate(): bool
+    {
+        try {
+            return (bool) Cache::get(self::BADGE_CACHE_KEY, false);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /** Simpan status badge sidebar (dipanggil checkUpdate() & setelah update). */
+    public static function rememberPendingUpdate(bool $pending): void
+    {
+        try {
+            Cache::put(self::BADGE_CACHE_KEY, $pending, now()->addMinutes(30));
+        } catch (\Throwable $e) {
+            // Cache tidak tersedia: badge cukup memakai jalur JS.
+        }
     }
 
     /**
@@ -599,6 +631,8 @@ class UpdateService
 
                 DB::table('settings')->where('id', 1)->update($updateData);
                 $logs[] = "[VERSION] Versi " . self::CURRENT_VERSION . ($commitShort ? " ($commitShort)" : "") . " tersimpan.";
+                // Badge sidebar harus langsung hilang setelah update berhasil.
+                Cache::forget(self::BADGE_CACHE_KEY);
             }
         } catch (\Throwable $e) {
             $logs[] = "[VERSION ERROR] " . $e->getMessage();

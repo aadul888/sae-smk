@@ -27,6 +27,28 @@ class SidebarRoleAccessTest extends TestCase
         $this->assertStringContainsString(route('dashboard.update.check'), $html);
     }
 
+    public function test_admin_sidebar_shows_update_badge_when_cache_says_pending(): void
+    {
+        \Illuminate\Support\Facades\Cache::put(
+            \App\Services\UpdateService::BADGE_CACHE_KEY,
+            true,
+            now()->addMinutes(5)
+        );
+
+        session(['user' => [
+            'id' => 'admin-sb-test',
+            'pengguna_id' => 'admin-sb-test',
+            'username' => 'admin',
+            'nama' => 'Administrator',
+            'role' => 'admin',
+        ]]);
+
+        $html = view('partials.dash-sidebar')->render();
+
+        // Tanpa atribut hidden = badge terlihat.
+        $this->assertMatchesRegularExpression('/id="saeNavUpdateBadge"(?![^>]*\bhidden\b)/', $html);
+    }
+
     public function test_regular_guru_sidebar_does_not_show_unauthorized_menus(): void
     {
         $sessionUser = [
