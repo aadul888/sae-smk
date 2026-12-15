@@ -3,8 +3,17 @@
  */
 (function () {
     try {
-        var t = localStorage.getItem('sae_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        // Tema otomatis mengikuti waktu (sama dengan public/js/theme-init.js):
+        // terang 06.00–17.59, gelap 18.00–05.59. Pilihan manual dihormati.
+        var stored = localStorage.getItem('sae_theme');
+        var theme;
+        if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+        } else {
+            var hour = new Date().getHours();
+            theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+        }
+        if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
         else document.documentElement.removeAttribute('data-theme');
     } catch (e) {}
 

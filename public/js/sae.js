@@ -16,14 +16,19 @@ document.addEventListener("DOMContentLoaded", () => {
         return el.src;
     };
 
-    const applyTheme = (theme) => {
+    // `mode` = "auto" (mengikuti waktu), "light", atau "dark".
+    const applyTheme = (theme, mode) => {
+        const isLight = theme === "light";
+        const isAuto = mode === "auto";
         const themeToggleBtns = document.querySelectorAll(
             "#themeToggleBtn, .theme-toggle-btn:not(#dropdownThemeToggle)",
         );
         const dropdownToggle = document.getElementById("dropdownThemeToggle");
         const dropdownBadge = document.getElementById("dropdownThemeBadge");
 
-        if (theme === "light") {
+        htmlElement.setAttribute("data-theme-mode", isAuto ? "auto" : theme);
+
+        if (isLight) {
             htmlElement.setAttribute("data-theme", "light");
             themeToggleBtns.forEach((btn) => {
                 btn.innerHTML =
@@ -31,17 +36,12 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (dropdownToggle) {
                 const iconEl = dropdownToggle.querySelector(".theme-icon");
-                const textEl = dropdownToggle.querySelector(".theme-text");
                 if (iconEl)
                     iconEl.className =
                         "fa-solid fa-moon text-primary theme-icon";
-                if (textEl) textEl.textContent = "Mode Gelap";
-                if (dropdownBadge) dropdownBadge.textContent = "Terang";
+                if (dropdownBadge)
+                    dropdownBadge.textContent = isAuto ? "Auto" : "Terang";
             }
-            logos.forEach((logo) => {
-                const src = getLogoSrc("light", logo);
-                if (src) logo.src = src;
-            });
         } else {
             htmlElement.removeAttribute("data-theme");
             themeToggleBtns.forEach((btn) => {
@@ -49,43 +49,82 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (dropdownToggle) {
                 const iconEl = dropdownToggle.querySelector(".theme-icon");
-                const textEl = dropdownToggle.querySelector(".theme-text");
                 if (iconEl)
                     iconEl.className =
                         "fa-solid fa-sun text-warning theme-icon";
-                if (textEl) textEl.textContent = "Mode Terang";
-                if (dropdownBadge) dropdownBadge.textContent = "Gelap";
+                if (dropdownBadge)
+                    dropdownBadge.textContent = isAuto ? "Auto" : "Gelap";
             }
-            logos.forEach((logo) => {
-                const src = getLogoSrc("dark", logo);
-                if (src) logo.src = src;
-            });
         }
-        localStorage.setItem("sae_theme", theme);
+
+        if (dropdownToggle) {
+            const textEl = dropdownToggle.querySelector(".theme-text");
+            const descEl = dropdownToggle.querySelector(".item-desc");
+            if (textEl) textEl.textContent = isLight ? "Mode Gelap" : "Mode Terang";
+            if (descEl)
+                descEl.textContent = isAuto
+                    ? "Otomatis mengikuti waktu"
+                    : "Beralih tema tampilan";
+        }
+
+        themeToggleBtns.forEach((btn) => {
+            btn.setAttribute(
+                "aria-label",
+                isAuto ? "Tema otomatis mengikuti waktu" : "Ganti Tema",
+            );
+            btn.title = isAuto
+                ? "Tema otomatis mengikuti waktu (klik untuk ganti)"
+                : "Ganti Mode Gelap / Terang";
+        });
+
+        logos.forEach((logo) => {
+            const src = getLogoSrc(isLight ? "light" : "dark", logo);
+            if (src) logo.src = src;
+        });
     };
 
-    // Init theme from storage or system preference
-    const savedTheme =
-        localStorage.getItem("sae_theme") ||
-        (window.matchMedia("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark");
-    applyTheme(savedTheme);
+    // Sumber kebenaran tema: public/js/theme-init.js (dimuat di <head>).
+    const themeApi = window.__SAE_THEME__;
+
+    if (themeApi) {
+        applyTheme(themeApi.getTheme(), themeApi.getMode());
+        themeApi.onChange((detail) => applyTheme(detail.theme, detail.mode));
+    } else {
+        // Fallback bila theme-init.js tidak termuat: hitung otomatis dari jam.
+        const hour = new Date().getHours();
+        applyTheme(hour >= 6 && hour < 18 ? "light" : "dark", "auto");
+    }
 
     // Delegated click listener untuk semua tombol theme toggle
     document.addEventListener("click", (e) => {
         const btn = e.target.closest(
             "#themeToggleBtn, #dropdownThemeToggle, .theme-toggle-btn",
         );
-        if (btn) {
-            e.preventDefault();
-            const currentTheme =
+        if (!btn) return;
+        e.preventDefault();
+
+        if (!themeApi) {
+            const current =
                 htmlElement.getAttribute("data-theme") === "light"
                     ? "light"
                     : "dark";
-            const nextTheme = currentTheme === "light" ? "dark" : "light";
-            applyTheme(nextTheme);
+            applyTheme(current === "light" ? "dark" : "light", "light");
+            return;
         }
+
+        const mode = themeApi.getMode();
+        const current = themeApi.getTheme();
+        const next = current === "light" ? "dark" : "light";
+
+        if (mode === "auto") {
+            // Dari mode otomatis: pilih manual kebalikan tema saat ini.
+            themeApi.setMode(next);
+            return;
+        }
+
+        // Klik berikutnya yang hasilnya sama dengan tema otomatis saat ini
+        // mengaktifkan kembali mode "Auto" (dua klik untuk kembali otomatis).
+        themeApi.setMode(next === themeApi.autoTheme() ? "auto" : next);
     });
 
     // Public Mobile Navigation Toggle
