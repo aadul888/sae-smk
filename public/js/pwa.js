@@ -39,8 +39,10 @@
 
     // 1. Sinkronisasi Warna Theme-Color & Ikon PWA Standar Universal
     function syncThemeColor() {
+        // Warna theme-color mengikuti tema aktif (diatur public/js/theme-init.js).
+        // Fallback ke putih hanya bila theme-init.js tidak tersedia.
         const metaThemeColor = document.getElementById('pwaThemeColorMeta');
-        if (metaThemeColor) {
+        if (metaThemeColor && !window.__SAE_THEME__) {
             metaThemeColor.setAttribute('content', '#FFFFFF');
         }
 

@@ -16,6 +16,7 @@
     var KEY = "sae_theme";
     var LIGHT_START_HOUR = 6; // 06:00 mulai tema terang
     var LIGHT_END_HOUR = 18; // 18:00 mulai tema gelap
+    var THEME_COLORS = { light: "#FFFFFF", dark: "#0b0f19" };
     var root = document.documentElement;
     var listeners = [];
     var timer = null;
@@ -50,10 +51,22 @@
     var currentMode = readMode();
     var currentTheme = resolve(currentMode);
 
+    // Meta theme-color ada di <head> setelah skrip ini; perbarui saat sudah tersedia.
+    function paintMetaColor() {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.setAttribute(
+                "content",
+                THEME_COLORS[currentTheme] || THEME_COLORS.dark,
+            );
+        }
+    }
+
     function paint(theme) {
         if (theme === "light") root.setAttribute("data-theme", "light");
         else root.removeAttribute("data-theme");
         root.setAttribute("data-theme-mode", currentMode);
+        paintMetaColor();
     }
 
     function emit() {
@@ -124,6 +137,12 @@
 
     paint(currentTheme);
     scheduleNextChange();
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", paintMetaColor);
+    } else {
+        paintMetaColor();
+    }
 
     // Perangkat bisa tidur melewati batas waktu; periksa lagi saat tab aktif.
     document.addEventListener("visibilitychange", function () {
