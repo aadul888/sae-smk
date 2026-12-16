@@ -470,6 +470,36 @@ class AnalisisPembelajaranTest extends TestCase
             ->assertSee('data-jurusan="Jurusan QJ"', false);
     }
 
+    public function test_auto_generate_jadwal_memakai_sumber_analisis(): void
+    {
+        $session = $this->withSession($this->adminSession());
+
+        $rombelId = $this->buatRombel('QA ANL AUTO ' . substr(uniqid(), -4));
+        $ptkId = $this->buatGuru('Guru QA Auto Analisis ' . substr(uniqid(), -4));
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
+            'rombongan_belajar_id' => $rombelId,
+            'mata_pelajaran_id'    => 'QAANL',
+            'nama_mata_pelajaran'  => 'Mapel QA Analisis',
+            'ptk_id'               => $ptkId,
+            'jam'                  => 2,
+        ])->assertOk();
+
+        $res = (new \App\Services\AutoSchedulerService())->generate([
+            'clear_existing'        => true,
+            'sumber'                => 'analisis',
+            'rombongan_belajar_ids' => [$rombelId],
+            'max_jp_per_sesi'       => 2,
+        ]);
+
+        $this->assertTrue($res['success'] ?? false);
+        $this->assertSame(2, (int) ($res['total_jp'] ?? 0));
+        $this->assertGreaterThan(0, DB::table('jadwal_kbm')
+            ->where('rombongan_belajar_id', $rombelId)
+            ->where('pembelajaran_id', 'like', 'ANL-%')
+            ->count());
+    }
+
     public function test_mapel_dapodik_tidak_otomatis_masuk_referensi(): void
     {
         $rombelId = $this->buatRombel('QA AUTO ' . substr(uniqid(), -4));

@@ -423,6 +423,7 @@ class JadwalKbmController extends Controller
 
         $options = [
             'clear_existing'        => $request->boolean('clear_existing', true),
+            'sumber'                => \App\Support\PembelajaranSumber::normalisasi($request->input('sumber')),
             'tingkat'               => $request->input('tingkat') ?: null,
             'tingkat_aktif'         => $request->input('tingkat_aktif', []),
             'rombongan_belajar_ids' => $request->input('rombongan_belajar_ids', []),

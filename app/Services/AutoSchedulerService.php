@@ -87,6 +87,7 @@ class AutoSchedulerService
     private function executeGenerationAttempt(array $options, ?int $seed = null): array
     {
         $clearExisting = $options['clear_existing'] ?? true;
+        $sumberPembelajaran = \App\Support\PembelajaranSumber::normalisasi($options['sumber'] ?? null);
         $targetRombelIds = $options['rombongan_belajar_ids'] ?? [];
         $tingkat = $options['tingkat'] ?? null;
         $maxJpPerSession = (int) ($options['max_jp_per_sesi'] ?? 3);
@@ -259,7 +260,8 @@ class AutoSchedulerService
                 $pembiasaanJamKe,
                 $strictValidation,
                 $pengaturan,
-                $seed
+                $seed,
+                $sumberPembelajaran
             ) {
             // Jika Fresh Start, hapus jadwal eksisting pada rombel terpilih dan mapel pilihan terafiliasi (pertahankan kegiatan rutin)
             if ($clearExisting) {
@@ -337,20 +339,40 @@ class AutoSchedulerService
                 }
             }
 
-            // 2. Ambil data Pembelajaran Dapodik untuk rombel reguler dan mapel pilihan terafiliasi
-            $rawPembelajaranList = DB::table('pembelajaran as p')
-                ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
-                ->whereIn('p.rombongan_belajar_id', $allFetchRombelIds)
-                ->select(
-                    'p.pembelajaran_id',
-                    'p.rombongan_belajar_id',
-                    'p.mata_pelajaran_id',
-                    DB::raw('COALESCE(p.nama_mata_pelajaran, p.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
-                    'p.jam_mengajar_per_minggu',
-                    'p.ptk_id',
-                    'g.nama as nama_guru'
-                )
-                ->get();
+            // 2. Ambil data pembelajaran sesuai sumber:
+            //    - dapodik : tabel `pembelajaran` (+ mapel pilihan terafiliasi)
+            //    - analisis: rencana manual di `pembelajaran_analisis` (menu Analisis Pembelajaran)
+            if ($sumberPembelajaran === \App\Support\PembelajaranSumber::ANALISIS) {
+                $rawPembelajaranList = DB::table('pembelajaran_analisis as p')
+                    ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
+                    ->whereIn('p.rombongan_belajar_id', $selectedRombelIds)
+                    ->whereNotNull('p.ptk_id')
+                    ->where('p.jam_mengajar_per_minggu', '>', 0)
+                    ->select(
+                        DB::raw("CONCAT('" . \App\Support\PembelajaranSumber::PREFIX . "', p.id) as pembelajaran_id"),
+                        'p.rombongan_belajar_id',
+                        'p.mata_pelajaran_id',
+                        DB::raw('p.nama_mata_pelajaran as nama_mata_pelajaran'),
+                        'p.jam_mengajar_per_minggu',
+                        'p.ptk_id',
+                        'g.nama as nama_guru'
+                    )
+                    ->get();
+            } else {
+                $rawPembelajaranList = DB::table('pembelajaran as p')
+                    ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
+                    ->whereIn('p.rombongan_belajar_id', $allFetchRombelIds)
+                    ->select(
+                        'p.pembelajaran_id',
+                        'p.rombongan_belajar_id',
+                        'p.mata_pelajaran_id',
+                        DB::raw('COALESCE(p.nama_mata_pelajaran, p.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
+                        'p.jam_mengajar_per_minggu',
+                        'p.ptk_id',
+                        'g.nama as nama_guru'
+                    )
+                    ->get();
+            }
 
             $pembelajaranList = [];
             $rombelRequiredJjm = [];

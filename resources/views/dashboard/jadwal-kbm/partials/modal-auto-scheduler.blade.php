@@ -482,6 +482,22 @@
                                 style="font-weight: 700; font-size: var(--text-base, 0.875rem); color: var(--text-color); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                                 <i class="fas fa-sliders text-success"></i> Opsi Eksekusi Auto-Scheduler
                             </div>
+                            <div style="margin-bottom: 12px;">
+                                <label for="selectSumberPembelajaran"
+                                    style="font-size: var(--text-xs, 0.75rem); font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">
+                                    Sumber Data Pembelajaran:
+                                </label>
+                                <select name="sumber" id="selectSumberPembelajaran" class="form-control"
+                                    style="width: 100%; padding: 7px 10px; font-size: var(--text-sm, 0.8125rem); border: 1px solid var(--border-color); border-radius: var(--radius-sm, 6px); background: var(--bg-card); color: var(--text-color);">
+                                    <option value="dapodik" selected>Dapodik (data pembelajaran resmi)</option>
+                                    <option value="analisis">Analisis Pembelajaran (rencana manual SAE)</option>
+                                </select>
+                                <small style="display: block; color: var(--text-muted); font-size: var(--text-xs, 0.75rem); margin-top: 4px; line-height: 1.35;">
+                                    Pilih <strong>Analisis Pembelajaran</strong> untuk memakai mapel, guru, dan jam dari
+                                    menu <em>Analisis Pembelajaran → Input Analisis</em>. Pastikan jam tiap rombel sudah diisi.
+                                </small>
+                            </div>
+
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
                                 <div>
                                     <label
