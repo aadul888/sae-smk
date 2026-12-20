@@ -31,12 +31,21 @@
                 'ditolak' => 'badge-danger',
             ][$statusVerifikasi] ?? 'badge-outline';
 
+        $metodeTersedia = $metodeTersedia ?? [];
+        $metodeLabels = !empty($metodeTersedia)
+            ? implode(' / ', array_values($metodeTersedia))
+            : 'Belum ada metode pembayaran';
+        $adaQris = array_key_exists('qris', $metodeTersedia);
+        $adaTransfer = array_key_exists('transfer', $metodeTersedia);
+
         $alasanTidakBoleh = '';
         if (!$bolehAjukan) {
             if ($statusVerifikasi === 'menunggu') {
                 $alasanTidakBoleh = 'Bukti pembayaran sedang menunggu verifikasi admin.';
             } elseif ($requestAktif) {
                 $alasanTidakBoleh = 'Masih ada pengajuan yang sedang diproses admin.';
+            } elseif (empty($metodeTersedia)) {
+                $alasanTidakBoleh = 'Belum ada metode pembayaran yang tersedia. Hubungi admin sekolah.';
             }
         }
 
@@ -543,7 +552,7 @@
                 <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
                     <div>
                         <h3 class="kp-section-title"><i class="fas fa-circle-question text-primary"></i> Panduan Pembayaran &amp; Pengajuan</h3>
-                        <div class="kp-subtext">Pembayaran kartu pelajar melalui portal hanya QRIS atau E-Wallet (tanpa tunai).</div>
+                        <div class="kp-subtext">Pembayaran kartu pelajar melalui portal dapat dilakukan via QRIS atau Transfer Bank / E-Wallet sesuai yang tersedia.</div>
                     </div>
                 </div>
             </div>
@@ -558,15 +567,24 @@
                 </div>
                 <div class="kp-info-box">
                     <div class="kp-info-label">Metode Pembayaran Portal</div>
-                    <div class="kp-info-value">QRIS &amp; E-Wallet</div>
-                    <div class="kp-info-desc">Tidak menerima pembayaran tunai melalui portal.</div>
+                    <div class="kp-info-value">{{ $metodeLabels }}</div>
+                    <div class="kp-info-desc">Pilih salah satu metode yang tersedia. Tidak menerima pembayaran tunai melalui portal.</div>
                 </div>
+                @if ($adaTransfer)
+                    <div class="kp-info-box">
+                        <div class="kp-info-label">Transfer Bank / E-Wallet</div>
+                        <div class="kp-info-value">
+                            {{ $settings->bank_nama ?: '-' }} &bull; {{ $settings->bank_rekening ?: '-' }}
+                        </div>
+                        <div class="kp-info-desc">Atas nama: {{ $settings->bank_atas_nama ?: '-' }}</div>
+                    </div>
+                @endif
                 <div class="kp-info-box">
                     <div class="kp-info-label">Instruksi Pembayaran</div>
                     <div class="kp-info-desc" style="font-size: var(--text-sm, 0.8125rem);">
-                        {{ $settings->instruksi_pembayaran ?: 'Silakan lakukan pembayaran via QRIS atau e-wallet resmi sekolah.' }}
+                        {{ $settings->instruksi_pembayaran ?: 'Silakan lakukan pembayaran melalui metode yang tersedia di portal.' }}
                     </div>
-                    @if ($settings->qris_image_url)
+                    @if ($adaQris && $settings->qris_image_url)
                         <img src="{{ $settings->qris_image_url }}" alt="QRIS resmi sekolah" class="kp-qris-img">
                     @endif
                 </div>
@@ -577,7 +595,7 @@
                 <ol class="kp-step-list">
                     <li>Pastikan data foto resmi sudah tersedia. Jika belum ada, unggah foto saat mengajukan request.</li>
                     <li>Pilih jenis pengajuan (cetak kartu baru / ganti kartu penuh / cetak ulang stiker).</li>
-                    <li>Lakukan pembayaran melalui QRIS atau e-wallet, lalu unggah bukti pembayaran (JPG, PNG, WEBP, PDF maks. 4 MB).</li>
+                    <li>Lakukan pembayaran melalui QRIS atau Transfer Bank / E-Wallet yang tersedia, lalu unggah bukti pembayaran (JPG, PNG, WEBP, PDF maks. 4 MB).</li>
                     <li>Admin akan memverifikasi bukti pembayaran dan foto usulan (bila ada) sebelum proses cetak.</li>
                     <li>Pantau status pada tab Status &amp; Pengajuan serta Riwayat Request.</li>
                 </ol>
@@ -611,12 +629,27 @@
 
                 <div class="kp-payment-box">
                     <strong>Biaya: Rp {{ number_format((int) $settings->biaya_standar, 0, ',', '.') }}</strong>
-                    <div>Pembayaran hanya melalui <strong>QRIS</strong> atau <strong>E-Wallet</strong>. Tidak ada
-                        pembayaran tunai melalui portal.</div>
-                    @if ($settings->qris_image_url)
-                        <div id="kpQrisBox">
-                            <img src="{{ $settings->qris_image_url }}" alt="QRIS resmi sekolah" class="kp-qris-img">
+                    @if (empty($metodeTersedia))
+                        <div style="color: var(--danger, #ef4444); font-weight: 700; margin-top: 4px;">
+                            Belum ada metode pembayaran yang tersedia. Silakan hubungi admin sekolah.
                         </div>
+                    @else
+                        <div>Pilih salah satu metode: <strong>{{ $metodeLabels }}</strong>. Tidak ada pembayaran tunai
+                            melalui portal.</div>
+                        @if ($adaQris && $settings->qris_image_url)
+                            <div id="kpQrisBox">
+                                <img src="{{ $settings->qris_image_url }}" alt="QRIS resmi sekolah" class="kp-qris-img">
+                            </div>
+                        @endif
+                        @if ($adaTransfer)
+                            <div id="kpBankBox" class="kp-hidden">
+                                <div class="kp-info-value" style="margin-top: 8px;">
+                                    {{ $settings->bank_nama ?: '-' }} &bull; {{ $settings->bank_rekening ?: '-' }}
+                                </div>
+                                <div class="kp-info-desc">Atas nama: {{ $settings->bank_atas_nama ?: '-' }}</div>
+                                <div class="kp-info-desc">Transfer sesuai nominal, lalu unggah bukti pembayaran.</div>
+                            </div>
+                        @endif
                     @endif
                 </div>
 
@@ -636,9 +669,13 @@
                     <div>
                         <label class="kp-label" for="kpMetodePembayaran">Metode Pembayaran <span
                                 class="kp-required">*</span></label>
-                        <select name="metode_pembayaran" id="kpMetodePembayaran" required class="kp-select">
-                            <option value="qris">QRIS</option>
-                            <option value="ewallet">E-Wallet (DANA / OVO / GoPay / ShopeePay)</option>
+                        <select name="metode_pembayaran" id="kpMetodePembayaran" required class="kp-select"
+                            @if (empty($metodeTersedia)) disabled @endif>
+                            @forelse ($metodeTersedia as $mKey => $mLabel)
+                                <option value="{{ $mKey }}">{{ $mLabel }}</option>
+                            @empty
+                                <option value="">Belum ada metode pembayaran</option>
+                            @endforelse
                         </select>
                     </div>
                 </div>
@@ -646,8 +683,8 @@
                 <div class="kp-form-field">
                     <label class="kp-label" for="kpMetodeDetail">Detail Metode Pembayaran</label>
                     <input type="text" name="metode_detail" id="kpMetodeDetail" maxlength="100"
-                        class="kp-input" placeholder="Contoh: QRIS BJB / DANA 08xxxxxxxxxx">
-                    <span class="kp-help">Opsional. Sebutkan jenis QRIS atau nama e-wallet yang digunakan.</span>
+                        class="kp-input" placeholder="Contoh: QRIS BJB / BNI a.n. sekolah">
+                    <span class="kp-help">Opsional. Sebutkan jenis QRIS, bank, atau e-wallet yang digunakan.</span>
                 </div>
 
                 <div class="kp-form-field">

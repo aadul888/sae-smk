@@ -25,8 +25,8 @@ use Throwable;
 class KartuPelajarPesertaDidikService
 {
     public const METODE_PORTAL = [
-        'qris'    => 'QRIS',
-        'ewallet' => 'E-Wallet',
+        'qris'     => 'QRIS',
+        'transfer' => 'Transfer Bank / E-Wallet',
     ];
 
     public const BUKTI_DIR = 'kartu-pelajar/bukti';
@@ -35,6 +35,31 @@ class KartuPelajarPesertaDidikService
     public function __construct(
         protected ImageOptimizerService $optimizer
     ) {}
+
+    /**
+     * Metode pembayaran portal yang tersedia sesuai pengaturan sekolah.
+     * QRIS tampil bila gambar QRIS tersedia; transfer bank/e-wallet tampil bila
+     * data rekening bank sudah lengkap diisi admin.
+     */
+    public function getMetodeTersedia(?KartuPelajarPengaturan $settings = null): array
+    {
+        $settings = $settings ?: KartuPelajarPengaturan::getSettings();
+        $methods = [];
+
+        if (!empty($settings->qris_image_path)) {
+            $methods['qris'] = self::METODE_PORTAL['qris'];
+        }
+
+        $bankLengkap = !empty(trim((string) $settings->bank_nama))
+            && !empty(trim((string) $settings->bank_rekening))
+            && !empty(trim((string) $settings->bank_atas_nama));
+
+        if ($bankLengkap) {
+            $methods['transfer'] = self::METODE_PORTAL['transfer'];
+        }
+
+        return $methods;
+    }
 
     /**
      * Data halaman portal kartu pelajar untuk satu peserta didik.
@@ -116,8 +141,10 @@ class KartuPelajarPesertaDidikService
             ? asset('storage/' . ltrim($fotoUsulanPending->foto_usulan_path, '/'))
             : null;
 
+        $metodeTersedia = $this->getMetodeTersedia($settings);
+
         $punyaFotoResmi = !empty($fotoPath);
-        $bolehAjukan = !$requestAktif && $statusVerifikasi !== 'menunggu';
+        $bolehAjukan = !$requestAktif && $statusVerifikasi !== 'menunggu' && !empty($metodeTersedia);
 
         return [
             'siswa'                 => $siswa,
@@ -146,6 +173,7 @@ class KartuPelajarPesertaDidikService
             'requestAktif'          => $requestAktif,
             'bolehAjukan'           => $bolehAjukan,
             'metodePortal'          => self::METODE_PORTAL,
+            'metodeTersedia'        => $metodeTersedia,
         ];
     }
 
@@ -162,10 +190,14 @@ class KartuPelajarPesertaDidikService
         $fotoFile = $request->file('foto');
         $buktiFile = $request->file('bukti_pembayaran');
 
-        if (!in_array($data['metode_pembayaran'] ?? '', array_keys(self::METODE_PORTAL), true)) {
+        $settings = KartuPelajarPengaturan::getSettings();
+        $metodeTersedia = $this->getMetodeTersedia($settings);
+        $metodeDipilih = $data['metode_pembayaran'] ?? '';
+
+        if (!array_key_exists($metodeDipilih, $metodeTersedia)) {
             return [
                 'success'     => false,
-                'message'     => 'Pembayaran portal hanya melalui QRIS atau E-Wallet (tanpa tunai).',
+                'message'     => 'Metode pembayaran yang dipilih tidak tersedia. Silakan pilih metode yang tersedia.',
                 'status_code' => 422,
             ];
         }
@@ -173,7 +205,7 @@ class KartuPelajarPesertaDidikService
         if (!$buktiFile instanceof UploadedFile) {
             return [
                 'success'     => false,
-                'message'     => 'Bukti pembayaran QRIS / e-wallet wajib diunggah.',
+                'message'     => 'Bukti pembayaran QRIS / transfer bank / e-wallet wajib diunggah.',
                 'status_code' => 422,
             ];
         }
@@ -208,7 +240,6 @@ class KartuPelajarPesertaDidikService
             ];
         }
 
-        $settings = KartuPelajarPengaturan::getSettings();
         $prefix = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($siswa->nisn ?: $pdId)) ?: 'siswa';
 
         $buktiRel = null;

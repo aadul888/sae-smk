@@ -96,6 +96,12 @@ class KartuPelajarPesertaDidikTest extends TestCase
     {
         KartuPelajarRequest::where('peserta_didik_id', $pdId)->delete();
         KartuPelajarPembayaran::where('peserta_didik_id', $pdId)->delete();
+        DB::table('kartu_pelajar_pengaturan')->update([
+            'bank_nama'        => 'Bank BJB',
+            'bank_rekening'    => '0123456789',
+            'bank_atas_nama'   => 'SMK Uji',
+            'qris_image_path'  => null,
+        ]);
     }
 
     public function test_permission_dictionary_and_role_matrix_for_portal_card(): void
@@ -134,6 +140,33 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $res->assertSee('dash-stat-grid', false);
         $res->assertSee('periode-nav-wrapper', false);
         $res->assertSee('kartu-pelajar-peserta-didik.js', false);
+        $res->assertSee('Transfer Bank / E-Wallet');
+        $res->assertDontSee('<option value="qris">QRIS</option>', false);
+
+        // Bila QRIS tersedia, peserta didik dapat memilih QRIS atau Transfer Bank / E-Wallet
+        DB::table('kartu_pelajar_pengaturan')->update(['qris_image_path' => 'qris_kartu/uji.png']);
+        $resBoth = $this->withSession($this->sessionPesertaDidik($pd))
+            ->get(route('dashboard.peserta-didik.kartu-pelajar.index'));
+        $resBoth->assertOk();
+        $resBoth->assertSee('<option value="qris">QRIS</option>', false);
+        $resBoth->assertSee('<option value="transfer">Transfer Bank / E-Wallet</option>', false);
+    }
+
+    public function test_portal_rejects_unavailable_payment_method(): void
+    {
+        $pd = $this->firstSiswa();
+        $this->resetStateForStudent($pd->peserta_didik_id);
+
+        $res = $this->withSession($this->sessionPesertaDidik($pd))
+            ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
+                'jenis_request'     => 'cetak_baru',
+                'metode_pembayaran' => 'qris',
+                'bukti_pembayaran'  => UploadedFile::fake()->image('bukti.jpg', 400, 300),
+                'foto'              => UploadedFile::fake()->image('foto.jpg', 300, 400),
+            ], ['Accept' => 'application/json']);
+
+        $res->assertStatus(422);
+        $this->assertStringContainsString('tidak tersedia', (string) $res->json('message'));
     }
 
     public function test_portal_rejects_cash_payment_method(): void
@@ -164,7 +197,7 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $res = $this->withSession($this->sessionPesertaDidik($pd))
             ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
                 'jenis_request'     => 'cetak_baru',
-                'metode_pembayaran' => 'qris',
+                'metode_pembayaran' => 'transfer',
                 'bukti_pembayaran'  => UploadedFile::fake()->image('bukti.jpg', 400, 300),
             ], ['Accept' => 'application/json']);
 
@@ -186,8 +219,8 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $res = $this->withSession($this->sessionPesertaDidik($pd))
             ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
                 'jenis_request'     => 'cetak_baru',
-                'metode_pembayaran' => 'ewallet',
-                'metode_detail'     => 'DANA 08123456789',
+                'metode_pembayaran' => 'transfer',
+                'metode_detail'     => 'BNI a.n. sekolah',
                 'alasan'            => 'Kartu hilang',
                 'bukti_pembayaran'  => UploadedFile::fake()->image('bukti.jpg', 400, 300),
                 'foto'              => UploadedFile::fake()->image('foto.jpg', 300, 400),
@@ -206,8 +239,8 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $pay = KartuPelajarPembayaran::where('peserta_didik_id', $pd->peserta_didik_id)->firstOrFail();
         $this->assertSame('belum_bayar', $pay->status_pembayaran);
         $this->assertSame('menunggu', $pay->status_verifikasi_pembayaran);
-        $this->assertSame('ewallet', $pay->metode_pembayaran);
-        $this->assertSame('DANA 08123456789', $pay->metode_detail);
+        $this->assertSame('transfer', $pay->metode_pembayaran);
+        $this->assertSame('BNI a.n. sekolah', $pay->metode_detail);
         $this->assertNotEmpty($pay->bukti_pembayaran_path);
 
         // Request ganda saat masih aktif harus ditolak

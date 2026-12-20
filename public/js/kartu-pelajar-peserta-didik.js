@@ -82,20 +82,27 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Tampilkan/sembunyikan gambar QRIS sesuai metode pembayaran
+    // Tampilkan/sembunyikan info QRIS atau rekening bank sesuai metode pembayaran
     var metodeSelect = document.getElementById('kpMetodePembayaran');
     var qrisBox = document.getElementById('kpQrisBox');
+    var bankBox = document.getElementById('kpBankBox');
     var metodeDetail = document.getElementById('kpMetodeDetail');
     function syncMetode() {
         if (!metodeSelect) return;
         var isQris = metodeSelect.value === 'qris';
+        var isTransfer = metodeSelect.value === 'transfer';
         if (qrisBox) {
             qrisBox.classList.toggle('kp-hidden', !isQris);
+        }
+        if (bankBox) {
+            bankBox.classList.toggle('kp-hidden', !isTransfer);
         }
         if (metodeDetail) {
             metodeDetail.setAttribute(
                 'placeholder',
-                isQris ? 'Contoh: QRIS BJB / QRIS sekolah' : 'Contoh: DANA / OVO / GoPay / ShopeePay'
+                isQris
+                    ? 'Contoh: QRIS BJB / QRIS sekolah'
+                    : 'Contoh: BNI a.n. sekolah / DANA 08xxxxxxxxxx'
             );
         }
     }

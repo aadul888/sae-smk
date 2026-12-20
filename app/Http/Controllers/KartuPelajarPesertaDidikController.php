@@ -113,7 +113,7 @@ class KartuPelajarPesertaDidikController extends Controller
 
         $validated = $request->validate([
             'jenis_request'     => 'required|in:' . implode(',', array_keys(KartuPelajarRequest::JENIS)),
-            'metode_pembayaran' => 'required|in:qris,ewallet',
+            'metode_pembayaran' => 'required|in:qris,transfer,ewallet',
             'metode_detail'     => 'nullable|string|max:100',
             'alasan'            => 'nullable|string|max:500',
             'bukti_pembayaran'  => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
@@ -122,7 +122,7 @@ class KartuPelajarPesertaDidikController extends Controller
             'jenis_request.required'     => 'Jenis pengajuan wajib dipilih.',
             'jenis_request.in'           => 'Jenis pengajuan tidak valid.',
             'metode_pembayaran.required' => 'Metode pembayaran wajib dipilih.',
-            'metode_pembayaran.in'       => 'Metode pembayaran portal hanya QRIS atau E-Wallet (tanpa tunai).',
+            'metode_pembayaran.in'       => 'Metode pembayaran portal hanya QRIS atau Transfer Bank / E-Wallet.',
             'alasan.max'                 => 'Alasan maksimal 500 karakter.',
             'bukti_pembayaran.required'  => 'Bukti pembayaran wajib diunggah.',
             'bukti_pembayaran.file'      => 'Bukti pembayaran tidak valid.',
