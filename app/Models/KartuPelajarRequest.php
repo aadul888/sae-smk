@@ -19,10 +19,29 @@ class KartuPelajarRequest extends Model
         'catatan_admin',
         'diminta_oleh',
         'selesai_at',
+        'sumber_request',
+        'foto_usulan_path',
+        'foto_usulan_status',
+        'foto_usulan_catatan',
+        'foto_usulan_diverifikasi_oleh',
+        'foto_usulan_diverifikasi_at',
     ];
 
     protected $casts = [
-        'selesai_at' => 'datetime',
+        'selesai_at'                   => 'datetime',
+        'foto_usulan_diverifikasi_at'  => 'datetime',
+    ];
+
+    public const SUMBER_REQUEST = [
+        'admin'  => 'Admin / Operator',
+        'portal' => 'Portal Peserta Didik',
+    ];
+
+    public const FOTO_USULAN_STATUS = [
+        'tidak_ada' => 'Tanpa Foto Usulan',
+        'menunggu'  => 'Menunggu Verifikasi Admin',
+        'disetujui' => 'Disetujui',
+        'ditolak'   => 'Ditolak',
     ];
 
     public const JENIS = [

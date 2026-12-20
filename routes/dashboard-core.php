@@ -507,6 +507,10 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::post('/peserta-didik/izin', [\App\Http\Controllers\PesertaDidikIzinController::class, 'store'])->name('peserta-didik.izin.store')->middleware('permission:menu_surat_izin_pd,create');
     Route::delete('/peserta-didik/izin/{id}', [\App\Http\Controllers\PesertaDidikIzinController::class, 'destroy'])->name('peserta-didik.izin.destroy')->middleware('permission:menu_surat_izin_pd,delete');
 
+    // Portal Peserta Didik — Modul Kartu Pelajar Digital (Request Cetak, Pembayaran QRIS/E-Wallet & Garansi)
+    Route::get('/peserta-didik/kartu-pelajar', [\App\Http\Controllers\KartuPelajarPesertaDidikController::class, 'index'])->name('peserta-didik.kartu-pelajar.index')->middleware('permission:menu_kartu_pelajar_pd,read');
+    Route::post('/peserta-didik/kartu-pelajar', [\App\Http\Controllers\KartuPelajarPesertaDidikController::class, 'store'])->name('peserta-didik.kartu-pelajar.store')->middleware('permission:menu_kartu_pelajar_pd,create');
+
     // Portal Peserta Didik — Modul Riwayat Presensi & Cetak Laporan (Bulan, Semester, Tahun)
     Route::get('/peserta-didik/presensi', [\App\Http\Controllers\PesertaDidikPresensiController::class, 'index'])->name('peserta-didik.presensi.index')->middleware('permission:menu_riwayat_rfid,read');
     Route::get('/peserta-didik/presensi/cetak', [\App\Http\Controllers\PesertaDidikPresensiController::class, 'cetak'])->name('peserta-didik.presensi.cetak')->middleware('permission:menu_riwayat_rfid,read');
@@ -663,6 +667,8 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/kartu-pelajar/qrcode-svg/{nisn}', [\App\Http\Controllers\KartuPelajarController::class, 'downloadQrSvg'])->name('kartu-pelajar.qrcode-svg');
     Route::post('/kartu-pelajar/pengaturan', [\App\Http\Controllers\KartuPelajarController::class, 'updatePengaturan'])->name('kartu-pelajar.pengaturan');
     Route::post('/kartu-pelajar/klaim-garansi', [\App\Http\Controllers\KartuPelajarController::class, 'klaimGaransi'])->name('kartu-pelajar.klaim-garansi');
+    Route::post('/kartu-pelajar/verifikasi-pembayaran/{pesertaDidikId}', [\App\Http\Controllers\KartuPelajarController::class, 'verifikasiPembayaranPortal'])->name('kartu-pelajar.verifikasi-pembayaran');
+    Route::post('/kartu-pelajar/verifikasi-foto/{requestId}', [\App\Http\Controllers\KartuPelajarController::class, 'verifikasiFotoUsulan'])->name('kartu-pelajar.verifikasi-foto');
     Route::post('/kartu-pelajar/pengeluaran', [\App\Http\Controllers\KartuPelajarController::class, 'storePengeluaran'])->name('kartu-pelajar.store-pengeluaran');
     Route::match(['post', 'put', 'patch'], '/kartu-pelajar/pengeluaran/{id}', [\App\Http\Controllers\KartuPelajarController::class, 'updatePengeluaran'])->name('kartu-pelajar.update-pengeluaran');
     Route::match(['post', 'delete'], '/kartu-pelajar/pengeluaran/{id}/delete', [\App\Http\Controllers\KartuPelajarController::class, 'destroyPengeluaran'])->name('kartu-pelajar.destroy-pengeluaran');

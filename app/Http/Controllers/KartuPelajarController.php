@@ -6,6 +6,7 @@ use App\Models\KartuPelajarRequest;
 use App\Models\RolePermission;
 use App\Services\KartuPelajarKeuanganService;
 use App\Services\KartuPelajarManageService;
+use App\Services\KartuPelajarPesertaDidikService;
 use App\Services\KartuPelajarPrintService;
 use App\Services\QrCodeService;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,8 @@ class KartuPelajarController extends Controller
     public function __construct(
         protected KartuPelajarManageService $manageService,
         protected KartuPelajarPrintService $printService,
-        protected KartuPelajarKeuanganService $keuanganService
+        protected KartuPelajarKeuanganService $keuanganService,
+        protected KartuPelajarPesertaDidikService $portalService
     ) {}
 
     /**
@@ -807,5 +809,59 @@ class KartuPelajarController extends Controller
         $data = $this->keuanganService->getPengambilanData($request, $sekolahInfo);
 
         return view('kartu-pelajar.cetak-pengambilan', $data);
+    }
+
+    /**
+     * Verifikasi bukti pembayaran portal (QRIS / E-Wallet) oleh admin.
+     */
+    public function verifikasiPembayaranPortal(Request $request, string $pesertaDidikId): JsonResponse
+    {
+        if (!$this->canKartuPelajar('update')) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'keputusan' => 'required|in:disetujui,ditolak',
+            'catatan'   => 'nullable|string|max:500',
+        ], [
+            'keputusan.required' => 'Keputusan verifikasi wajib dipilih.',
+            'keputusan.in'       => 'Keputusan verifikasi tidak valid.',
+        ]);
+
+        $res = $this->portalService->verifikasiPembayaran(
+            $pesertaDidikId,
+            $validated['keputusan'],
+            $validated['catatan'] ?? null,
+            session('user')
+        );
+
+        return response()->json($res, ($res['success'] ?? false) ? 200 : ($res['status_code'] ?? 422));
+    }
+
+    /**
+     * Verifikasi foto usulan portal peserta didik oleh admin.
+     */
+    public function verifikasiFotoUsulan(Request $request, int $requestId): JsonResponse
+    {
+        if (!$this->canKartuPelajar('update')) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'keputusan' => 'required|in:disetujui,ditolak',
+            'catatan'   => 'nullable|string|max:500',
+        ], [
+            'keputusan.required' => 'Keputusan verifikasi wajib dipilih.',
+            'keputusan.in'       => 'Keputusan verifikasi tidak valid.',
+        ]);
+
+        $res = $this->portalService->verifikasiFotoUsulan(
+            $requestId,
+            $validated['keputusan'],
+            $validated['catatan'] ?? null,
+            session('user')
+        );
+
+        return response()->json($res, ($res['success'] ?? false) ? 200 : ($res['status_code'] ?? 422));
     }
 }

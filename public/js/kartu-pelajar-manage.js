@@ -646,6 +646,106 @@ document.addEventListener("DOMContentLoaded", function () {
         updateTemplateWaPreview();
     }
 
+    // =========================================================================
+    // 8. Verifikasi Bukti Pembayaran & Foto Usulan Portal Peserta Didik
+    //    (Delegated handler, tombol data-url + data-keputusan)
+    // =========================================================================
+    document.addEventListener("click", async function (e) {
+        var btnPay = e.target.closest(".js-kp-verif-pembayaran");
+        var btnFoto = e.target.closest(".js-kp-verif-foto");
+        var btn = btnPay || btnFoto;
+        if (!btn) return;
+
+        e.preventDefault();
+        var url = btn.getAttribute("data-url");
+        var keputusan = btn.getAttribute("data-keputusan") || "disetujui";
+        if (!url) return;
+
+        var isFoto = !!btnFoto;
+        var isSetuju = keputusan === "disetujui";
+        var title = isFoto
+            ? (isSetuju ? "Setujui Foto Usulan?" : "Tolak Foto Usulan?")
+            : (isSetuju ? "Setujui Bukti Pembayaran?" : "Tolak Bukti Pembayaran?");
+        var text = isFoto
+            ? (isSetuju
+                ? "Foto usulan akan dijadikan foto resmi peserta didik."
+                : "Foto usulan ditolak dan foto resmi tidak berubah.")
+            : (isSetuju
+                ? "Status pembayaran peserta didik akan menjadi LUNAS."
+                : "Bukti pembayaran ditolak. Request terkait akan ditolak.");
+        var confirmBtn = isSetuju ? "Ya, Setujui" : "Ya, Tolak";
+        var confirmColor = isSetuju ? "#10b981" : "#ef4444";
+
+        try {
+            var confirmResult = await Swal.fire({
+                icon: "warning",
+                title: title,
+                text: text,
+                input: "textarea",
+                inputLabel: "Catatan Admin (opsional)",
+                inputPlaceholder: "Tulis catatan verifikasi...",
+                inputAttributes: { maxlength: 500 },
+                showCancelButton: true,
+                confirmButtonText: confirmBtn,
+                cancelButtonText: "Batal",
+                confirmButtonColor: confirmColor,
+                reverseButtons: true,
+            });
+            if (!confirmResult.isConfirmed) return;
+
+            var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            var csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
+
+            btn.disabled = true;
+            var res = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken,
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: JSON.stringify({
+                    keputusan: keputusan,
+                    catatan: confirmResult.value || null,
+                }),
+            });
+
+            var data = {};
+            try {
+                data = await res.json();
+            } catch (parseErr) {
+                data = {};
+            }
+
+            if (res.ok && data.success) {
+                if (window.SAE && typeof window.SAE.toast === "function") {
+                    window.SAE.toast(data.message || "Verifikasi berhasil disimpan.", "success");
+                }
+                if (isFoto && isSetuju && typeof window.refreshLiveTable === "function") {
+                    window.refreshLiveTable(window.location.href);
+                } else if (typeof window.refreshLiveTable === "function") {
+                    window.refreshLiveTable(window.location.href);
+                } else {
+                    window.location.reload();
+                }
+            } else {
+                var errorMsg = data.message || "Verifikasi gagal diproses.";
+                if (data.errors) {
+                    var firstKey = Object.keys(data.errors)[0];
+                    if (firstKey && data.errors[firstKey] && data.errors[firstKey][0]) {
+                        errorMsg = data.errors[firstKey][0];
+                    }
+                }
+                btn.disabled = false;
+                Swal.fire("Gagal", errorMsg, "error");
+            }
+        } catch (err) {
+            btn.disabled = false;
+            Swal.fire("Error", "Gagal menghubungi server.", "error");
+        }
+    });
+
     document.querySelectorAll(".btn-wa-tag-chip").forEach(chip => {
         chip.addEventListener("click", function () {
             const tag = this.getAttribute("data-tag");

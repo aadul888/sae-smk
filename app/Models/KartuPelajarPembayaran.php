@@ -17,6 +17,12 @@ class KartuPelajarPembayaran extends Model
         'status_pembayaran',
         'nominal',
         'metode_pembayaran',
+        'metode_detail',
+        'bukti_pembayaran_path',
+        'status_verifikasi_pembayaran',
+        'catatan_verifikasi',
+        'diverifikasi_oleh',
+        'diverifikasi_at',
         'tanggal_bayar',
         'status_cetak',
         'klaim_ganti_kartu',
@@ -32,9 +38,17 @@ class KartuPelajarPembayaran extends Model
         'tanggal_bayar'     => 'date',
         'tanggal_cetak'     => 'datetime',
         'wa_terkirim_at'    => 'datetime',
+        'diverifikasi_at'   => 'datetime',
         'nominal'           => 'integer',
         'klaim_ganti_kartu' => 'integer',
         'klaim_stiker'      => 'integer',
+    ];
+
+    public const STATUS_VERIFIKASI = [
+        'belum_upload' => 'Belum Upload Bukti',
+        'menunggu'     => 'Menunggu Verifikasi',
+        'disetujui'    => 'Disetujui',
+        'ditolak'      => 'Ditolak',
     ];
 
     public function pesertaDidik()

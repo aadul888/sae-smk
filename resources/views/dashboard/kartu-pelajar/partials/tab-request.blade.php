@@ -173,6 +173,10 @@
                                 Pembayaran
                                 <span class="sort-icon">{!! $sort === 'status_pembayaran' ? ($sortDir === 'asc' ? '&#9650;' : '&#9660;') : '&#9650;&#9660;' !!}</span>
                             </th>
+                            <th
+                                style="padding: 12px 14px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                                Verifikasi Portal
+                            </th>
                             <th class="sortable-th {{ $sort === 'status' ? 'sorted' : '' }}" data-sort="status"
                                 style="padding: 12px 14px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
                                 Status Request
@@ -250,6 +254,101 @@
                                         {{ $rq->status_pembayaran_aktif === 'lunas' ? 'Lunas' : 'Belum Bayar' }}
                                     </div>
                                 </td>
+                                @php
+                                    $verifPay = $rq->status_verifikasi_pembayaran ?? 'belum_upload';
+                                    $verifPayBadge =
+                                        [
+                                            'belum_upload' => 'badge-outline',
+                                            'menunggu' => 'badge-warning',
+                                            'disetujui' => 'badge-success',
+                                            'ditolak' => 'badge-danger',
+                                        ][$verifPay] ?? 'badge-outline';
+                                    $verifFoto = $rq->foto_usulan_status ?? 'tidak_ada';
+                                    $verifFotoBadge =
+                                        [
+                                            'tidak_ada' => 'badge-outline',
+                                            'menunggu' => 'badge-warning',
+                                            'disetujui' => 'badge-success',
+                                            'ditolak' => 'badge-danger',
+                                        ][$verifFoto] ?? 'badge-outline';
+                                @endphp
+                                <td style="padding: 12px 14px;" data-label="Verifikasi Portal">
+                                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: var(--text-xs, 0.75rem);">
+                                        <div>
+                                            <span class="badge {{ $verifPayBadge }}" style="padding: 2px 7px;">
+                                                <i class="fas fa-receipt me-1"></i>
+                                                {{ \App\Models\KartuPelajarPembayaran::STATUS_VERIFIKASI[$verifPay] ?? $verifPay }}
+                                            </span>
+                                            @if (!empty($rq->metode_detail))
+                                                <div style="color: var(--text-muted); margin-top: 2px;">{{ $rq->metode_detail }}</div>
+                                            @endif
+                                            <div style="display: flex; gap: 4px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                                                @if (!empty($rq->bukti_pembayaran_url))
+                                                    <a href="{{ $rq->bukti_pembayaran_url }}" target="_blank" rel="noopener"
+                                                        class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
+                                                        title="Lihat bukti pembayaran">
+                                                        <i class="fas fa-paperclip me-1"></i> Bukti
+                                                    </a>
+                                                @endif
+                                                @if ($verifPay === 'menunggu')
+                                                    <button type="button" class="btn btn-primary btn-sm js-kp-verif-pembayaran"
+                                                        data-url="{{ route('dashboard.kartu-pelajar.verifikasi-pembayaran', $rq->peserta_didik_id) }}"
+                                                        data-keputusan="disetujui"
+                                                        style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
+                                                        title="Setujui bukti pembayaran">
+                                                        <i class="fas fa-check me-1"></i> Setujui
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline btn-sm js-kp-verif-pembayaran"
+                                                        data-url="{{ route('dashboard.kartu-pelajar.verifikasi-pembayaran', $rq->peserta_didik_id) }}"
+                                                        data-keputusan="ditolak"
+                                                        style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);"
+                                                        title="Tolak bukti pembayaran">
+                                                        <i class="fas fa-times me-1"></i> Tolak
+                                                    </button>
+                                                @endif
+                                            </div>
+                                            @if (!empty($rq->catatan_verifikasi))
+                                                <div style="color: var(--text-muted); margin-top: 2px;">Catatan:
+                                                    {{ $rq->catatan_verifikasi }}</div>
+                                            @endif
+                                        </div>
+                                        <div style="border-top: 1px dashed var(--border-color); padding-top: 6px;">
+                                            <span class="badge {{ $verifFotoBadge }}" style="padding: 2px 7px;">
+                                                <i class="fas fa-image me-1"></i> Foto:
+                                                {{ \App\Models\KartuPelajarRequest::FOTO_USULAN_STATUS[$verifFoto] ?? $verifFoto }}
+                                            </span>
+                                            @if (!empty($rq->foto_usulan_url))
+                                                <div style="display: flex; gap: 4px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                                                    <a href="{{ $rq->foto_usulan_url }}" target="_blank" rel="noopener"
+                                                        class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
+                                                        title="Lihat foto usulan">
+                                                        <i class="fas fa-image me-1"></i> Foto Usulan
+                                                    </a>
+                                                    @if ($verifFoto === 'menunggu')
+                                                        <button type="button" class="btn btn-primary btn-sm js-kp-verif-foto"
+                                                            data-url="{{ route('dashboard.kartu-pelajar.verifikasi-foto', $rq->id) }}"
+                                                            data-keputusan="disetujui"
+                                                            style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
+                                                            title="Setujui foto usulan sebagai foto resmi">
+                                                            <i class="fas fa-check me-1"></i> Setujui
+                                                        </button>
+                                                        <button type="button" class="btn btn-outline btn-sm js-kp-verif-foto"
+                                                            data-url="{{ route('dashboard.kartu-pelajar.verifikasi-foto', $rq->id) }}"
+                                                            data-keputusan="ditolak"
+                                                            style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);"
+                                                            title="Tolak foto usulan">
+                                                            <i class="fas fa-times me-1"></i> Tolak
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                            @if (!empty($rq->foto_usulan_catatan))
+                                                <div style="color: var(--text-muted); margin-top: 2px;">Catatan:
+                                                    {{ $rq->foto_usulan_catatan }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
                                 <td style="padding: 12px 14px;" data-label="Status">
                                     <span class="badge {{ $rqColor }}"
                                         style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">{{ \App\Models\KartuPelajarRequest::STATUS[$rq->status] ?? $rq->status }}</span>
@@ -305,7 +404,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8"
+                                <td colspan="9"
                                     style="padding: 35px; text-align: center; color: var(--text-muted);">
                                     <i class="fas fa-paper-plane mb-2"
                                         style="font-size: var(--text-3xl, 1.875rem); opacity: 0.4; display: block;"></i>

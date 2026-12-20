@@ -384,6 +384,12 @@ class KartuPelajarManageService
                     'pd.nipd',
                     DB::raw("COALESCE(r.nisn, pd.nisn) as nisn"),
                     'pdm.foto_path',
+                    'kp.bukti_pembayaran_path',
+                    'kp.status_verifikasi_pembayaran',
+                    'kp.metode_detail',
+                    'kp.catatan_verifikasi',
+                    'kp.diverifikasi_oleh',
+                    'kp.diverifikasi_at',
                     DB::raw($requestHasMetodePembayaran ? "COALESCE(r.metode_pembayaran, kp.metode_pembayaran) as metode_pembayaran_aktif" : "kp.metode_pembayaran as metode_pembayaran_aktif"),
                     DB::raw("COALESCE(kp.status_pembayaran, 'belum_bayar') as status_pembayaran_aktif")
                 );
@@ -444,6 +450,8 @@ class KartuPelajarManageService
 
             $requestList->getCollection()->transform(function ($item) {
                 $item->foto_url = !empty($item->foto_path) ? asset('storage/' . ltrim($item->foto_path, '/')) : null;
+                $item->bukti_pembayaran_url = !empty($item->bukti_pembayaran_path) ? asset('storage/' . ltrim($item->bukti_pembayaran_path, '/')) : null;
+                $item->foto_usulan_url = !empty($item->foto_usulan_path) ? asset('storage/' . ltrim($item->foto_usulan_path, '/')) : null;
                 return $item;
             });
         }

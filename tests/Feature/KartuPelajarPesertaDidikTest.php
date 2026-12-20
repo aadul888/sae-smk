@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\KartuPelajarPembayaran;
+use App\Models\KartuPelajarRequest;
+use App\Models\PesertaDidikMeta;
+use App\Models\RolePermission;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class KartuPelajarPesertaDidikTest extends TestCase
+{
+    private array $snapshotDirs = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (!function_exists('imagecreatefromstring')) {
+            $this->markTestSkipped('Ekstensi GD tidak tersedia.');
+        }
+
+        DB::beginTransaction();
+        $this->snapshotFiles();
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->snapshotDirs as $dir => $before) {
+            foreach (glob($dir . '/*') ?: [] as $file) {
+                if (!in_array($file, $before, true) && is_file($file)) {
+                    @unlink($file);
+                }
+            }
+        }
+
+        DB::rollBack();
+        parent::tearDown();
+    }
+
+    private function snapshotFiles(): void
+    {
+        $dirs = [
+            storage_path('app/public/kartu-pelajar/bukti'),
+            storage_path('app/public/kartu-pelajar/foto-usulan'),
+            storage_path('app/public/assets/peserta-didik/foto'),
+        ];
+
+        foreach ($dirs as $dir) {
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0777, true);
+            }
+            $this->snapshotDirs[$dir] = glob($dir . '/*') ?: [];
+        }
+    }
+
+    private function firstSiswa(): object
+    {
+        $pd = DB::table('peserta_didik')->first();
+        if (!$pd) {
+            $this->markTestSkipped('Data peserta didik kosong.');
+        }
+
+        return $pd;
+    }
+
+    private function sessionPesertaDidik(object $pd): array
+    {
+        return [
+            'user' => [
+                'id'                 => $pd->peserta_didik_id,
+                'pengguna_id'        => $pd->peserta_didik_id,
+                'peserta_didik_id'   => $pd->peserta_didik_id,
+                'nisn'               => $pd->nisn,
+                'nama'               => $pd->nama,
+                'role'               => 'peserta_didik',
+            ],
+        ];
+    }
+
+    private function sessionAdmin(): array
+    {
+        return [
+            'user' => [
+                'id'       => 1,
+                'nama'     => 'Administrator Test',
+                'username' => 'admin',
+                'role'     => 'admin',
+            ],
+        ];
+    }
+
+    private function resetStateForStudent(string $pdId): void
+    {
+        KartuPelajarRequest::where('peserta_didik_id', $pdId)->delete();
+        KartuPelajarPembayaran::where('peserta_didik_id', $pdId)->delete();
+    }
+
+    public function test_permission_dictionary_and_role_matrix_for_portal_card(): void
+    {
+        $allowed = RolePermission::isDefaultAllowed('peserta_didik', 'menu_kartu_pelajar_pd');
+        $this->assertTrue($allowed);
+
+        $this->assertContains('menu_kartu_pelajar_pd', \App\Support\RolePermissionRestrictions::FORBIDDEN_MODULES['admin']);
+        foreach (['guru', 'tendik', 'orang_tua'] as $role) {
+            $this->assertTrue(
+                RolePermission::isForbiddenForRole($role, 'menu_kartu_pelajar_pd'),
+                "Peran {$role} harus dilarang mengakses menu_kartu_pelajar_pd."
+            );
+        }
+
+        $row = DB::table('role_permissions')
+            ->where('role', 'peserta_didik')
+            ->where('permission_key', 'menu_kartu_pelajar_pd')
+            ->first();
+        $this->assertNotNull($row, 'Migrasi registrasi permission portal kartu pelajar belum dijalankan.');
+        $this->assertTrue((bool) $row->is_allowed);
+        $this->assertTrue((bool) $row->can_read);
+        $this->assertTrue((bool) $row->can_create);
+    }
+
+    public function test_portal_card_page_renders_for_peserta_didik(): void
+    {
+        $pd = $this->firstSiswa();
+        $this->resetStateForStudent($pd->peserta_didik_id);
+
+        $res = $this->withSession($this->sessionPesertaDidik($pd))
+            ->get(route('dashboard.peserta-didik.kartu-pelajar.index'));
+
+        $res->assertOk();
+        $res->assertSee('Kartu Pelajar Digital');
+        $res->assertSee('dash-stat-grid', false);
+        $res->assertSee('periode-nav-wrapper', false);
+        $res->assertSee('kartu-pelajar-peserta-didik.js', false);
+    }
+
+    public function test_portal_rejects_cash_payment_method(): void
+    {
+        $pd = $this->firstSiswa();
+
+        $res = $this->withSession($this->sessionPesertaDidik($pd))
+            ->postJson(route('dashboard.peserta-didik.kartu-pelajar.store'), [
+                'jenis_request'     => 'cetak_baru',
+                'metode_pembayaran' => 'tunai',
+            ]);
+
+        $res->assertStatus(422);
+        $res->assertJsonValidationErrors('metode_pembayaran');
+    }
+
+    public function test_portal_requires_photo_upload_when_official_photo_missing(): void
+    {
+        $pd = $this->firstSiswa();
+        $this->resetStateForStudent($pd->peserta_didik_id);
+
+        // Kosongkan foto resmi siswa pada transaksi uji.
+        DB::table('peserta_didik_meta')->updateOrInsert(
+            ['peserta_didik_id' => $pd->peserta_didik_id],
+            ['foto_path' => null]
+        );
+
+        $res = $this->withSession($this->sessionPesertaDidik($pd))
+            ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
+                'jenis_request'     => 'cetak_baru',
+                'metode_pembayaran' => 'qris',
+                'bukti_pembayaran'  => UploadedFile::fake()->image('bukti.jpg', 400, 300),
+            ], ['Accept' => 'application/json']);
+
+        $res->assertStatus(422);
+        $this->assertStringContainsString('Foto peserta didik belum tersedia', (string) $res->json('message'));
+        $this->assertSame(0, KartuPelajarRequest::where('peserta_didik_id', $pd->peserta_didik_id)->count());
+    }
+
+    public function test_portal_request_upload_and_admin_verification_flow(): void
+    {
+        $pd = $this->firstSiswa();
+        $this->resetStateForStudent($pd->peserta_didik_id);
+
+        DB::table('peserta_didik_meta')->updateOrInsert(
+            ['peserta_didik_id' => $pd->peserta_didik_id],
+            ['foto_path' => null]
+        );
+
+        $res = $this->withSession($this->sessionPesertaDidik($pd))
+            ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
+                'jenis_request'     => 'cetak_baru',
+                'metode_pembayaran' => 'ewallet',
+                'metode_detail'     => 'DANA 08123456789',
+                'alasan'            => 'Kartu hilang',
+                'bukti_pembayaran'  => UploadedFile::fake()->image('bukti.jpg', 400, 300),
+                'foto'              => UploadedFile::fake()->image('foto.jpg', 300, 400),
+            ], ['Accept' => 'application/json']);
+
+        $res->assertOk();
+        $res->assertJson(['success' => true]);
+        $requestId = (int) $res->json('data.request_id');
+
+        $req = KartuPelajarRequest::findOrFail($requestId);
+        $this->assertSame('portal', $req->sumber_request);
+        $this->assertSame('menunggu', $req->status);
+        $this->assertSame('menunggu', $req->foto_usulan_status);
+        $this->assertNotEmpty($req->foto_usulan_path);
+
+        $pay = KartuPelajarPembayaran::where('peserta_didik_id', $pd->peserta_didik_id)->firstOrFail();
+        $this->assertSame('belum_bayar', $pay->status_pembayaran);
+        $this->assertSame('menunggu', $pay->status_verifikasi_pembayaran);
+        $this->assertSame('ewallet', $pay->metode_pembayaran);
+        $this->assertSame('DANA 08123456789', $pay->metode_detail);
+        $this->assertNotEmpty($pay->bukti_pembayaran_path);
+
+        // Request ganda saat masih aktif harus ditolak
+        $dupe = $this->withSession($this->sessionPesertaDidik($pd))
+            ->post(route('dashboard.peserta-didik.kartu-pelajar.store'), [
+                'jenis_request'     => 'cetak_baru',
+                'metode_pembayaran' => 'qris',
+                'bukti_pembayaran'  => UploadedFile::fake()->image('bukti2.jpg', 400, 300),
+            ], ['Accept' => 'application/json']);
+        $dupe->assertStatus(422);
+
+        // Halaman admin tab request harus tetap render dengan kolom verifikasi portal
+        $adminPage = $this->withSession($this->sessionAdmin())
+            ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request']));
+        $adminPage->assertOk();
+        $adminPage->assertSee('Verifikasi Portal');
+
+        // Admin menyetujui bukti pembayaran -> status pembayaran menjadi lunas
+        $verifPay = $this->withSession($this->sessionAdmin())
+            ->postJson(route('dashboard.kartu-pelajar.verifikasi-pembayaran', $pd->peserta_didik_id), [
+                'keputusan' => 'disetujui',
+                'catatan'   => 'Dana diterima',
+            ]);
+        $verifPay->assertOk();
+        $pay->refresh();
+        $this->assertSame('lunas', $pay->status_pembayaran);
+        $this->assertSame('disetujui', $pay->status_verifikasi_pembayaran);
+        $this->assertNotNull($pay->tanggal_bayar);
+
+        // Admin menyetujui foto usulan -> file dipromosikan ke foto resmi
+        $verifFoto = $this->withSession($this->sessionAdmin())
+            ->postJson(route('dashboard.kartu-pelajar.verifikasi-foto', $req->id), [
+                'keputusan' => 'disetujui',
+            ]);
+        $verifFoto->assertOk();
+        $verifFoto->assertJson(['success' => true]);
+
+        $req->refresh();
+        $this->assertSame('disetujui', $req->foto_usulan_status);
+        $meta = PesertaDidikMeta::where('peserta_didik_id', $pd->peserta_didik_id)->firstOrFail();
+        $this->assertNotEmpty($meta->foto_path);
+        $this->assertFileExists(storage_path('app/public/' . $meta->foto_path));
+    }
+}

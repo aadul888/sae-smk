@@ -1514,6 +1514,7 @@
                 request()->routeIs('dashboard.peserta-didik.identitas*') ||
                 request()->routeIs('dashboard.peserta-didik.izin.*') ||
                 request()->routeIs('dashboard.peserta-didik.izin') ||
+                request()->routeIs('dashboard.peserta-didik.kartu-pelajar*') ||
                 (request()->routeIs('dashboard.e-izin*') && (request('tab') === 'saya' || $role === 'peserta_didik')) ||
                 request()->routeIs('dashboard.peserta-didik.presensi.*') ||
                 request()->routeIs('dashboard.peserta-didik.presensi') ||
@@ -1555,6 +1556,14 @@
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.berkas.*') || request()->routeIs('dashboard.berkas') || request()->routeIs('dashboard.validasi-berkas*') ? 'active' : '' }}">
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-folder-open"></i></span>
                         <span class="nav-label">Validasi Berkas</span>
+                    </a>
+                @endif
+
+                @if ($can('menu_kartu_pelajar_pd'))
+                    <a href="{{ route('dashboard.peserta-didik.kartu-pelajar.index') }}"
+                        class="dash-nav-sublink {{ request()->routeIs('dashboard.peserta-didik.kartu-pelajar*') ? 'active' : '' }}">
+                        <span class="nav-icon sub-icon"><i class="fas fa-fw fa-address-card"></i></span>
+                        <span class="nav-label">Kartu Pelajar Digital</span>
                     </a>
                 @endif
 

@@ -43,6 +43,7 @@ final class PermissionDictionary
             'menu_poin' => 'dashboard.kesiswaan.kedisiplinan.index',
             'menu_kelulusan' => 'dashboard.kesiswaan.administrasi.index',
             'menu_riwayat_rfid' => 'dashboard.peserta-didik.presensi.index',
+            'menu_kartu_pelajar_pd' => 'dashboard.peserta-didik.kartu-pelajar.index',
             'menu_e_izin' => 'dashboard.e-izin.index',
             'menu_sarpras' => 'dashboard.sarpras.ruang.index',
             'menu_sarpras_ruang' => 'dashboard.sarpras.ruang.index',
@@ -721,6 +722,11 @@ final class PermissionDictionary
                 'menu_validasi_berkas' => [
                     'label' => 'Validasi Berkas',
                     'icon' => 'fa-folder-open',
+                    'roles' => ['peserta_didik'],
+                ],
+                'menu_kartu_pelajar_pd' => [
+                    'label' => 'Kartu Pelajar Digital',
+                    'icon' => 'fa-address-card',
                     'roles' => ['peserta_didik'],
                 ],
             ],
