@@ -352,6 +352,28 @@
     text-decoration: underline;
 }
 
+.kp-rekening-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px dashed var(--border-color);
+    background: var(--bg-soft, rgba(148, 163, 184, 0.08));
+    color: var(--text-color);
+    border-radius: var(--radius-md, 8px);
+    padding: 7px 10px;
+    font-size: var(--text-base, 0.875rem);
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 6px;
+    line-height: 1.3;
+}
+
+.kp-rekening-copy:hover,
+.kp-rekening-copy:focus-visible {
+    border-color: var(--primary, #3b82f6);
+}
+
 @media (max-width: 640px) {
     .kp-modal-card {
         padding: 16px;

@@ -141,6 +141,7 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $res->assertSee('periode-nav-wrapper', false);
         $res->assertSee('kartu-pelajar-peserta-didik.js', false);
         $res->assertSee('Transfer Bank / E-Wallet');
+        $res->assertSee('js-copy-rekening', false);
         $res->assertDontSee('<option value="qris">QRIS</option>', false);
 
         // Bila QRIS tersedia, peserta didik dapat memilih QRIS atau Transfer Bank / E-Wallet

@@ -196,6 +196,58 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Salin nomor rekening / e-wallet saat diklik atau disentuh
+    async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (clipboardErr) {
+                // Lanjut ke fallback di bawah
+            }
+        }
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-1000px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        var success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (execErr) {
+            success = false;
+        }
+        document.body.removeChild(textarea);
+        return success;
+    }
+
+    document.addEventListener('click', async function (e) {
+        var copyBtn = e.target.closest('.js-copy-rekening');
+        if (!copyBtn) return;
+        e.preventDefault();
+
+        var text = copyBtn.getAttribute('data-copy') || '';
+        if (!text) return;
+
+        var copied = await copyTextToClipboard(text);
+        if (window.Swal) {
+            Swal.fire({
+                icon: copied ? 'success' : 'error',
+                title: copied ? 'Nomor Rekening Disalin' : 'Gagal Menyalin',
+                text: copied ? text : 'Salin manual nomor rekening: ' + text,
+                timer: copied ? 1800 : undefined,
+                showConfirmButton: !copied,
+            });
+        } else if (window.SAE && typeof window.SAE.toast === 'function') {
+            window.SAE.toast(copied ? 'Nomor rekening disalin: ' + text : 'Gagal menyalin nomor rekening.', copied ? 'success' : 'error');
+        }
+    });
+
     // Pratinjau bukti pembayaran / foto usulan
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('.js-preview-kartu');

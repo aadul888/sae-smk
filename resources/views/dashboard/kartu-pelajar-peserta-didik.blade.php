@@ -573,10 +573,16 @@
                 @if ($adaTransfer)
                     <div class="kp-info-box">
                         <div class="kp-info-label">Transfer Bank / E-Wallet</div>
-                        <div class="kp-info-value">
-                            {{ $settings->bank_nama ?: '-' }} &bull; {{ $settings->bank_rekening ?: '-' }}
-                        </div>
-                        <div class="kp-info-desc">Atas nama: {{ $settings->bank_atas_nama ?: '-' }}</div>
+                        <div class="kp-info-value">{{ $settings->bank_nama ?: '-' }}</div>
+                        <button type="button" class="kp-rekening-copy js-copy-rekening"
+                            data-copy="{{ $settings->bank_rekening ?: '' }}"
+                            title="Klik untuk menyalin nomor rekening"
+                            aria-label="Salin nomor rekening {{ $settings->bank_nama ?: '' }}">
+                            <span>{{ $settings->bank_rekening ?: '-' }}</span>
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <div class="kp-info-desc">Atas nama: {{ $settings->bank_atas_nama ?: '-' }} &bull; Klik / sentuh nomor
+                            rekening untuk menyalin.</div>
                     </div>
                 @endif
                 <div class="kp-info-box">
@@ -643,11 +649,18 @@
                         @endif
                         @if ($adaTransfer)
                             <div id="kpBankBox" class="kp-hidden">
-                                <div class="kp-info-value" style="margin-top: 8px;">
-                                    {{ $settings->bank_nama ?: '-' }} &bull; {{ $settings->bank_rekening ?: '-' }}
-                                </div>
+                                <div class="kp-info-desc" style="margin-top: 8px;">Transfer ke rekening / e-wallet:</div>
+                                <div class="kp-info-value">{{ $settings->bank_nama ?: '-' }}</div>
+                                <button type="button" class="kp-rekening-copy js-copy-rekening"
+                                    data-copy="{{ $settings->bank_rekening ?: '' }}"
+                                    title="Klik untuk menyalin nomor rekening"
+                                    aria-label="Salin nomor rekening {{ $settings->bank_nama ?: '' }}">
+                                    <span>{{ $settings->bank_rekening ?: '-' }}</span>
+                                    <i class="fas fa-copy"></i>
+                                </button>
                                 <div class="kp-info-desc">Atas nama: {{ $settings->bank_atas_nama ?: '-' }}</div>
-                                <div class="kp-info-desc">Transfer sesuai nominal, lalu unggah bukti pembayaran.</div>
+                                <div class="kp-info-desc">Klik / sentuh nomor rekening untuk menyalin, transfer sesuai
+                                    nominal, lalu unggah bukti pembayaran.</div>
                             </div>
                         @endif
                     @endif
