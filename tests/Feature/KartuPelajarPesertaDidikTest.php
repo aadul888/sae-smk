@@ -258,6 +258,9 @@ class KartuPelajarPesertaDidikTest extends TestCase
             ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request', 'q' => $pd->nisn]));
         $adminPage->assertOk();
         $adminPage->assertSee('Verifikasi Portal');
+        $adminPage->assertSee('kp-req-table', false);
+        $adminPage->assertSee('kp-req-id-val copyable', false);
+        $adminPage->assertSee('data-copy="' . $pd->nisn . '" data-label="NISN"', false);
         $adminPage->assertSee('modalReviewBuktiPembayaran');
         $adminPage->assertSee('js-kp-open-bukti-review');
         $adminPage->assertSee('Review Bukti');

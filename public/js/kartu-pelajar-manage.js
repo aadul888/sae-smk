@@ -705,8 +705,12 @@ document.addEventListener("DOMContentLoaded", function () {
         var rejectBtn = kpReviewFotoModal.querySelector('.js-kp-verif-foto[data-keputusan="ditolak"]');
         var verifyUrl = opener.getAttribute("data-url") || "";
 
+        var nisnVal = opener.getAttribute("data-nisn") || "";
         if (namaEl) namaEl.textContent = opener.getAttribute("data-nama") || "-";
-        if (nisnEl) nisnEl.textContent = opener.getAttribute("data-nisn") || "-";
+        if (nisnEl) {
+            nisnEl.textContent = nisnVal || "-";
+            nisnEl.setAttribute("data-copy", nisnVal);
+        }
         if (statusEl) statusEl.textContent = opener.getAttribute("data-status-label") || status;
         if (catatanEl) {
             var note = opener.getAttribute("data-catatan") || "";
@@ -778,8 +782,12 @@ document.addEventListener("DOMContentLoaded", function () {
         var verifyUrl = opener.getAttribute("data-url") || "";
         var buktiUrl = opener.getAttribute("data-bukti-url") || "";
 
+        var nisnVal = opener.getAttribute("data-nisn") || "";
         if (namaEl) namaEl.textContent = opener.getAttribute("data-nama") || "-";
-        if (nisnEl) nisnEl.textContent = opener.getAttribute("data-nisn") || "-";
+        if (nisnEl) {
+            nisnEl.textContent = nisnVal || "-";
+            nisnEl.setAttribute("data-copy", nisnVal);
+        }
         if (statusEl) statusEl.textContent = opener.getAttribute("data-status-label") || status;
         if (metodeEl) {
             var metode = opener.getAttribute("data-metode") || "-";

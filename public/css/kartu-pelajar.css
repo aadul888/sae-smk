@@ -2479,3 +2479,261 @@ body.filter-back-only .kp-card-front {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================================
+   Tabel Antrean Request Cetak (Tab Request) — rapi & mudah dipindai
+   ========================================================================= */
+.kp-req-table {
+    min-width: 1120px;
+}
+
+.kp-req-table thead th {
+    padding: 12px 14px;
+    font-size: var(--text-sm, 0.8125rem);
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.kp-req-table tbody td {
+    padding: 14px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.kp-req-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.kp-req-table .btn-sm {
+    padding: 4px 9px;
+    font-size: var(--text-xs, 0.75rem);
+    border-radius: var(--radius-sm, 6px);
+    line-height: 1.4;
+}
+
+/* Kolom Peserta Didik */
+.kp-req-person {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 210px;
+}
+
+.kp-req-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+    flex-shrink: 0;
+    background: var(--bg-hover);
+}
+
+.kp-req-person-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.kp-req-name {
+    font-weight: 700;
+    font-size: var(--text-base, 0.875rem);
+    color: var(--text-color);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.kp-req-ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.kp-req-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm, 6px);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    font-size: var(--text-xs, 0.75rem);
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.kp-req-id-key {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-size: var(--text-2xs, 0.6875rem);
+}
+
+.kp-req-id-val {
+    font-family: var(--font-family-mono, monospace);
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.kp-req-id .copyable {
+    margin: 0;
+    padding: 0 2px;
+}
+
+.kp-req-rombel {
+    font-size: var(--text-xs, 0.75rem);
+    padding: 2px 8px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kp-req-name.copyable,
+.kp-req-muted.copyable {
+    margin: 0;
+    padding: 0 2px;
+}
+
+.kp-req-muted.copyable {
+    align-self: flex-start;
+}
+
+/* Stack info umum */
+.kp-req-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 110px;
+}
+
+.kp-req-stack > .badge {
+    align-self: flex-start;
+}
+
+.kp-req-date {
+    font-size: var(--text-base, 0.875rem);
+    font-weight: 600;
+    color: var(--text-color);
+    white-space: nowrap;
+    line-height: 1.35;
+}
+
+.kp-req-muted {
+    font-size: var(--text-xs, 0.75rem);
+    color: var(--text-muted);
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.kp-req-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: var(--text-xs, 0.75rem);
+    color: var(--primary);
+    line-height: 1.45;
+}
+
+.kp-req-note i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Kolom Verifikasi Portal */
+.kp-req-verif {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.kp-req-verif-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.kp-req-verif-block + .kp-req-verif-block {
+    border-top: 1px dashed var(--border-color);
+    padding-top: 8px;
+}
+
+.kp-req-verif-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+}
+
+.kp-req-verif-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.kp-req-verif .badge {
+    padding: 2px 8px;
+    font-size: var(--text-xs, 0.75rem);
+}
+
+/* Kolom Aksi */
+.kp-req-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 150px;
+}
+
+.kp-req-action-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.kp-req-action-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.kp-req-action-status .form-update-request-status {
+    width: 100%;
+}
+
+.kp-req-action-select {
+    width: 100%;
+    height: 30px;
+    padding: 2px 6px;
+    font-size: var(--text-sm, 0.8125rem);
+    border-radius: var(--radius-sm, 6px);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .kp-req-table {
+        min-width: 0;
+    }
+
+    .kp-req-person,
+    .kp-req-stack,
+    .kp-req-verif,
+    .kp-req-actions {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .kp-req-person {
+        align-items: center;
+    }
+
+    .kp-req-actions {
+        align-items: flex-end;
+    }
+}

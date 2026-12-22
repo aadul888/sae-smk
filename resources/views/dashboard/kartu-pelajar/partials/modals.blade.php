@@ -953,7 +953,8 @@
                 <div id="kpReviewFotoNama"
                     style="font-weight: 800; font-size: var(--text-md, 1rem); color: var(--text-color);">-</div>
                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    NISN: <span id="kpReviewFotoNisn">-</span> &bull; Status:
+                    NISN: <span id="kpReviewFotoNisn" class="copyable" data-copy=""
+                        data-label="NISN" title="Klik untuk menyalin NISN">-</span> &bull; Status:
                     <span id="kpReviewFotoStatus">-</span>
                 </div>
                 <div id="kpReviewFotoCatatan"
@@ -1006,7 +1007,8 @@
                 <div id="kpReviewBuktiNama"
                     style="font-weight: 800; font-size: var(--text-md, 1rem); color: var(--text-color);">-</div>
                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    NISN: <span id="kpReviewBuktiNisn">-</span> &bull; Status:
+                    NISN: <span id="kpReviewBuktiNisn" class="copyable" data-copy=""
+                        data-label="NISN" title="Klik untuk menyalin NISN">-</span> &bull; Status:
                     <span id="kpReviewBuktiStatus">-</span>
                 </div>
                 <div id="kpReviewBuktiMetode"
