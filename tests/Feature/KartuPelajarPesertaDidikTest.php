@@ -258,6 +258,9 @@ class KartuPelajarPesertaDidikTest extends TestCase
             ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request', 'q' => $pd->nisn]));
         $adminPage->assertOk();
         $adminPage->assertSee('Verifikasi Portal');
+        $adminPage->assertSee('modalReviewBuktiPembayaran');
+        $adminPage->assertSee('js-kp-open-bukti-review');
+        $adminPage->assertSee('Review Bukti');
         $adminPage->assertSee('modalReviewFotoUsulan');
         $adminPage->assertSee('js-kp-open-foto-review');
         $adminPage->assertSee('Review Foto');
@@ -297,5 +300,45 @@ class KartuPelajarPesertaDidikTest extends TestCase
         $download = $this->withSession($this->sessionAdmin())->get($downloadUrl);
         $download->assertOk();
         $download->assertDownload('foto-kartu-pelajar-' . $req->nisn . '.' . $ext);
+    }
+
+    public function test_request_tab_default_order_prioritizes_status_and_first_come(): void
+    {
+        $pd = $this->firstSiswa();
+        $marker = 'ZZORDER' . substr(uniqid('', true), -8);
+
+        $rows = [
+            ['status' => 'selesai',  'created_at' => '1999-12-27 08:00:00', 'date' => '1999-12-27', 'label' => 'SELESAI_LAMA'],
+            ['status' => 'ditolak',  'created_at' => '1999-12-28 08:00:00', 'date' => '1999-12-28', 'label' => 'DITOLAK'],
+            ['status' => 'menunggu', 'created_at' => '1999-12-30 08:00:00', 'date' => '1999-12-30', 'label' => 'MENUNGGU_BARU'],
+            ['status' => 'menunggu', 'created_at' => '1999-12-29 08:00:00', 'date' => '1999-12-29', 'label' => 'MENUNGGU_LAMA'],
+        ];
+
+        foreach ($rows as $row) {
+            DB::table('kartu_pelajar_request')->insert([
+                'peserta_didik_id' => $pd->peserta_didik_id,
+                'nisn'             => $pd->nisn,
+                'jenis_request'    => 'cetak_baru',
+                'alasan'           => $marker . ' ' . $row['label'],
+                'status'           => $row['status'],
+                'request_date'     => $row['date'],
+                'diminta_oleh'     => 'Penguji',
+                'sumber_request'   => 'portal',
+                'created_at'       => $row['created_at'],
+                'updated_at'       => $row['created_at'],
+            ]);
+        }
+
+        $res = $this->withSession($this->sessionAdmin())
+            ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request', 'q' => $marker]));
+
+        $res->assertOk();
+        // Default: Menunggu (FIFO) -> Ditolak -> status lainnya.
+        $res->assertSeeInOrder([
+            $marker . ' MENUNGGU_LAMA',
+            $marker . ' MENUNGGU_BARU',
+            $marker . ' DITOLAK',
+            $marker . ' SELESAI_LAMA',
+        ]);
     }
 }

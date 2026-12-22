@@ -721,6 +721,96 @@ document.addEventListener("DOMContentLoaded", function () {
         kpReviewFotoModal.style.display = "flex";
     }
 
+    var kpReviewBuktiModal = document.getElementById("modalReviewBuktiPembayaran");
+
+    function kpCloseReviewBuktiModal() {
+        if (!kpReviewBuktiModal) return;
+        kpReviewBuktiModal.style.display = "none";
+        var buktiImg = document.getElementById("kpReviewBuktiImg");
+        if (buktiImg) {
+            buktiImg.removeAttribute("src");
+            buktiImg.style.display = "none";
+        }
+        var buktiPdf = document.getElementById("kpReviewBuktiPdf");
+        if (buktiPdf) {
+            buktiPdf.removeAttribute("src");
+            buktiPdf.style.display = "none";
+        }
+        var openTab = document.getElementById("kpReviewBuktiOpenTab");
+        if (openTab) {
+            openTab.setAttribute("href", "#");
+            openTab.style.display = "none";
+        }
+    }
+
+    function kpOpenReviewBuktiModal(opener) {
+        if (!kpReviewBuktiModal || !opener) return;
+
+        var status = opener.getAttribute("data-status") || "belum_upload";
+        var namaEl = document.getElementById("kpReviewBuktiNama");
+        var nisnEl = document.getElementById("kpReviewBuktiNisn");
+        var statusEl = document.getElementById("kpReviewBuktiStatus");
+        var metodeEl = document.getElementById("kpReviewBuktiMetode");
+        var catatanEl = document.getElementById("kpReviewBuktiCatatan");
+        var imgEl = document.getElementById("kpReviewBuktiImg");
+        var pdfEl = document.getElementById("kpReviewBuktiPdf");
+        var openTabEl = document.getElementById("kpReviewBuktiOpenTab");
+        var actionsEl = document.getElementById("kpReviewBuktiActions");
+        var approveBtn = kpReviewBuktiModal.querySelector('.js-kp-verif-pembayaran[data-keputusan="disetujui"]');
+        var rejectBtn = kpReviewBuktiModal.querySelector('.js-kp-verif-pembayaran[data-keputusan="ditolak"]');
+        var verifyUrl = opener.getAttribute("data-url") || "";
+        var buktiUrl = opener.getAttribute("data-bukti-url") || "";
+
+        if (namaEl) namaEl.textContent = opener.getAttribute("data-nama") || "-";
+        if (nisnEl) nisnEl.textContent = opener.getAttribute("data-nisn") || "-";
+        if (statusEl) statusEl.textContent = opener.getAttribute("data-status-label") || status;
+        if (metodeEl) {
+            var metode = opener.getAttribute("data-metode") || "-";
+            var metodeDetail = opener.getAttribute("data-metode-detail") || "";
+            metodeEl.textContent = "Metode: " + metode + (metodeDetail ? " (" + metodeDetail + ")" : "");
+        }
+        if (catatanEl) {
+            var note = opener.getAttribute("data-catatan") || "";
+            catatanEl.textContent = note ? "Catatan: " + note : "";
+        }
+
+        var isPdf = /\.pdf(\?|#|$)/i.test(buktiUrl);
+        if (imgEl) {
+            if (buktiUrl && !isPdf) {
+                imgEl.src = buktiUrl;
+                imgEl.style.display = "block";
+            } else {
+                imgEl.removeAttribute("src");
+                imgEl.style.display = "none";
+            }
+        }
+        if (pdfEl) {
+            if (buktiUrl && isPdf) {
+                pdfEl.src = buktiUrl;
+                pdfEl.style.display = "block";
+            } else {
+                pdfEl.removeAttribute("src");
+                pdfEl.style.display = "none";
+            }
+        }
+        if (openTabEl) {
+            if (buktiUrl && isPdf) {
+                openTabEl.setAttribute("href", buktiUrl);
+                openTabEl.style.display = "inline-flex";
+            } else {
+                openTabEl.setAttribute("href", "#");
+                openTabEl.style.display = "none";
+            }
+        }
+        if (approveBtn) approveBtn.setAttribute("data-url", verifyUrl);
+        if (rejectBtn) rejectBtn.setAttribute("data-url", verifyUrl);
+        if (actionsEl) {
+            actionsEl.style.display = status === "menunggu" ? "flex" : "none";
+        }
+
+        kpReviewBuktiModal.style.display = "flex";
+    }
+
     document.addEventListener("click", function (e) {
         var opener = e.target.closest(".js-kp-open-foto-review");
         if (opener) {
@@ -728,18 +818,35 @@ document.addEventListener("DOMContentLoaded", function () {
             kpOpenReviewFotoModal(opener);
             return;
         }
+        var buktiOpener = e.target.closest(".js-kp-open-bukti-review");
+        if (buktiOpener) {
+            e.preventDefault();
+            kpOpenReviewBuktiModal(buktiOpener);
+            return;
+        }
         if (e.target.closest(".js-kp-close-foto-review")) {
             e.preventDefault();
             kpCloseReviewFotoModal();
             return;
         }
+        if (e.target.closest(".js-kp-close-bukti-review")) {
+            e.preventDefault();
+            kpCloseReviewBuktiModal();
+            return;
+        }
         if (kpReviewFotoModal && e.target === kpReviewFotoModal) {
             kpCloseReviewFotoModal();
+        }
+        if (kpReviewBuktiModal && e.target === kpReviewBuktiModal) {
+            kpCloseReviewBuktiModal();
         }
     });
 
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") kpCloseReviewFotoModal();
+        if (e.key === "Escape") {
+            kpCloseReviewFotoModal();
+            kpCloseReviewBuktiModal();
+        }
     });
 
     document.addEventListener("click", async function (e) {
@@ -806,7 +913,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     window.SAE.toast(data.message || "Verifikasi berhasil disimpan.", "success");
                 }
 
-                if (isFoto) kpCloseReviewFotoModal();
+                if (isFoto) {
+                    kpCloseReviewFotoModal();
+                } else {
+                    kpCloseReviewBuktiModal();
+                }
 
                 if (isFoto && isSetuju) {
                     var downloadUrl = (data.data && data.data.download_url) || "";

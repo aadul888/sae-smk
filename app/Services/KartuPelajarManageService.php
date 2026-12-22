@@ -34,7 +34,8 @@ class KartuPelajarManageService
         $statusCetak = trim($request->get('status_cetak', ''));
         $perPageVal = $request->get('perPage', '15');
         $perPage = in_array((int) $perPageVal, [10, 15, 25, 50, 100], true) ? (int) $perPageVal : 15;
-        $sort = in_array($request->get('sort'), ['nama', 'nisn', 'nama_rombel', 'status_pembayaran', 'status_cetak', 'nominal', 'tanggal_bayar', 'created_at', 'tanggal', 'status', 'jenis_request'], true) ? $request->get('sort') : 'nama';
+        $sortParam = $request->get('sort');
+        $sort = in_array($sortParam, ['nama', 'nisn', 'nama_rombel', 'status_pembayaran', 'status_cetak', 'nominal', 'tanggal_bayar', 'created_at', 'tanggal', 'status', 'jenis_request'], true) ? $sortParam : 'nama';
         $sortDir = strtolower($request->get('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
         // Base query dari peserta_didik yang sudah berhasil dicetak (Tab Berhasil Cetak)
@@ -416,27 +417,39 @@ class KartuPelajarManageService
                 });
             }
 
-            $reqSort = in_array($sort, ['nama', 'nisn', 'nama_rombel', 'created_at', 'tanggal', 'status', 'status_pembayaran', 'jenis_request'], true)
-                ? $sort
+            $reqSort = in_array($sortParam, ['nama', 'nisn', 'nama_rombel', 'created_at', 'tanggal', 'status', 'status_pembayaran', 'jenis_request'], true)
+                ? $sortParam
                 : null;
+            if ($tab === 'request') {
+                // Default tab Request Cetak memakai urutan status + FIFO, bukan $sort bawaan tab lain.
+                $sort = $reqSort ?? '';
+            }
 
             if ($reqSort) {
-                $rqCol = match ($reqSort) {
-                    'nama' => 'pd.nama',
-                    'nisn' => 'r.nisn',
-                    'nama_rombel' => 'pd.nama_rombel',
-                    'tanggal', 'created_at' => 'r.created_at',
-                    'status_pembayaran' => 'status_pembayaran_aktif',
-                    'status' => 'r.status',
-                    'jenis_request' => 'r.jenis_request',
-                    default => 'pd.nama',
-                };
-                $rq->orderBy($rqCol, $sortDir);
+                if ($reqSort === 'status') {
+                    $rq->orderByRaw(
+                        "FIELD(r.status, 'menunggu','ditolak','diproses','selesai') " . ($sortDir === 'desc' ? 'DESC' : 'ASC')
+                    );
+                } else {
+                    $rqCol = match ($reqSort) {
+                        'nama' => 'pd.nama',
+                        'nisn' => 'r.nisn',
+                        'nama_rombel' => 'pd.nama_rombel',
+                        'tanggal', 'created_at' => 'r.created_at',
+                        'status_pembayaran' => 'status_pembayaran_aktif',
+                        'jenis_request' => 'r.jenis_request',
+                        default => 'pd.nama',
+                    };
+                    $rq->orderBy($rqCol, $sortDir);
+                }
+                $rq->orderBy('pd.nama', 'asc');
             } else {
-                $rq->orderByRaw("FIELD(r.status, 'menunggu','diproses','selesai','ditolak')")
-                    ->orderByDesc('r.created_at');
+                // Urutan default: Menunggu -> Ditolak -> Diproses -> Selesai,
+                // lalu berdasarkan siapa yang lebih dulu mengajukan request (FIFO).
+                $rq->orderByRaw("FIELD(r.status, 'menunggu','ditolak','diproses','selesai')")
+                    ->orderBy('r.created_at', 'asc')
+                    ->orderBy('r.id', 'asc');
             }
-            $rq->orderBy('pd.nama', 'asc');
 
             $totalRequestFiltered = (clone $rq)->count();
             $lastRequestPage = max(1, (int) ceil($totalRequestFiltered / $perPage));

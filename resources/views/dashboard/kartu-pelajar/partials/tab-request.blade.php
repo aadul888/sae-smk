@@ -284,26 +284,20 @@
                                             @endif
                                             <div style="display: flex; gap: 4px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
                                                 @if (!empty($rq->bukti_pembayaran_url))
-                                                    <a href="{{ $rq->bukti_pembayaran_url }}" target="_blank" rel="noopener"
-                                                        class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
-                                                        title="Lihat bukti pembayaran">
-                                                        <i class="fas fa-paperclip me-1"></i> Bukti
-                                                    </a>
-                                                @endif
-                                                @if ($verifPay === 'menunggu')
-                                                    <button type="button" class="btn btn-primary btn-sm js-kp-verif-pembayaran"
+                                                    <button type="button"
+                                                        class="btn btn-outline btn-sm js-kp-open-bukti-review"
+                                                        data-bukti-url="{{ $rq->bukti_pembayaran_url }}"
                                                         data-url="{{ route('dashboard.kartu-pelajar.verifikasi-pembayaran', $rq->peserta_didik_id) }}"
-                                                        data-keputusan="disetujui"
+                                                        data-nisn="{{ $rq->nisn }}"
+                                                        data-nama="{{ $rq->nama }}"
+                                                        data-status="{{ $verifPay }}"
+                                                        data-status-label="{{ \App\Models\KartuPelajarPembayaran::STATUS_VERIFIKASI[$verifPay] ?? $verifPay }}"
+                                                        data-catatan="{{ $rq->catatan_verifikasi }}"
+                                                        data-metode="{{ \App\Models\KartuPelajarRequest::METODE_PEMBAYARAN[$rq->metode_pembayaran_aktif] ?? strtoupper($rq->metode_pembayaran_aktif ?: 'Belum diisi') }}"
+                                                        data-metode-detail="{{ $rq->metode_detail }}"
                                                         style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
-                                                        title="Setujui bukti pembayaran">
-                                                        <i class="fas fa-check me-1"></i> Setujui
-                                                    </button>
-                                                    <button type="button" class="btn btn-outline btn-sm js-kp-verif-pembayaran"
-                                                        data-url="{{ route('dashboard.kartu-pelajar.verifikasi-pembayaran', $rq->peserta_didik_id) }}"
-                                                        data-keputusan="ditolak"
-                                                        style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);"
-                                                        title="Tolak bukti pembayaran">
-                                                        <i class="fas fa-times me-1"></i> Tolak
+                                                        title="Review bukti pembayaran di modal">
+                                                        <i class="fas fa-paperclip me-1"></i> Review Bukti
                                                     </button>
                                                 @endif
                                             </div>
