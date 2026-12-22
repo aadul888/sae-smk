@@ -605,7 +605,8 @@
 
 .kp-sheet-row {
     display: flex;
-    justify-content: flex-start;
+    /* Baris diisi dari sisi kanan lebih dulu; sisa slot kosong berada di kiri. */
+    justify-content: flex-end;
     align-items: center;
     gap: 2mm;
     width: 288mm;
@@ -768,7 +769,8 @@ body.filter-back-only .kp-sheet-cut-gap {
         gap: 2mm !important;
         margin: 0 auto !important;
         display: flex !important;
-        justify-content: flex-start !important;
+        /* Saat dicetak, kartu diisi dari sisi kanan lebih dulu. */
+        justify-content: flex-end !important;
         align-items: center !important;
         flex-shrink: 0 !important;
     }
