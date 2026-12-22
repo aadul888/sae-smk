@@ -654,6 +654,21 @@ document.addEventListener("DOMContentLoaded", function () {
     // =========================================================================
     var kpReviewFotoModal = document.getElementById("modalReviewFotoUsulan");
 
+    // Simpan label awal tombol modal agar selalu bisa dipulihkan setelah proses.
+    document
+        .querySelectorAll(
+            "#modalReviewFotoUsulan .js-kp-verif-foto, #modalReviewBuktiPembayaran .js-kp-verif-pembayaran",
+        )
+        .forEach(function (btn) {
+            btn.dataset.defaultHtml = btn.innerHTML;
+        });
+
+    function kpResetVerifyButton(btn) {
+        if (!btn) return;
+        btn.disabled = false;
+        if (btn.dataset.defaultHtml) btn.innerHTML = btn.dataset.defaultHtml;
+    }
+
     function kpCloseReviewFotoModal() {
         if (!kpReviewFotoModal) return;
         kpReviewFotoModal.style.display = "none";
@@ -708,10 +723,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
         if (approveBtn) {
+            kpResetVerifyButton(approveBtn);
             approveBtn.setAttribute("data-url", verifyUrl);
             approveBtn.setAttribute("data-nisn", opener.getAttribute("data-nisn") || "");
         }
         if (rejectBtn) {
+            kpResetVerifyButton(rejectBtn);
             rejectBtn.setAttribute("data-url", verifyUrl);
         }
         if (actionsEl) {
@@ -802,8 +819,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 openTabEl.style.display = "none";
             }
         }
-        if (approveBtn) approveBtn.setAttribute("data-url", verifyUrl);
-        if (rejectBtn) rejectBtn.setAttribute("data-url", verifyUrl);
+        if (approveBtn) {
+            kpResetVerifyButton(approveBtn);
+            approveBtn.setAttribute("data-url", verifyUrl);
+        }
+        if (rejectBtn) {
+            kpResetVerifyButton(rejectBtn);
+            rejectBtn.setAttribute("data-url", verifyUrl);
+        }
         if (actionsEl) {
             actionsEl.style.display = status === "menunggu" ? "flex" : "none";
         }
@@ -912,6 +935,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (window.SAE && typeof window.SAE.toast === "function") {
                     window.SAE.toast(data.message || "Verifikasi berhasil disimpan.", "success");
                 }
+
+                // Pulihkan state tombol modal sebelum ditutup. Tanpa ini tombol
+                // tetap disabled + berlabel "Memproses..." dan review berikutnya
+                // terlihat loading terus.
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.defaultHtml || originalHtml;
 
                 if (isFoto) {
                     kpCloseReviewFotoModal();
