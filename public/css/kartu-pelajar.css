@@ -2688,12 +2688,13 @@ body.filter-back-only .kp-card-front {
     min-width: 150px;
 }
 
-.kp-req-action-icons {
+.kp-req-actions .kp-req-action-icons {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
     flex-wrap: wrap;
+    width: 100%;
 }
 
 .kp-req-action-status {

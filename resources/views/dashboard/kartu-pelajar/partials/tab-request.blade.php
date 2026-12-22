@@ -368,7 +368,7 @@
                                 </td>
                                 <td style="text-align: center;" data-label="Aksi">
                                     <div class="kp-req-actions">
-                                        <div class="kp-req-action-icons">
+                                        <div class="table-actions kp-req-action-icons">
                                             {{-- Tombol Tap RFID untuk Selesaikan & Registrasi --}}
                                             <button type="button" class="btn-icon" style="color: var(--success, #059669);"
                                                 title="Pilih Siswa &amp; Tap Kartu RFID Selesai Cetak"
