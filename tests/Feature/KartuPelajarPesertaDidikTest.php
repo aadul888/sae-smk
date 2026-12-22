@@ -255,34 +255,47 @@ class KartuPelajarPesertaDidikTest extends TestCase
 
         // Halaman admin tab request harus tetap render dengan kolom verifikasi portal
         $adminPage = $this->withSession($this->sessionAdmin())
-            ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request']));
+            ->get(route('dashboard.kartu-pelajar.index', ['tab' => 'request', 'q' => $pd->nisn]));
         $adminPage->assertOk();
         $adminPage->assertSee('Verifikasi Portal');
+        $adminPage->assertSee('modalReviewFotoUsulan');
+        $adminPage->assertSee('js-kp-open-foto-review');
+        $adminPage->assertSee('Review Foto');
 
-        // Admin menyetujui bukti pembayaran -> status pembayaran menjadi lunas
+        // Admin menyetujui bukti pembayaran (1x klik, tanpa catatan) -> status pembayaran menjadi lunas
         $verifPay = $this->withSession($this->sessionAdmin())
             ->postJson(route('dashboard.kartu-pelajar.verifikasi-pembayaran', $pd->peserta_didik_id), [
                 'keputusan' => 'disetujui',
-                'catatan'   => 'Dana diterima',
             ]);
         $verifPay->assertOk();
+        $verifPay->assertJson(['success' => true]);
         $pay->refresh();
         $this->assertSame('lunas', $pay->status_pembayaran);
         $this->assertSame('disetujui', $pay->status_verifikasi_pembayaran);
         $this->assertNotNull($pay->tanggal_bayar);
+        $this->assertNull($pay->catatan_verifikasi);
 
-        // Admin menyetujui foto usulan -> file dipromosikan ke foto resmi
+        // Admin menyetujui foto usulan (1x klik, tanpa catatan) -> file dipromosikan ke foto resmi
         $verifFoto = $this->withSession($this->sessionAdmin())
             ->postJson(route('dashboard.kartu-pelajar.verifikasi-foto', $req->id), [
                 'keputusan' => 'disetujui',
             ]);
         $verifFoto->assertOk();
         $verifFoto->assertJson(['success' => true]);
+        $downloadUrl = (string) $verifFoto->json('data.download_url');
+        $this->assertNotEmpty($downloadUrl);
 
         $req->refresh();
         $this->assertSame('disetujui', $req->foto_usulan_status);
+        $this->assertNull($req->foto_usulan_catatan);
         $meta = PesertaDidikMeta::where('peserta_didik_id', $pd->peserta_didik_id)->firstOrFail();
         $this->assertNotEmpty($meta->foto_path);
         $this->assertFileExists(storage_path('app/public/' . $meta->foto_path));
+
+        // Unduhan otomatis setelah approval memakai nama file berbasis NISN
+        $ext = strtolower(pathinfo($meta->foto_path, PATHINFO_EXTENSION)) ?: 'jpg';
+        $download = $this->withSession($this->sessionAdmin())->get($downloadUrl);
+        $download->assertOk();
+        $download->assertDownload('foto-kartu-pelajar-' . $req->nisn . '.' . $ext);
     }
 }

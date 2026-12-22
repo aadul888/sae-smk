@@ -648,8 +648,100 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =========================================================================
     // 8. Verifikasi Bukti Pembayaran & Foto Usulan Portal Peserta Didik
-    //    (Delegated handler, tombol data-url + data-keputusan)
+    //    - Setujui: 1x klik langsung diproses tanpa catatan/alasan.
+    //    - Tolak: konfirmasi singkat tanpa isian alasan.
+    //    - Foto usulan: review di modal + unduh otomatis setelah disetujui.
     // =========================================================================
+    var kpReviewFotoModal = document.getElementById("modalReviewFotoUsulan");
+
+    function kpCloseReviewFotoModal() {
+        if (!kpReviewFotoModal) return;
+        kpReviewFotoModal.style.display = "none";
+        var reviewImg = document.getElementById("kpReviewFotoImg");
+        if (reviewImg) {
+            reviewImg.removeAttribute("src");
+            reviewImg.style.display = "none";
+        }
+    }
+
+    function kpTriggerDownload(url) {
+        if (!url) return;
+        var link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", "");
+        link.setAttribute("rel", "noopener");
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function kpOpenReviewFotoModal(opener) {
+        if (!kpReviewFotoModal || !opener) return;
+
+        var status = opener.getAttribute("data-status") || "tidak_ada";
+        var namaEl = document.getElementById("kpReviewFotoNama");
+        var nisnEl = document.getElementById("kpReviewFotoNisn");
+        var statusEl = document.getElementById("kpReviewFotoStatus");
+        var catatanEl = document.getElementById("kpReviewFotoCatatan");
+        var imgEl = document.getElementById("kpReviewFotoImg");
+        var actionsEl = document.getElementById("kpReviewFotoActions");
+        var approveBtn = kpReviewFotoModal.querySelector('.js-kp-verif-foto[data-keputusan="disetujui"]');
+        var rejectBtn = kpReviewFotoModal.querySelector('.js-kp-verif-foto[data-keputusan="ditolak"]');
+        var verifyUrl = opener.getAttribute("data-url") || "";
+
+        if (namaEl) namaEl.textContent = opener.getAttribute("data-nama") || "-";
+        if (nisnEl) nisnEl.textContent = opener.getAttribute("data-nisn") || "-";
+        if (statusEl) statusEl.textContent = opener.getAttribute("data-status-label") || status;
+        if (catatanEl) {
+            var note = opener.getAttribute("data-catatan") || "";
+            catatanEl.textContent = note ? "Catatan: " + note : "";
+        }
+        if (imgEl) {
+            var fotoUrl = opener.getAttribute("data-foto-url") || "";
+            if (fotoUrl) {
+                imgEl.src = fotoUrl;
+                imgEl.style.display = "block";
+            } else {
+                imgEl.removeAttribute("src");
+                imgEl.style.display = "none";
+            }
+        }
+        if (approveBtn) {
+            approveBtn.setAttribute("data-url", verifyUrl);
+            approveBtn.setAttribute("data-nisn", opener.getAttribute("data-nisn") || "");
+        }
+        if (rejectBtn) {
+            rejectBtn.setAttribute("data-url", verifyUrl);
+        }
+        if (actionsEl) {
+            actionsEl.style.display = status === "menunggu" ? "flex" : "none";
+        }
+
+        kpReviewFotoModal.style.display = "flex";
+    }
+
+    document.addEventListener("click", function (e) {
+        var opener = e.target.closest(".js-kp-open-foto-review");
+        if (opener) {
+            e.preventDefault();
+            kpOpenReviewFotoModal(opener);
+            return;
+        }
+        if (e.target.closest(".js-kp-close-foto-review")) {
+            e.preventDefault();
+            kpCloseReviewFotoModal();
+            return;
+        }
+        if (kpReviewFotoModal && e.target === kpReviewFotoModal) {
+            kpCloseReviewFotoModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") kpCloseReviewFotoModal();
+    });
+
     document.addEventListener("click", async function (e) {
         var btnPay = e.target.closest(".js-kp-verif-pembayaran");
         var btnFoto = e.target.closest(".js-kp-verif-foto");
@@ -663,40 +755,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
         var isFoto = !!btnFoto;
         var isSetuju = keputusan === "disetujui";
-        var title = isFoto
-            ? (isSetuju ? "Setujui Foto Usulan?" : "Tolak Foto Usulan?")
-            : (isSetuju ? "Setujui Bukti Pembayaran?" : "Tolak Bukti Pembayaran?");
-        var text = isFoto
-            ? (isSetuju
-                ? "Foto usulan akan dijadikan foto resmi peserta didik."
-                : "Foto usulan ditolak dan foto resmi tidak berubah.")
-            : (isSetuju
-                ? "Status pembayaran peserta didik akan menjadi LUNAS."
-                : "Bukti pembayaran ditolak. Request terkait akan ditolak.");
-        var confirmBtn = isSetuju ? "Ya, Setujui" : "Ya, Tolak";
-        var confirmColor = isSetuju ? "#10b981" : "#ef4444";
 
-        try {
+        // Setujui cukup 1x klik: tanpa dialog dan tanpa catatan.
+        if (!isSetuju) {
             var confirmResult = await Swal.fire({
                 icon: "warning",
-                title: title,
-                text: text,
-                input: "textarea",
-                inputLabel: "Catatan Admin (opsional)",
-                inputPlaceholder: "Tulis catatan verifikasi...",
-                inputAttributes: { maxlength: 500 },
+                title: isFoto ? "Tolak Foto Usulan?" : "Tolak Bukti Pembayaran?",
+                text: isFoto
+                    ? "Foto usulan ditolak dan foto resmi peserta didik tidak berubah."
+                    : "Bukti pembayaran ditolak. Request terkait akan ditolak.",
                 showCancelButton: true,
-                confirmButtonText: confirmBtn,
+                confirmButtonText: "Ya, Tolak",
                 cancelButtonText: "Batal",
-                confirmButtonColor: confirmColor,
+                confirmButtonColor: "#ef4444",
                 reverseButtons: true,
             });
             if (!confirmResult.isConfirmed) return;
+        }
 
+        var originalHtml = btn.innerHTML;
+        try {
             var csrfMeta = document.querySelector('meta[name="csrf-token"]');
             var csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
 
             btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Memproses...';
+
             var res = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -707,7 +791,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 },
                 body: JSON.stringify({
                     keputusan: keputusan,
-                    catatan: confirmResult.value || null,
                 }),
             });
 
@@ -722,9 +805,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (window.SAE && typeof window.SAE.toast === "function") {
                     window.SAE.toast(data.message || "Verifikasi berhasil disimpan.", "success");
                 }
-                if (isFoto && isSetuju && typeof window.refreshLiveTable === "function") {
-                    window.refreshLiveTable(window.location.href);
-                } else if (typeof window.refreshLiveTable === "function") {
+
+                if (isFoto) kpCloseReviewFotoModal();
+
+                if (isFoto && isSetuju) {
+                    var downloadUrl = (data.data && data.data.download_url) || "";
+                    if (downloadUrl) kpTriggerDownload(downloadUrl);
+                }
+
+                if (typeof window.refreshLiveTable === "function") {
                     window.refreshLiveTable(window.location.href);
                 } else {
                     window.location.reload();
@@ -738,10 +827,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 }
                 btn.disabled = false;
+                btn.innerHTML = originalHtml;
                 Swal.fire("Gagal", errorMsg, "error");
             }
         } catch (err) {
             btn.disabled = false;
+            btn.innerHTML = originalHtml;
             Swal.fire("Error", "Gagal menghubungi server.", "error");
         }
     });

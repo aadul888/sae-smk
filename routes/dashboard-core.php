@@ -669,6 +669,7 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::post('/kartu-pelajar/klaim-garansi', [\App\Http\Controllers\KartuPelajarController::class, 'klaimGaransi'])->name('kartu-pelajar.klaim-garansi');
     Route::post('/kartu-pelajar/verifikasi-pembayaran/{pesertaDidikId}', [\App\Http\Controllers\KartuPelajarController::class, 'verifikasiPembayaranPortal'])->name('kartu-pelajar.verifikasi-pembayaran');
     Route::post('/kartu-pelajar/verifikasi-foto/{requestId}', [\App\Http\Controllers\KartuPelajarController::class, 'verifikasiFotoUsulan'])->name('kartu-pelajar.verifikasi-foto');
+Route::get('/kartu-pelajar/foto/{requestId}/unduh', [\App\Http\Controllers\KartuPelajarController::class, 'downloadFotoRequest'])->name('kartu-pelajar.download-foto');
     Route::post('/kartu-pelajar/pengeluaran', [\App\Http\Controllers\KartuPelajarController::class, 'storePengeluaran'])->name('kartu-pelajar.store-pengeluaran');
     Route::match(['post', 'put', 'patch'], '/kartu-pelajar/pengeluaran/{id}', [\App\Http\Controllers\KartuPelajarController::class, 'updatePengeluaran'])->name('kartu-pelajar.update-pengeluaran');
     Route::match(['post', 'delete'], '/kartu-pelajar/pengeluaran/{id}/delete', [\App\Http\Controllers\KartuPelajarController::class, 'destroyPengeluaran'])->name('kartu-pelajar.destroy-pengeluaran');

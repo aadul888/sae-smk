@@ -319,27 +319,18 @@
                                             </span>
                                             @if (!empty($rq->foto_usulan_url))
                                                 <div style="display: flex; gap: 4px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
-                                                    <a href="{{ $rq->foto_usulan_url }}" target="_blank" rel="noopener"
-                                                        class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
-                                                        title="Lihat foto usulan">
-                                                        <i class="fas fa-image me-1"></i> Foto Usulan
-                                                    </a>
-                                                    @if ($verifFoto === 'menunggu')
-                                                        <button type="button" class="btn btn-primary btn-sm js-kp-verif-foto"
-                                                            data-url="{{ route('dashboard.kartu-pelajar.verifikasi-foto', $rq->id) }}"
-                                                            data-keputusan="disetujui"
-                                                            style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
-                                                            title="Setujui foto usulan sebagai foto resmi">
-                                                            <i class="fas fa-check me-1"></i> Setujui
-                                                        </button>
-                                                        <button type="button" class="btn btn-outline btn-sm js-kp-verif-foto"
-                                                            data-url="{{ route('dashboard.kartu-pelajar.verifikasi-foto', $rq->id) }}"
-                                                            data-keputusan="ditolak"
-                                                            style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);"
-                                                            title="Tolak foto usulan">
-                                                            <i class="fas fa-times me-1"></i> Tolak
-                                                        </button>
-                                                    @endif
+                                                    <button type="button" class="btn btn-outline btn-sm js-kp-open-foto-review"
+                                                        data-foto-url="{{ $rq->foto_usulan_url }}"
+                                                        data-url="{{ route('dashboard.kartu-pelajar.verifikasi-foto', $rq->id) }}"
+                                                        data-nisn="{{ $rq->nisn }}"
+                                                        data-nama="{{ $rq->nama }}"
+                                                        data-status="{{ $verifFoto }}"
+                                                        data-status-label="{{ \App\Models\KartuPelajarRequest::FOTO_USULAN_STATUS[$verifFoto] ?? $verifFoto }}"
+                                                        data-catatan="{{ $rq->foto_usulan_catatan }}"
+                                                        style="padding: 3px 8px; font-size: var(--text-xs, 0.75rem);"
+                                                        title="Review foto usulan di modal">
+                                                        <i class="fas fa-image me-1"></i> Review Foto
+                                                    </button>
                                                 </div>
                                             @endif
                                             @if (!empty($rq->foto_usulan_catatan))

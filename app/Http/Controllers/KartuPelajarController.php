@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\KartuPelajarRequest;
+use App\Models\PesertaDidikMeta;
 use App\Models\RolePermission;
 use App\Services\KartuPelajarKeuanganService;
 use App\Services\KartuPelajarManageService;
@@ -11,6 +12,8 @@ use App\Services\KartuPelajarPrintService;
 use App\Services\QrCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KartuPelajarController extends Controller
 {
@@ -862,6 +865,48 @@ class KartuPelajarController extends Controller
             session('user')
         );
 
+        if (($res['success'] ?? false) && $validated['keputusan'] === 'disetujui') {
+            $res['data'] = array_merge($res['data'] ?? [], [
+                'download_url' => route('dashboard.kartu-pelajar.download-foto', $requestId),
+            ]);
+        }
+
         return response()->json($res, ($res['success'] ?? false) ? 200 : ($res['status_code'] ?? 422));
+    }
+
+    /**
+     * Unduh berkas foto usulan/resmi peserta didik dengan nama file berbasis NISN.
+     */
+    public function downloadFotoRequest(int $requestId): BinaryFileResponse|JsonResponse
+    {
+        if (!$this->canKartuPelajar('read')) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $req = KartuPelajarRequest::find($requestId);
+        if (!$req) {
+            return response()->json(['success' => false, 'message' => 'Request cetak tidak ditemukan.'], 404);
+        }
+
+        $relPath = (string) ($req->foto_usulan_path ?? '');
+        if (($req->foto_usulan_status ?? '') === 'disetujui') {
+            $meta = PesertaDidikMeta::where('peserta_didik_id', $req->peserta_didik_id)->first();
+            if ($meta && !empty($meta->foto_path)) {
+                $relPath = $meta->foto_path;
+            }
+        }
+
+        $fullPath = storage_path('app/public/' . ltrim($relPath, '/'));
+        if ($relPath === '' || !File::exists($fullPath)) {
+            return response()->json(['success' => false, 'message' => 'Berkas foto tidak ditemukan.'], 404);
+        }
+
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'jpg';
+        $safeNisn = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($req->nisn ?: $req->peserta_didik_id)) ?: 'siswa';
+        $filename = 'foto-kartu-pelajar-' . $safeNisn . '.' . $ext;
+
+        return response()->download($fullPath, $filename, [
+            'Content-Type' => File::mimeType($fullPath) ?: 'application/octet-stream',
+        ]);
     }
 }

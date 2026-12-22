@@ -932,6 +932,58 @@
     <!-- MODAL 8: Reader RFID Selesai Cetak & Registrasi Presensi -->
     @include('dashboard.kartu-pelajar.partials.modal-scan-rfid')
 
+    <!-- MODAL 9: Review Foto Usulan Portal Peserta Didik (Pratinjau + Setujui/Tolak di dalam modal) -->
+    <div id="modalReviewFotoUsulan" class="modal-backdrop"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 99999 !important; align-items: center; justify-content: center; padding: 20px;">
+        <div class="card"
+            style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-xl, 16px); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.4); padding: 22px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; gap: 12px;">
+                <h4
+                    style="margin: 0; font-size: var(--text-lg, 1.125rem); color: var(--text-color); font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-image text-primary"></i> Review Foto Usulan
+                </h4>
+                <button type="button" class="js-kp-close-foto-review"
+                    style="background: none; border: none; font-size: var(--text-xl, 1.25rem); color: var(--text-muted); cursor: pointer;"
+                    title="Tutup review foto" aria-label="Tutup review foto">&times;</button>
+            </div>
+
+            <div
+                style="background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 10px 14px; margin-bottom: 14px;">
+                <div id="kpReviewFotoNama"
+                    style="font-weight: 800; font-size: var(--text-md, 1rem); color: var(--text-color);">-</div>
+                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
+                    NISN: <span id="kpReviewFotoNisn">-</span> &bull; Status:
+                    <span id="kpReviewFotoStatus">-</span>
+                </div>
+                <div id="kpReviewFotoCatatan"
+                    style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 4px;"></div>
+            </div>
+
+            <div
+                style="text-align: center; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 12px; margin-bottom: 16px; min-height: 220px; display: flex; align-items: center; justify-content: center;">
+                <img id="kpReviewFotoImg" alt="Foto usulan peserta didik"
+                    style="display: none; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--radius-md, 8px);">
+            </div>
+
+            <div id="kpReviewFotoActions"
+                style="display: none; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="js-kp-close-foto-review btn btn-outline"
+                    style="padding: 7px 14px; font-size: var(--text-sm, 0.8125rem);">Tutup</button>
+                <button type="button" class="btn btn-outline js-kp-verif-foto" data-keputusan="ditolak"
+                    data-url=""
+                    style="padding: 7px 14px; font-size: var(--text-sm, 0.8125rem); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);">
+                    <i class="fas fa-times me-1"></i> Tolak Foto
+                </button>
+                <button type="button" class="btn btn-primary js-kp-verif-foto" data-keputusan="disetujui"
+                    data-url="" data-nisn=""
+                    style="padding: 7px 14px; font-size: var(--text-sm, 0.8125rem);">
+                    <i class="fas fa-check me-1"></i> Setujui &amp; Unduh
+                </button>
+            </div>
+        </div>
+    </div>
+
     @push('scripts')
         <script
             src="{{ asset('js/kartu-pelajar-preview.js') }}?v={{ file_exists(public_path('js/kartu-pelajar-preview.js')) ? filemtime(public_path('js/kartu-pelajar-preview.js')) : time() }}">
