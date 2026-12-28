@@ -515,6 +515,7 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/peserta-didik/presensi', [\App\Http\Controllers\PesertaDidikPresensiController::class, 'index'])->name('peserta-didik.presensi.index')->middleware('permission:menu_riwayat_rfid,read');
     Route::get('/peserta-didik/presensi/cetak', [\App\Http\Controllers\PesertaDidikPresensiController::class, 'cetak'])->name('peserta-didik.presensi.cetak')->middleware('permission:menu_riwayat_rfid,read');
     Route::get('/presensi/saya', [\App\Http\Controllers\PesertaDidikPresensiController::class, 'index'])->name('presensi.riwayat-saya')->middleware('permission:menu_riwayat_rfid,read');
+Route::post('/presensi/saya/absen', [\App\Http\Controllers\PresensiMandiriController::class, 'store'])->name('presensi.saya.absen.store')->middleware('permission:menu_riwayat_rfid,read');
     Route::post('/peserta-didik/saya/izin', [\App\Http\Controllers\PesertaDidikIzinController::class, 'store'])->name('peserta-didik.presensi.izin');
     Route::post('/presensi/saya/izin', [\App\Http\Controllers\PesertaDidikIzinController::class, 'store'])->name('presensi.saya.izin');
 

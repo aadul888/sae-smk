@@ -301,6 +301,7 @@ class PresensiKioskService
 
         $userLat = $request->filled('latitude') ? (float) $request->input('latitude') : null;
         $userLon = $request->filled('longitude') ? (float) $request->input('longitude') : null;
+        $userAccuracy = $request->filled('accuracy') ? (float) $request->input('accuracy') : null;
         $locCheck = $pengaturan->checkLocationRadius($userLat, $userLon);
 
         if ($pengaturan->require_location && !$locCheck['allowed']) {
@@ -456,6 +457,9 @@ class PresensiKioskService
                 $presensi->latitude = $userLat;
                 $presensi->longitude = $userLon;
                 $presensi->jarak_meter = $locCheck['distance_meter'];
+                if ($userAccuracy !== null && is_finite($userAccuracy) && $userAccuracy > 0) {
+                    $presensi->akurasi_meter = round($userAccuracy, 2);
+                }
             }
 
             $presensi->save();
@@ -524,6 +528,9 @@ class PresensiKioskService
                 $presensi->latitude = $userLat;
                 $presensi->longitude = $userLon;
                 $presensi->jarak_meter = $locCheck['distance_meter'];
+                if ($userAccuracy !== null && is_finite($userAccuracy) && $userAccuracy > 0) {
+                    $presensi->akurasi_meter = round($userAccuracy, 2);
+                }
             }
 
             $presensi->save();

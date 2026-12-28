@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
+use App\Models\PresensiMengajar;
+use App\Models\PresensiPengaturan;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -95,6 +98,104 @@ class PresensiMengajarDanKelasPiketTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('tableMonitoringKelas');
+    }
+
+    private ?array $originalPresensiPengaturan = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->originalPresensiPengaturan !== null) {
+            PresensiPengaturan::whereKey(1)->update($this->originalPresensiPengaturan);
+            $this->originalPresensiPengaturan = null;
+        }
+        PresensiMengajar::where('ptk_id', 'like', 'ptk-guru-gps-test%')->delete();
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function getGuruUser(string $ptkId = 'ptk-guru-gps-test'): array
+    {
+        return [
+            'id' => 'guru-gps-test',
+            'pengguna_id' => 'guru-gps-test',
+            'nama' => 'Guru GPS Test',
+            'username' => 'gurugps@test.sch.id',
+            'role' => 'guru',
+            'peran_id_str' => 'Guru',
+            'ptk_id' => $ptkId,
+        ];
+    }
+
+    private function preparePresensiMengajarToday(): array
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-28 08:00:00'));
+        $today = Carbon::today()->toDateString();
+
+        PresensiMengajar::where('ptk_id', 'like', 'ptk-guru-gps-test%')->delete();
+
+        $pengaturan = PresensiPengaturan::getPengaturan();
+        $this->originalPresensiPengaturan = $pengaturan->only(['latitude', 'longitude', 'radius_meter', 'require_location']);
+        $pengaturan->update([
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+            'radius_meter' => 100,
+            'require_location' => true,
+        ]);
+
+        return [$today, (int) round(microtime(true) * 1000)];
+    }
+
+    private function geoPayload(string $today, int $nowMs, array $overrides = []): array
+    {
+        return array_merge([
+            'rombongan_belajar_id' => 'rombel-guru-gps-test',
+            'nama_mata_pelajaran' => 'Matematika',
+            'tanggal' => $today,
+            'jam_ke_mulai' => 1,
+            'jam_ke_selesai' => 2,
+            'status' => 'H',
+            'geo_samples' => [
+                ['lat' => -6.200010, 'lon' => 106.800010, 'accuracy' => 8, 'ts' => $nowMs - 2200],
+                ['lat' => -6.200004, 'lon' => 106.800004, 'accuracy' => 7, 'ts' => $nowMs - 1100],
+                ['lat' => -6.199998, 'lon' => 106.799999, 'accuracy' => 6, 'ts' => $nowMs - 200],
+            ],
+            'accuracy' => 6,
+        ], $overrides);
+    }
+
+    public function test_guru_hadir_mengajar_tanpa_selfie_terverifikasi_gps()
+    {
+        [$today, $nowMs] = $this->preparePresensiMengajarToday();
+
+        $response = $this->withSession(['user' => $this->getGuruUser()])
+            ->postJson(route('dashboard.presensi-mengajar.store'), $this->geoPayload($today, $nowMs));
+
+        $response->assertStatus(200);
+        $response->assertJson(['status' => 'success']);
+
+        $row = PresensiMengajar::where('ptk_id', 'ptk-guru-gps-test')
+            ->where('tanggal', $today)
+            ->first();
+        $this->assertNotNull($row);
+        $this->assertEqualsWithDelta(-6.199998, $row->latitude, 0.0000001);
+        $this->assertEqualsWithDelta(106.799999, $row->longitude, 0.0000001);
+        $this->assertSame(6.0, $row->akurasi_meter);
+        $this->assertLessThanOrEqual(100, $row->jarak_meter);
+    }
+
+    public function test_guru_hadir_mengajar_tanpa_jejak_gps_ditolak()
+    {
+        [$today, $nowMs] = $this->preparePresensiMengajarToday();
+
+        $payload = $this->geoPayload($today, $nowMs, ['rombongan_belajar_id' => 'rombel-guru-gps-test-2']);
+        unset($payload['geo_samples'], $payload['accuracy']);
+
+        $response = $this->withSession(['user' => $this->getGuruUser()])
+            ->postJson(route('dashboard.presensi-mengajar.store'), $payload);
+
+        $response->assertStatus(422);
+        $response->assertJson(['status' => 'error']);
+        $this->assertStringContainsString('Data lokasi GPS tidak ditemukan', $response->json('message'));
     }
 
     public function test_hadir_semua_rombel_and_reset_endpoints()

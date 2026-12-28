@@ -34,6 +34,7 @@ class PresensiHarian extends Model
         'latitude',
         'longitude',
         'jarak_meter',
+        'akurasi_meter',
     ];
 
     protected $casts = [
@@ -42,6 +43,7 @@ class PresensiHarian extends Model
         'latitude' => 'float',
         'longitude' => 'float',
         'jarak_meter' => 'float',
+        'akurasi_meter' => 'float',
     ];
 
     protected $appends = [

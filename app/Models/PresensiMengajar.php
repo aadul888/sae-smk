@@ -32,6 +32,10 @@ class PresensiMengajar extends Model
         'jumlah_siswa_hadir',
         'jumlah_siswa_tidak_hadir',
         'keterangan',
+        'latitude',
+        'longitude',
+        'jarak_meter',
+        'akurasi_meter',
         'created_by',
     ];
 
@@ -42,6 +46,10 @@ class PresensiMengajar extends Model
         'total_jp' => 'integer',
         'jumlah_siswa_hadir' => 'integer',
         'jumlah_siswa_tidak_hadir' => 'integer',
+        'latitude' => 'float',
+        'longitude' => 'float',
+        'jarak_meter' => 'float',
+        'akurasi_meter' => 'float',
     ];
 
     public const STATUS_MAP = [

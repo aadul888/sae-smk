@@ -539,6 +539,11 @@
             </div>
 
             <form id="formPresensiMengajar"
+                data-geo-lat="{{ $presensiGeo['lat'] ?? '' }}"
+                data-geo-lon="{{ $presensiGeo['lon'] ?? '' }}"
+                data-geo-radius="{{ $presensiGeo['radius'] ?? 100 }}"
+                data-is-guru="{{ $isGuru ? '1' : '0' }}"
+                data-today="{{ $tanggalHariIni }}"
                 style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;">
                 @csrf
                 <input type="hidden" id="presensiId" name="id">
@@ -604,6 +609,14 @@
                     <div id="infoKalenderTanggalPresensi"
                         style="display: none; margin-bottom: 12px; padding: 8px 12px; border-radius: var(--radius-md, 8px); font-size: var(--text-sm, 0.8125rem);">
                     </div>
+
+                    @if ($isGuru)
+                        <div id="pmGeoStatus"
+                            style="display: none; margin-bottom: 12px; padding: 8px 12px; border-radius: var(--radius-md, 8px); background: rgba(99,102,241,0.08); border: 1px dashed rgba(99,102,241,0.3); font-size: var(--text-sm, 0.8125rem); color: var(--text-color);">
+                            <i class="fas fa-location-crosshairs me-1"></i>
+                            <span>Mendeteksi lokasi GPS...</span>
+                        </div>
+                    @endif
 
                     <div class="form-grid-2">
                         <div>

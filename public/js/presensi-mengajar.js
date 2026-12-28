@@ -43,6 +43,207 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     const inputKeterangan = document.getElementById("inputKeterangan");
     const btnSavePresensi = document.getElementById("btnSavePresensi");
+    const pmGeoStatus = document.getElementById("pmGeoStatus");
+    const pmGeoStatusText = pmGeoStatus?.querySelector("span");
+
+    // Konfigurasi verifikasi GPS presensi mengajar guru (anti fake GPS).
+    const geoConfig = {
+        lat: parseFloat(formPresensi?.dataset.geoLat || ""),
+        lon: parseFloat(formPresensi?.dataset.geoLon || ""),
+        radius: parseFloat(formPresensi?.dataset.geoRadius || "100") || 100,
+        isGuru: formPresensi?.dataset.isGuru === "1",
+    };
+    const MAX_GEO_FIXES = 8;
+    let geoFixes = [];
+    let geoSampleTimer = null;
+    let geoSampling = false;
+    let geoSession = 0;
+
+    const geoMaxAccuracy = () =>
+        Math.max(15, Math.min(100, (geoConfig.radius > 0 ? geoConfig.radius : 100) * 0.5));
+
+    const localTodayYmd = () => {
+        const d = new Date();
+        return (
+            d.getFullYear() +
+            "-" +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(d.getDate()).padStart(2, "0")
+        );
+    };
+
+    const haversineMeters = (lat1, lon1, lat2, lon2) => {
+        const rad = (v) => (v * Math.PI) / 180;
+        const dLat = rad(lat2 - lat1);
+        const dLon = rad(lon2 - lon1);
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+
+    const setGeoStatus = (message, state = "info") => {
+        if (!pmGeoStatus) return;
+        const palette = {
+            info: ["rgba(99,102,241,0.08)", "rgba(99,102,241,0.3)", "var(--text-color)"],
+            ok: ["rgba(16,185,129,0.1)", "rgba(16,185,129,0.35)", "var(--success, #10b981)"],
+            warning: ["rgba(245,158,11,0.12)", "rgba(245,158,11,0.35)", "#d97706"],
+            error: ["rgba(239,68,68,0.12)", "rgba(239,68,68,0.35)", "#ef4444"],
+        };
+        const [bg, border, color] = palette[state] || palette.info;
+        pmGeoStatus.style.display = "block";
+        pmGeoStatus.style.background = bg;
+        pmGeoStatus.style.borderColor = border;
+        pmGeoStatus.style.color = color;
+        if (pmGeoStatusText) pmGeoStatusText.textContent = message;
+    };
+
+    const recordGeoFix = (pos) => {
+        if (!pos || !pos.coords) return null;
+        const now = Date.now();
+        const last = geoFixes[geoFixes.length - 1];
+        if (last && now - last.ts < 300) return last;
+        const fix = {
+            lat: Number(pos.coords.latitude),
+            lon: Number(pos.coords.longitude),
+            accuracy: Number(pos.coords.accuracy),
+            ts: now,
+        };
+        if (!Number.isFinite(fix.lat) || !Number.isFinite(fix.lon) || !Number.isFinite(fix.accuracy)) {
+            return last || null;
+        }
+        geoFixes.push(fix);
+        if (geoFixes.length > MAX_GEO_FIXES) geoFixes.shift();
+        return fix;
+    };
+
+    const handleGeoPosition = (pos) => {
+        const fix = recordGeoFix(pos);
+        if (!fix) return;
+        const akurasi = Math.round(fix.accuracy);
+        if (!Number.isFinite(fix.accuracy) || fix.accuracy < 0.5 || fix.accuracy > geoMaxAccuracy()) {
+            setGeoStatus(`Akurasi GPS rendah (±${akurasi} m). Pindah ke area terbuka.`, "warning");
+            return;
+        }
+        if (!isNaN(geoConfig.lat) && !isNaN(geoConfig.lon) && geoConfig.radius > 0) {
+            const jarak = haversineMeters(fix.lat, fix.lon, geoConfig.lat, geoConfig.lon);
+            if (jarak > geoConfig.radius) {
+                setGeoStatus(`Di luar radius sekolah (${Math.round(jarak)} m, maks ${geoConfig.radius} m).`, "warning");
+                return;
+            }
+            setGeoStatus(`GPS terdeteksi (±${akurasi} m, ${Math.round(jarak)} m dari sekolah).`, "ok");
+            return;
+        }
+        setGeoStatus(`GPS terdeteksi (±${akurasi} m).`, "ok");
+    };
+
+    const stopGeoModalSampling = () => {
+        geoSession++;
+        if (geoSampleTimer) {
+            clearInterval(geoSampleTimer);
+            geoSampleTimer = null;
+        }
+        geoSampling = false;
+        if (pmGeoStatus) pmGeoStatus.style.display = "none";
+    };
+
+    const startGeoModalSampling = () => {
+        stopGeoModalSampling();
+        geoFixes = [];
+        if (!geoConfig.isGuru) return;
+        if (!navigator.geolocation) {
+            setGeoStatus("Browser tidak mendukung geolokasi.", "error");
+            return;
+        }
+        setGeoStatus("Mendeteksi lokasi GPS...", "info");
+        const session = ++geoSession;
+        const grab = () => {
+            if (geoSampling || session !== geoSession) return;
+            geoSampling = true;
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    geoSampling = false;
+                    if (session === geoSession) handleGeoPosition(pos);
+                },
+                (err) => {
+                    geoSampling = false;
+                    if (session !== geoSession) return;
+                    if (err && err.code === 1) {
+                        setGeoStatus("Izin lokasi ditolak. Aktifkan GPS & izin lokasi pada browser.", "error");
+                    } else if (!geoFixes.length) {
+                        setGeoStatus("Menunggu sinyal GPS...", "warning");
+                    }
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+        };
+        grab();
+        geoSampleTimer = setInterval(grab, 900);
+    };
+
+    async function collectGeoPayload() {
+        if (!navigator.geolocation) {
+            return { ok: false, message: "Browser tidak mendukung geolokasi." };
+        }
+        if (!geoSampleTimer && !geoSampling) startGeoModalSampling();
+
+        const deadline = Date.now() + 6000;
+        while (Date.now() < deadline) {
+            const lastFix = geoFixes[geoFixes.length - 1];
+            if (
+                geoFixes.length >= 3 &&
+                lastFix &&
+                lastFix.ts - geoFixes[0].ts >= 1500 &&
+                Date.now() - lastFix.ts <= 5000
+            ) {
+                break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+
+        const latest = geoFixes[geoFixes.length - 1];
+        if (
+            geoFixes.length < 3 ||
+            !latest ||
+            latest.ts - geoFixes[0].ts < 1500 ||
+            Date.now() - latest.ts > 5000
+        ) {
+            return {
+                ok: false,
+                message: "Lokasi GPS belum stabil. Izinkan akses lokasi lalu tunggu deteksi GPS dan coba lagi.",
+            };
+        }
+        if (!Number.isFinite(latest.accuracy) || latest.accuracy < 0.5 || latest.accuracy > geoMaxAccuracy()) {
+            const akurasi = Number.isFinite(latest.accuracy) ? Math.round(latest.accuracy) : 0;
+            return {
+                ok: false,
+                message: `Akurasi GPS rendah (±${akurasi} m). Pindah ke area terbuka lalu coba lagi.`,
+            };
+        }
+        if (!isNaN(geoConfig.lat) && !isNaN(geoConfig.lon) && geoConfig.radius > 0) {
+            const jarak = haversineMeters(latest.lat, latest.lon, geoConfig.lat, geoConfig.lon);
+            if (jarak > geoConfig.radius) {
+                return {
+                    ok: false,
+                    message: `Anda berada di luar radius sekolah (${Math.round(jarak)} m, batas maks ${geoConfig.radius} m).`,
+                };
+            }
+        }
+
+        return {
+            ok: true,
+            lat: latest.lat,
+            lon: latest.lon,
+            accuracy: latest.accuracy,
+            samples: geoFixes.slice(-MAX_GEO_FIXES).map((f) => ({
+                lat: f.lat,
+                lon: f.lon,
+                accuracy: f.accuracy,
+                ts: f.ts,
+            })),
+        };
+    }
 
     const getIndoDayName = (dateStr) => {
         if (!dateStr) return "";
@@ -247,6 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (inputTanggal && inputTanggal.value) {
             checkKalenderDate(inputTanggal.value);
         }
+        startGeoModalSampling();
     };
 
     const infoKalenderBox = document.getElementById(
@@ -339,6 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeModals = () => {
         if (modalForm) modalForm.style.display = "none";
         if (modalDetail) modalDetail.style.display = "none";
+        stopGeoModalSampling();
         unlockPageScroll();
     };
 
@@ -542,7 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Submit Form Simpan / Update Presensi Mengajar
     if (formPresensi) {
-        formPresensi.addEventListener("submit", (e) => {
+        formPresensi.addEventListener("submit", async (e) => {
             e.preventDefault();
 
             const isEdit = presensiId && presensiId.value !== "";
@@ -574,6 +777,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnSavePresensi.disabled = true;
                 btnSavePresensi.innerHTML =
                     '<i class="fas fa-spinner fa-spin me-1"></i> Menyimpan...';
+            }
+
+            // Guru yang mencatat Hadir saat jam mengajar wajib verifikasi GPS (tanpa selfie).
+            const needsGeo =
+                !isEdit &&
+                geoConfig.isGuru &&
+                String(payload.status || "").toUpperCase() === "H" &&
+                String(payload.tanggal || "") === localTodayYmd();
+
+            if (needsGeo) {
+                const geo = await collectGeoPayload();
+                if (!geo.ok) {
+                    if (btnSavePresensi) {
+                        btnSavePresensi.disabled = false;
+                        btnSavePresensi.innerHTML = '<i class="fas fa-check me-1"></i> Simpan';
+                    }
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Verifikasi Lokasi Gagal",
+                            text: geo.message,
+                        });
+                    }
+                    return;
+                }
+                payload.latitude = geo.lat;
+                payload.longitude = geo.lon;
+                payload.accuracy = geo.accuracy;
+                payload.geo_samples = geo.samples;
             }
 
             fetch(url, {

@@ -6,6 +6,7 @@ use App\Models\AgendaKbm;
 use App\Models\JadwalKbm;
 use App\Models\KalenderPendidikan;
 use App\Models\PresensiMengajar;
+use App\Models\PresensiPengaturan;
 use App\Models\RolePermission;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Concerns\ChecksAuthenticatedSession;
 
 
+use App\Support\PresensiLocationGuard;
 use App\Support\Table;
 
 class PresensiMengajarController extends Controller
@@ -328,6 +330,15 @@ class PresensiMengajarController extends Controller
             $activeTab = $hasFilter ? 'riwayat' : 'jadwal';
         }
 
+        // Konfigurasi geofence sekolah untuk presensi mengajar guru (anti fake GPS).
+        $pengaturanPresensi = PresensiPengaturan::getPengaturan();
+        $presensiGeo = [
+            'lat' => $pengaturanPresensi->getEffectiveLatitude(),
+            'lon' => $pengaturanPresensi->getEffectiveLongitude(),
+            'radius' => $pengaturanPresensi->getEffectiveRadius(),
+            'max_accuracy' => PresensiLocationGuard::maxAccuracy((float) $pengaturanPresensi->getEffectiveRadius()),
+        ];
+
         return view('dashboard.presensi-mengajar', compact(
             'stats',
             'items',
@@ -355,7 +366,8 @@ class PresensiMengajarController extends Controller
             'sortDir',
             'isJadwalDiberlakukan',
             'modeAktif',
-            'activeTab'
+            'activeTab',
+            'presensiGeo'
         ));
     }
 
@@ -411,6 +423,10 @@ class PresensiMengajarController extends Controller
                 'jam_ke_mulai'          => 'required|integer|min:0|max:20',
                 'jam_ke_selesai'        => 'required|integer|min:0|max:20',
                 'status'                => 'required|string|in:H,I,S,T,D',
+                'latitude'              => 'nullable|numeric|between:-90,90',
+                'longitude'             => 'nullable|numeric|between:-180,180',
+                'accuracy'              => 'nullable|numeric',
+                'geo_samples'           => 'nullable|array|max:12',
                 'jam_masuk'             => 'nullable|string',
                 'jam_keluar'            => 'nullable|string',
                 'jumlah_siswa_hadir'    => 'nullable|integer|min:0',
@@ -521,6 +537,58 @@ class PresensiMengajarController extends Controller
                 return back()->with('error', $msg);
             }
 
+            // Guru yang mencatat Hadir saat jam mengajar wajib lolos verifikasi GPS
+            // (tanpa foto selfie). Piket/admin yang mencatat atas nama guru tidak diwajibkan.
+            $geoLat = null;
+            $geoLon = null;
+            $geoDistance = null;
+            $geoAccuracy = null;
+            $isSelfTeacherToday = $isGuru
+                && $validated['status'] === 'H'
+                && Carbon::parse($validated['tanggal'])->toDateString() === Carbon::today()->toDateString();
+
+            if ($isSelfTeacherToday) {
+                $pengaturanPresensi = PresensiPengaturan::getPengaturan();
+                $targetLat = $pengaturanPresensi->getEffectiveLatitude();
+                $targetLon = $pengaturanPresensi->getEffectiveLongitude();
+                $radius = $pengaturanPresensi->getEffectiveRadius();
+
+                $geoGuard = PresensiLocationGuard::validate(
+                    $request->input('geo_samples'),
+                    $targetLat,
+                    $targetLon,
+                    $radius
+                );
+
+                if (!($geoGuard['ok'] ?? false)) {
+                    $msg = $geoGuard['message'] ?? 'Lokasi GPS tidak dapat diverifikasi.';
+                    if ($request->expectsJson()) {
+                        return response()->json(['status' => 'error', 'message' => $msg], 422);
+                    }
+                    return back()->with('error', $msg);
+                }
+
+                if ($targetLat !== null && $targetLon !== null) {
+                    $geoDistance = PresensiPengaturan::calculateDistance(
+                        $targetLat,
+                        $targetLon,
+                        $geoGuard['lat'],
+                        $geoGuard['lon']
+                    );
+                    if ($geoDistance !== null && $geoDistance > $radius) {
+                        $msg = "Lokasi Anda berada di luar radius sekolah ({$geoDistance} m dari sekolah, batas maks {$radius} m).";
+                        if ($request->expectsJson()) {
+                            return response()->json(['status' => 'error', 'message' => $msg], 422);
+                        }
+                        return back()->with('error', $msg);
+                    }
+                }
+
+                $geoLat = $geoGuard['lat'];
+                $geoLon = $geoGuard['lon'];
+                $geoAccuracy = $geoGuard['accuracy'];
+            }
+
             // Deteksi agenda kalender pendidikan untuk auto-keterangan jika kosong
             $agendaTanggal = KalenderPendidikan::whereDate('tanggal_mulai', '<=', $validated['tanggal'])
                 ->whereDate('tanggal_selesai', '>=', $validated['tanggal'])
@@ -554,6 +622,10 @@ class PresensiMengajarController extends Controller
                 'guru_pengganti_ptk_id' => $validated['guru_pengganti_ptk_id'] ?? null,
                 'nama_guru_pengganti'   => $validated['nama_guru_pengganti'] ?? null,
                 'keterangan'            => $keteranganAkhir,
+                'latitude'              => $geoLat,
+                'longitude'             => $geoLon,
+                'jarak_meter'           => $geoDistance,
+                'akurasi_meter'         => $geoAccuracy,
                 'created_by'            => substr($username, 0, 50),
             ]);
 
