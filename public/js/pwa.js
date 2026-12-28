@@ -246,16 +246,50 @@
                     Versi aplikasi baru siap digunakan.
                 </div>
             </div>
-            <button type="button" id="btnApplyPwaUpdate" style="background: var(--primary, #4f6ef7); color: #ffffff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
+            <button type="button" id="btnApplyPwaUpdate" style="background: var(--primary, #4f6ef7); color: #ffffff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; touch-action: manipulation;">
                 Muat Ulang
             </button>
         `;
 
+        banner.style.pointerEvents = 'auto';
         document.body.appendChild(banner);
 
-        document.getElementById('btnApplyPwaUpdate')?.addEventListener('click', () => {
+        document.getElementById('btnApplyPwaUpdate')?.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const btn = event.currentTarget;
+            if (btn.dataset.loading === '1') return;
+            btn.dataset.loading = '1';
+            btn.disabled = true;
+            btn.textContent = 'Memuat...';
+
+            // Penanda probe yang tersisa bisa menelan controllerchange sehingga
+            // klik terasa tidak bereaksi — bersihkan sebelum meminta reload.
+            try {
+                sessionStorage.removeItem('sae_pwa_skip_reload');
+            } catch (e) {
+                // abaikan
+            }
+
+            let reloaded = false;
+            const reload = () => {
+                if (reloaded) return;
+                reloaded = true;
+                window.location.reload();
+            };
+
             if (newWorkerWaiting) {
-                newWorkerWaiting.postMessage({ type: 'SKIP_WAITING' });
+                // Bila worker sudah obsolete / tak menjawab, reload tetap jalan.
+                window.setTimeout(reload, 1500);
+                try {
+                    newWorkerWaiting.postMessage({ type: 'SKIP_WAITING' });
+                } catch (e) {
+                    reload();
+                }
+            } else {
+                // Tak ada worker menunggu (mis. sudah aktif di tab lain): cukup reload.
+                reload();
             }
         });
     }
