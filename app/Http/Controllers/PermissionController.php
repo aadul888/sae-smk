@@ -374,8 +374,7 @@ class PermissionController extends Controller
         }
 
         // 3. Khusus Jabatan Tunggal (Waka, Kepala TAS, Operator): hanya 1 orang aktif di sekolah
-        $singleRoles = ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_HUBIN', 'WAKA_SARPRAS', 'KEPALA_TAS', 'OPERATOR_DAPODIK'];
-        if (in_array($tugas->kode, $singleRoles, true)) {
+        if (\App\Models\PtkTugasTambahan::isSingleHolder($tugas->kode)) {
             $existingSingle = \App\Models\PtkTugasTambahan::where('tugas_tambahan_id', $tugasId)
                 ->where('is_active', true)
                 ->first();

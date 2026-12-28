@@ -120,7 +120,7 @@ final class DutyPermissionManager
             'menu_kelulusan',
         ];
 
-        foreach (['WAKA_KESISWAAN', 'STAF_KESISWAAN', 'KEPALA_TAS'] as $kode) {
+        foreach (['WAKA_KESISWAAN', 'STAF_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'GURU_BK', 'KEPALA_TAS'] as $kode) {
             $ref = RefTugasTambahan::where('kode', $kode)->first();
             if ($ref) {
                 $current = is_array($ref->granted_permissions) ? $ref->granted_permissions : (json_decode($ref->granted_permissions, true) ?: []);
@@ -155,7 +155,7 @@ final class DutyPermissionManager
         }
 
         $sarprasAll = ['menu_waka_sarpras', 'menu_sarpras', 'menu_sarpras_ruang', 'menu_inventaris', 'menu_sarpras_peminjaman', 'menu_rombel'];
-        foreach (['STAF_SARPRAS', 'WAKA_SARPRAS', 'KEPALA_TAS'] as $kode) {
+        foreach (['STAF_SARPRAS', 'STAF_WAKA_SARPRAS', 'WAKA_SARPRAS', 'KEPALA_TAS'] as $kode) {
             $ref = RefTugasTambahan::where('kode', $kode)->first();
             if ($ref) {
                 $current = is_array($ref->granted_permissions) ? $ref->granted_permissions : (json_decode($ref->granted_permissions, true) ?: []);
@@ -256,9 +256,14 @@ final class DutyPermissionManager
         // Klaster Wakasek & Kaprog: buka dashboard tugas + modul existing terkait.
         $wakaMap = [
             'WAKA_KURIKULUM' => ['menu_waka_kurikulum', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_jadwal_kbm', 'menu_kalender_pendidikan', 'menu_presensi_mengajar', 'menu_agenda_kbm'],
+            'STAF_WAKA_KURIKULUM' => ['menu_waka_kurikulum', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_analisis_pembelajaran', 'menu_jadwal_kbm', 'menu_kalender_pendidikan', 'menu_presensi_mengajar', 'menu_agenda_kbm'],
             'WAKA_KESISWAAN' => ['menu_waka_kesiswaan', 'menu_presensi_peserta_didik', 'menu_kalender_pendidikan'],
+            'STAF_WAKA_KESISWAAN' => ['menu_waka_kesiswaan', 'menu_presensi_peserta_didik', 'menu_kalender_pendidikan', 'menu_poin', 'menu_riwayat_rfid', 'menu_kelulusan', 'menu_buku_induk'],
             'WAKA_HUBIN'     => ['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'],
+            'STAF_WAKA_HUBIN' => ['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'],
             'WAKA_SARPRAS'   => ['menu_waka_sarpras', 'menu_sarpras', 'menu_inventaris', 'menu_kalender_pendidikan'],
+            'STAF_WAKA_SARPRAS' => ['menu_waka_sarpras', 'menu_sarpras', 'menu_sarpras_ruang', 'menu_sarpras_peminjaman', 'menu_inventaris', 'menu_rombel', 'menu_kalender_pendidikan'],
+            'GURU_BK'        => ['menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_poin', 'menu_e_izin', 'menu_presensi_peserta_didik', 'menu_berkas_peserta_didik'],
             'KAPROG'         => ['menu_kaprog', 'menu_kompetensi_keahlian', 'menu_rombel', 'menu_pembelajaran', 'menu_kalender_pendidikan', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_mengajar', 'menu_presensi_peserta_didik'],
         ];
         foreach ($wakaMap as $kode => $keys) {

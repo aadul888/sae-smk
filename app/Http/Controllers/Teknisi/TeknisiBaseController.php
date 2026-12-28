@@ -119,7 +119,7 @@ abstract class TeknisiBaseController extends Controller
             return true;
         }
 
-        $koordinator = ['KEPALA_TAS', 'WAKA_SARPRAS', 'STAF_SARPRAS'];
+        $koordinator = ['KEPALA_TAS', 'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS', 'STAF_SARPRAS'];
 
         return count(array_intersect($this->dutyCodes($context), $koordinator)) > 0;
     }

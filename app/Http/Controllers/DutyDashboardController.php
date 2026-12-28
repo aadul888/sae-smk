@@ -83,6 +83,11 @@ class DutyDashboardController extends Controller
                 'STAF_PERSURATAN' => 'menu_persuratan',
                 'WAKA_KESISWAAN' => 'menu_kesiswaan',
                 'STAF_KESISWAAN' => 'menu_kesiswaan',
+                'GURU_BK' => 'menu_kesiswaan',
+                'STAF_WAKA_KESISWAAN' => 'menu_kesiswaan',
+                'STAF_WAKA_KURIKULUM' => 'menu_waka_kurikulum',
+                'STAF_WAKA_HUBIN' => 'menu_waka_hubin',
+                'STAF_WAKA_SARPRAS' => 'menu_waka_sarpras',
                 'PEMBINA_OSIS' => 'menu_kesiswaan',
                 'PEMBINA_EKSKUL' => 'menu_kesiswaan',
                 'STAF_KEPEGAWAIAN' => 'menu_kepegawaian',
@@ -152,7 +157,7 @@ class DutyDashboardController extends Controller
         } elseif (in_array($duty->kode, ['LABORAN', 'KEPALA_LAB'])) {
             $viewSlug = 'laboran';
             $specificData = $this->prepareLaboranData();
-        } elseif (in_array($duty->kode, ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_SARPRAS', 'WAKA_HUBIN', 'KAPROG'], true)) {
+        } elseif (in_array($duty->kode, ['WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS', 'WAKA_HUBIN', 'STAF_WAKA_HUBIN', 'KAPROG', 'GURU_BK'], true)) {
             $specificData = $this->prepareWakasekData($duty->kode);
         }
 

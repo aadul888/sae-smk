@@ -10,6 +10,25 @@ class PtkTugasTambahan extends Model
 {
     protected $table = 'ptk_tugas_tambahan';
 
+    /**
+     * Kode tugas tambahan "jabatan tunggal": maksimal 1 penugasan aktif per sekolah.
+     * Staf per bidang wakasek & BP/BK sengaja TIDAK masuk daftar ini agar boleh
+     * dipegang lebih dari satu orang.
+     */
+    public const SINGLE_HOLDER_CODES = [
+        'WAKA_KURIKULUM',
+        'WAKA_KESISWAAN',
+        'WAKA_HUBIN',
+        'WAKA_SARPRAS',
+        'KEPALA_TAS',
+        'OPERATOR_DAPODIK',
+    ];
+
+    public static function isSingleHolder(string $kode): bool
+    {
+        return in_array(strtoupper(trim($kode)), self::SINGLE_HOLDER_CODES, true);
+    }
+
     protected $fillable = [
         'user_id',
         'ptk_id',

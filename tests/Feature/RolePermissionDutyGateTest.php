@@ -26,6 +26,7 @@ class RolePermissionDutyGateTest extends TestCase
         'SATPAM', 'PENJAGA_SEKOLAH', 'PESURUH', 'GURU_PIKET', 'OPERATOR_DAPODIK',
         'KEPALA_TAS', 'STAF_PERSURATAN', 'STAF_KEPEGAWAIAN', 'STAF_KESISWAAN',
         'STAF_SARPRAS', 'KOORDINATOR_KELAS', 'WAKA_HUBIN', 'KAPROG',
+        'GURU_BK', 'STAF_WAKA_KURIKULUM', 'STAF_WAKA_KESISWAAN', 'STAF_WAKA_HUBIN', 'STAF_WAKA_SARPRAS',
     ];
 
     /** Kode tugas tambahan yang TIDAK punya pemetaan bawaan. */

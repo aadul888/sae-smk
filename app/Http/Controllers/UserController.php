@@ -799,8 +799,7 @@ class UserController extends Controller
         }
 
         // 3. Khusus Jabatan Tunggal (Waka, Kepala TAS, Operator): hanya 1 orang aktif di sekolah
-        $singleRoles = ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_HUBIN', 'WAKA_SARPRAS', 'KEPALA_TAS', 'OPERATOR_DAPODIK'];
-        if (in_array($tugas->kode, $singleRoles, true)) {
+        if (\App\Models\PtkTugasTambahan::isSingleHolder($tugas->kode)) {
             $existingSingle = \App\Models\PtkTugasTambahan::where('tugas_tambahan_id', $tugasId)
                 ->where('is_active', true)
                 ->first();
@@ -889,6 +888,25 @@ class UserController extends Controller
 
         $ref = DB::table('ref_tugas_tambahan')->where('id', $duty->tugas_tambahan_id)->first();
         $kode = $ref->kode ?? null;
+
+        // Jabatan tunggal: tolak pengaktifan/duplikasi baris kedua untuk kode yang sama.
+        $willBeActive = $request->has('is_active') ? (bool) $request->input('is_active') : (bool) $duty->is_active;
+        if ($kode && $willBeActive && \App\Models\PtkTugasTambahan::isSingleHolder($kode)) {
+            $existingSingle = \App\Models\PtkTugasTambahan::where('tugas_tambahan_id', $duty->tugas_tambahan_id)
+                ->where('is_active', true)
+                ->where('id', '<>', $duty->id)
+                ->first();
+
+            if ($existingSingle) {
+                $occupantName = $this->dutyPersonelName($existingSingle) ?: 'Personel lain';
+                $message = "Jabatan {$ref->nama} saat ini sudah dijabat oleh {$occupantName}.";
+
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['status' => 'error', 'message' => $message], 422);
+                }
+                return back()->withErrors(['is_active' => $message])->withInput();
+            }
+        }
 
         // Validasi khusus Wali Kelas: satu kelas hanya boleh 1 wali aktif
         $rombelId = $request->input('rombel_id');

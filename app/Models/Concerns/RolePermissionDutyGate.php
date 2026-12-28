@@ -102,11 +102,23 @@ trait RolePermissionDutyGate
                 foreach (['menu_waka_kurikulum', 'menu_rombel', 'menu_pembelajaran', 'menu_analisis_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
+            } elseif ($kode === 'STAF_WAKA_KURIKULUM') {
+                foreach (['menu_waka_kurikulum', 'menu_rombel', 'menu_pembelajaran', 'menu_analisis_pembelajaran', 'menu_jadwal_kbm', 'menu_kompetensi_keahlian', 'menu_presensi_mengajar', 'menu_agenda_kbm', 'menu_kalender_pendidikan', 'menu_jadwal_pelajaran'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
             } elseif ($kode === 'WAKA_KESISWAAN') {
                 foreach (['menu_waka_kesiswaan', 'menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_peserta_didik', 'menu_e_izin', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
+            } elseif ($kode === 'STAF_WAKA_KESISWAAN') {
+                foreach (['menu_waka_kesiswaan', 'menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_peserta_didik', 'menu_e_izin', 'menu_kalender_pendidikan', 'menu_poin', 'menu_riwayat_rfid', 'menu_kelulusan', 'menu_buku_induk'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
             } elseif ($kode === 'WAKA_HUBIN') {
+                foreach (['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
+            } elseif ($kode === 'STAF_WAKA_HUBIN') {
                 foreach (['menu_waka_hubin', 'menu_pengumuman', 'menu_buku_tamu', 'menu_agenda', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
@@ -124,6 +136,10 @@ trait RolePermissionDutyGate
                 }
             } elseif (in_array($kode, ['WAKA_SARPRAS', 'KEPALA_BENGKEL'], true)) {
                 foreach (['menu_waka_sarpras', 'menu_sarpras', 'menu_inventaris', 'menu_kalender_pendidikan'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
+            } elseif ($kode === 'STAF_WAKA_SARPRAS') {
+                foreach (['menu_inventaris', 'menu_sarpras', 'menu_sarpras_ruang', 'menu_sarpras_peminjaman', 'menu_rombel', 'menu_waka_sarpras', 'menu_kalender_pendidikan'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'KEPALA_LAB') {
@@ -184,6 +200,10 @@ trait RolePermissionDutyGate
                 }
             } elseif ($kode === 'STAF_KESISWAAN') {
                 foreach (['menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_berkas_peserta_didik', 'menu_perubahan_data'] as $k) {
+                    $allowedKeys[$k] = true;
+                }
+            } elseif ($kode === 'GURU_BK') {
+                foreach (['menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi', 'menu_poin', 'menu_e_izin', 'menu_peserta_didik_aktif', 'menu_peserta_didik_tidak_aktif', 'menu_presensi_peserta_didik', 'menu_berkas_peserta_didik'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'STAF_SARPRAS') {

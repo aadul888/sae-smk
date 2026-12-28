@@ -2,10 +2,15 @@
     @php
         $wakaDutyMap = [
             'WAKA_KURIKULUM' => ['label' => 'Waka Kurikulum', 'icon' => 'fa-book-open', 'slug' => 'waka-kurikulum'],
+            'STAF_WAKA_KURIKULUM' => ['label' => 'Staf Waka Kurikulum', 'icon' => 'fa-book-open', 'slug' => 'staf-waka-kurikulum', 'base' => 'WAKA_KURIKULUM'],
             'WAKA_KESISWAAN' => ['label' => 'Waka Kesiswaan', 'icon' => 'fa-user-graduate', 'slug' => 'waka-kesiswaan'],
+            'STAF_WAKA_KESISWAAN' => ['label' => 'Staf Waka Kesiswaan', 'icon' => 'fa-user-graduate', 'slug' => 'staf-waka-kesiswaan', 'base' => 'WAKA_KESISWAAN'],
             'WAKA_HUBIN'     => ['label' => 'Waka Hubin', 'icon' => 'fa-handshake', 'slug' => 'waka-hubin'],
+            'STAF_WAKA_HUBIN' => ['label' => 'Staf Waka Hubin', 'icon' => 'fa-handshake', 'slug' => 'staf-waka-hubin', 'base' => 'WAKA_HUBIN'],
             'WAKA_SARPRAS'   => ['label' => 'Waka Sarpras', 'icon' => 'fa-boxes-stacked', 'slug' => 'waka-sarpras'],
+            'STAF_WAKA_SARPRAS' => ['label' => 'Staf Waka Sarpras', 'icon' => 'fa-boxes-stacked', 'slug' => 'staf-waka-sarpras', 'base' => 'WAKA_SARPRAS'],
             'KAPROG'         => ['label' => 'Kepala Program Keahlian', 'icon' => 'fa-laptop-code', 'slug' => 'kaprog'],
+            'GURU_BK'        => ['label' => 'Guru BK (BP/BK)', 'icon' => 'fa-hand-holding-heart', 'slug' => 'guru-bk'],
         ];
         // Pintasan modul per bidang (hanya tampil bila izin menu aktif). [route, label, icon, permission, routeIs-pattern, segera?]
         $wakaSubLinks = [
@@ -72,15 +77,25 @@
                 [null, 'Rekap Nilai & Kelulusan Jurusan', 'fa-chart-column', null, null, true],
                 [null, 'Tracer Serapan Lulusan', 'fa-arrow-trend-up', null, null, true],
             ],
+            'GURU_BK' => [
+                ['dashboard.kesiswaan.peserta-didik.index', 'Peserta Didik', 'fa-user-graduate', 'menu_kesiswaan_peserta_didik', 'dashboard.kesiswaan.peserta-didik*'],
+                ['dashboard.kesiswaan.kedisiplinan.index', 'Kedisiplinan & Konseling', 'fa-shield-halved', 'menu_kesiswaan_kedisiplinan', 'dashboard.kesiswaan.kedisiplinan*'],
+                ['dashboard.kesiswaan.kegiatan.index', 'Kegiatan & Ekskul', 'fa-futbol', 'menu_kesiswaan_kegiatan', 'dashboard.kesiswaan.kegiatan*'],
+                ['dashboard.presensi.index', 'Presensi Peserta Didik', 'fa-clipboard-user', 'menu_presensi_peserta_didik', 'dashboard.presensi.index'],
+                ['dashboard.e-izin.index', 'e-Izin Peserta Didik', 'fa-file-signature', 'menu_e_izin', 'dashboard.e-izin.*'],
+                ['dashboard.berkas.index', 'Berkas Peserta Didik', 'fa-folder-open', 'menu_berkas_peserta_didik', 'dashboard.berkas.*'],
+                [null, 'Bimbingan Konseling & Home Visit', 'fa-hand-holding-heart', null, null, true],
+            ],
         ];
     @endphp
     @foreach ($wakaDutyMap as $wakaKode => $wakaMeta)
         @php
             $hasWakaDuty = collect($userDuties)->contains('kode', $wakaKode);
+            $wakaBase = $wakaMeta['base'] ?? $wakaKode;
             $isWakaActive =
                 (request()->routeIs('dashboard.tugas-tambahan.show') &&
                     request()->route('kode') === $wakaMeta['slug'])
-                || collect($wakaSubLinks[$wakaKode] ?? [])->contains(
+                || collect($wakaSubLinks[$wakaBase] ?? [])->contains(
                     fn($sub) => !empty($sub[4]) && request()->routeIs($sub[4])
                 );
         @endphp
@@ -99,7 +114,7 @@
                         <span class="nav-icon sub-icon"><i class="fas fa-fw fa-gauge-high"></i></span>
                         <span class="nav-label">Dashboard {{ $wakaMeta['label'] }}</span>
                     </a>
-                    @foreach (($wakaSubLinks[$wakaKode] ?? []) as $sub)
+                    @foreach (($wakaSubLinks[$wakaBase] ?? []) as $sub)
                         @php
                             [$subRoute, $subLabel, $subIcon, $subPerm, $subMatch] = array_pad($sub, 6, null);
                             $subSegera = !empty($sub[5]);

@@ -3,10 +3,15 @@
 @php
     $dutyShortTitle = [
         'WAKA_KURIKULUM' => 'Waka Kurikulum',
+        'STAF_WAKA_KURIKULUM' => 'Staf Waka Kurikulum',
         'WAKA_KESISWAAN' => 'Waka Kesiswaan',
+        'STAF_WAKA_KESISWAAN' => 'Staf Waka Kesiswaan',
         'WAKA_HUBIN' => 'Waka Hubin',
+        'STAF_WAKA_HUBIN' => 'Staf Waka Hubin',
         'WAKA_SARPRAS' => 'Waka Sarpras',
+        'STAF_WAKA_SARPRAS' => 'Staf Waka Sarpras',
         'KAPROG' => 'Kepala Program Keahlian',
+        'GURU_BK' => 'Guru Bimbingan Konseling (BP/BK)',
     ][$duty->kode] ?? $duty->nama;
 @endphp
 
@@ -32,7 +37,7 @@
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             @php
                 $baseRole = is_array($sessionUser) ? ($sessionUser['role'] ?? 'guru') : ($sessionUser->role ?? 'guru');
-                $canPrint = in_array($duty->kode, ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_HUBIN', 'WAKA_SARPRAS', 'KAPROG'], true);
+                $canPrint = in_array($duty->kode, ['WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'WAKA_HUBIN', 'STAF_WAKA_HUBIN', 'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS', 'KAPROG', 'GURU_BK'], true);
             @endphp
             @if ($canPrint)
                 <a href="{{ route('dashboard.tugas-tambahan.cetak', ['kode' => \Illuminate\Support\Str::slug($duty->kode)]) }}" class="btn btn-outline"

@@ -698,10 +698,10 @@ class WakasekMetricsService
     public static function forCode(string $kode): array
     {
         $table = match ($kode) {
-            'WAKA_KURIKULUM' => self::kurikulum(),
-            'WAKA_KESISWAAN' => self::kesiswaan(),
-            'WAKA_SARPRAS' => self::sarpras(),
-            'WAKA_HUBIN' => self::hubin(),
+            'WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM' => self::kurikulum(),
+            'WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'GURU_BK' => self::kesiswaan(),
+            'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS' => self::sarpras(),
+            'WAKA_HUBIN', 'STAF_WAKA_HUBIN' => self::hubin(),
             'KAPROG' => self::kaprog(),
             default => ['stats' => [], 'table' => null],
         };
@@ -720,28 +720,28 @@ class WakasekMetricsService
     public static function highlights(string $kode): array
     {
         return match ($kode) {
-            'WAKA_KURIKULUM' => [
+            'WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM' => [
                 ['label' => 'Rombel Reguler', 'value' => Table::exists('rombongan_belajar') ? DB::table('rombongan_belajar')->where('jenis_rombel', '1')->count() : 0, 'icon' => 'fa-layer-group', 'tone' => 'primary'],
                 ['label' => 'Total Mata Pelajaran', 'value' => Table::exists('pembelajaran') ? DB::table('pembelajaran')->count() : 0, 'icon' => 'fa-book-bookmark', 'tone' => 'info'],
                 ['label' => 'Total Guru', 'value' => Table::exists('gtk') ? DB::table('gtk')->count() : 0, 'icon' => 'fa-chalkboard-user', 'tone' => 'success'],
                 ['label' => 'Slot Jadwal Tersusun', 'value' => Table::exists('jadwal_kbm') ? DB::table('jadwal_kbm')->count() : 0, 'icon' => 'fa-calendar-check', 'tone' => 'primary'],
                 ['label' => 'Hari Libur Kalender', 'value' => Table::exists('kalender_pendidikan') ? DB::table('kalender_pendidikan')->where('libur_pd', true)->count() : 0, 'icon' => 'fa-calendar-xmark', 'tone' => 'warning'],
             ],
-            'WAKA_KESISWAAN' => [
+            'WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'GURU_BK' => [
                 ['label' => 'Anggota Rombel', 'value' => Table::exists('anggota_rombel') ? DB::table('anggota_rombel')->count() : 0, 'icon' => 'fa-users', 'tone' => 'primary'],
                 ['label' => 'Panggilan Wali', 'value' => Table::exists('kedisiplinan_pemanggilan_wali') ? DB::table('kedisiplinan_pemanggilan_wali')->count() : 0, 'icon' => 'fa-envelope-open-text', 'tone' => 'warning'],
                 ['label' => 'Pembinaan Berjalan', 'value' => Table::exists('kedisiplinan_pembinaan') ? DB::table('kedisiplinan_pembinaan')->where('status', '!=', 'selesai')->count() : 0, 'icon' => 'fa-hand-holding-heart', 'tone' => 'danger'],
                 ['label' => 'Ekskul Terdaftar', 'value' => Table::exists('kegiatan_ekskul') ? DB::table('kegiatan_ekskul')->count() : 0, 'icon' => 'fa-futbol', 'tone' => 'success'],
                 ['label' => 'Pengumuman Aktif', 'value' => Table::exists('pengumuman') ? DB::table('pengumuman')->where('is_active', true)->count() : 0, 'icon' => 'fa-bullhorn', 'tone' => 'info'],
             ],
-            'WAKA_SARPRAS' => [
+            'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS' => [
                 ['label' => 'Total Ruang', 'value' => Table::exists('sarpras_ruang') ? DB::table('sarpras_ruang')->count() : 0, 'icon' => 'fa-building', 'tone' => 'primary'],
                 ['label' => 'Total Item Aset', 'value' => Table::exists('sarpras_aset') ? DB::table('sarpras_aset')->count() : 0, 'icon' => 'fa-boxes-stacked', 'tone' => 'info'],
                 ['label' => 'Peminjaman Terlambat', 'value' => Table::exists('sarpras_peminjaman') ? DB::table('sarpras_peminjaman')->where('status', 'terlambat')->count() : 0, 'icon' => 'fa-clock', 'tone' => 'danger'],
                 ['label' => 'Menunggu Persetujuan', 'value' => Table::exists('sarpras_peminjaman') ? DB::table('sarpras_peminjaman')->where('status', 'menunggu')->count() : 0, 'icon' => 'fa-hourglass-half', 'tone' => 'warning'],
                 ['label' => 'Persediaan BHP', 'value' => Table::exists('sarpras_persediaan') ? DB::table('sarpras_persediaan')->count() : 0, 'icon' => 'fa-boxes-packing', 'tone' => 'success'],
             ],
-            'WAKA_HUBIN' => [
+            'WAKA_HUBIN', 'STAF_WAKA_HUBIN' => [
                 ['label' => 'Kunjungan Bulan Ini', 'value' => Table::exists('keamanan_buku_tamu') ? DB::table('keamanan_buku_tamu')->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('n'))->count() : 0, 'icon' => 'fa-book-open-reader', 'tone' => 'primary'],
                 ['label' => 'Total Buku Tamu', 'value' => Table::exists('keamanan_buku_tamu') ? DB::table('keamanan_buku_tamu')->count() : 0, 'icon' => 'fa-users-rectangle', 'tone' => 'info'],
                 ['label' => 'Pengumuman Aktif', 'value' => Table::exists('pengumuman') ? DB::table('pengumuman')->where('is_active', true)->count() : 0, 'icon' => 'fa-bullhorn', 'tone' => 'success'],

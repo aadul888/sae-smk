@@ -81,7 +81,7 @@ final class LaboranScope
                         $q->orWhere('ptt.ptk_id', $ptkId);
                     }
                 })
-                ->whereIn('rtt.kode', ['LABORAN', 'KEPALA_LAB', 'KAPROG', 'WAKA_KURIKULUM', 'WAKA_KESISWAAN'])
+                ->whereIn('rtt.kode', ['LABORAN', 'KEPALA_LAB', 'KAPROG', 'WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN', 'WAKA_SARPRAS', 'STAF_WAKA_SARPRAS', 'WAKA_HUBIN', 'STAF_WAKA_HUBIN'])
                 ->select('rtt.kode', 'ptt.jurusan_id', 'ptt.ptk_id', 'ptt.user_id')
                 ->get();
         }
@@ -89,8 +89,8 @@ final class LaboranScope
         $isLaboran       = $duties->contains('kode', 'LABORAN');
         $isKepalaLab     = $duties->contains('kode', 'KEPALA_LAB');
         $isKaprog        = $duties->contains('kode', 'KAPROG');
-        $isWakaKurikulum = $duties->contains('kode', 'WAKA_KURIKULUM');
-        $isWakaKesiswaan = $duties->contains('kode', 'WAKA_KESISWAAN');
+        $isWakaKurikulum = $duties->whereIn('kode', ['WAKA_KURIKULUM', 'STAF_WAKA_KURIKULUM'])->isNotEmpty();
+        $isWakaKesiswaan = $duties->whereIn('kode', ['WAKA_KESISWAAN', 'STAF_WAKA_KESISWAAN'])->isNotEmpty();
 
         // Jurusan yang ditugaskan pada baris LABORAN atau KAPROG (bisa multi-jurusan dipisah koma atau JSON)
         $jurusanIds = $duties->whereIn('kode', ['LABORAN', 'KAPROG'])

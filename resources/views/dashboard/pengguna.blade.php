@@ -618,6 +618,9 @@
                                 </option>
                             @endforeach
                         </select>
+                        <small class="d-block mt-1" style="color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">
+                            <i class="fas fa-circle-info text-primary me-1"></i> Jabatan wakasek hanya untuk <strong>1 orang</strong> per bidang. Staf bidang wakasek dan Guru BP/BK boleh dipegang <strong>lebih dari satu orang</strong>.
+                        </small>
                     </div>
 
                     <div class="form-group-compact full-width" id="dutyRombelWrap" style="display: none;">
