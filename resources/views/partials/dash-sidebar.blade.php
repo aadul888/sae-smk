@@ -335,6 +335,8 @@
                         request()->routeIs('dashboard.kompetensi-keahlian') ||
                         request()->routeIs('dashboard.rombel.*') ||
                         request()->routeIs('dashboard.rombel') ||
+                        request()->routeIs('dashboard.ekskul.*') ||
+                        request()->routeIs('dashboard.ekskul') ||
                         request()->routeIs('dashboard.pembelajaran.*') ||
                         request()->routeIs('dashboard.pembelajaran') ||
                         request()->routeIs('dashboard.analisis-pembelajaran.*') ||
