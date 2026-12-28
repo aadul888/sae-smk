@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Data — GTK Non-ASN — SAE')
+@section('title', 'GTK Non-ASN — SAE')
 @section('dash_title', 'GTK Non-ASN')
 
 @section('content')
@@ -36,11 +36,10 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-user-clock text-primary me-2"></i> Manajemen Data — GTK Non-ASN
+                GTK Non-ASN
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Data Guru &amp; Tenaga Kependidikan Non-ASN yang diinput manual di SAE, <strong>di luar Dapodik</strong>.
-                Data ini aman dari proses tarik Dapodik dan ikut terhitung pada daftar Guru / Tendik.
+                Data GTK Non-ASN input manual di luar Dapodik.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">

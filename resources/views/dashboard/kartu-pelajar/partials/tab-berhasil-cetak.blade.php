@@ -89,19 +89,23 @@
                         </label>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-primary btn-sm"
-                            onclick="openModalBulkPembayaran('custom_bulk')" style="font-weight: 700;">
-                            <i class="fas fa-sliders-h me-1"></i> Sesuaikan Masal
+                        <button type="button" class="btn btn-primary"
+                            onclick="openModalBulkPembayaran('custom_bulk')"
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px);"
+                            title="Sesuaikan Masal" aria-label="Sesuaikan Masal">
+                            <i class="fas fa-sliders-h"></i>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm"
+                        <button type="button" class="btn btn-outline"
                             onclick="openModalBulkPembayaran('set_lunas')"
-                            style="border-color: var(--success, #10b981); color: var(--success, #10b981); font-weight: 600;">
-                            <i class="fas fa-check me-1"></i> Tandai Lunas
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); border-color: var(--success, #10b981); color: var(--success, #10b981);"
+                            title="Tandai Lunas" aria-label="Tandai Lunas">
+                            <i class="fas fa-check"></i>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm"
+                        <button type="button" class="btn btn-outline"
                             onclick="openModalBulkPembayaran('set_belum_bayar')"
-                            style="border-color: var(--warning, #f59e0b); color: var(--warning, #f59e0b); font-weight: 600;">
-                            <i class="fas fa-clock me-1"></i> Tandai Belum Bayar
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); border-color: var(--warning, #f59e0b); color: var(--warning, #f59e0b);"
+                            title="Tandai Belum Bayar" aria-label="Tandai Belum Bayar">
+                            <i class="fas fa-clock"></i>
                         </button>
                     </div>
                 </div>

@@ -8,7 +8,7 @@
                 </div>
                 <div>
                     <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Pengaturan Harga Standar &amp; Metode Pembayaran
+                        Harga &amp; Pembayaran
                     </h3>
                     <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
                         Atur nominal biaya default pembuatan kartu pelajar fisik/RFID, rekening bank sekolah, serta unggahan

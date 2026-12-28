@@ -5,21 +5,24 @@
 
 @section('content')
     <!-- Header Breadcrumb -->
-    <div class="dash-banner" style="margin-bottom: 20px;">
+    <div class="dash-banner">
         <div>
-            <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
+            <nav aria-label="Breadcrumb" style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
                 <a href="{{ route('dashboard.formulir.index') }}"
                     style="color: var(--primary); text-decoration: none;">Formulir &amp; Survei</a>
-                <i class="fas fa-chevron-right mx-1" style="font-size: var(--text-xs, 0.75rem);"></i> Buat Baru
-            </div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                <i class="fas fa-hammer text-primary me-2"></i> Form Builder Interaktif
+                &rsaquo; Buat Baru
+            </nav>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Form Builder Interaktif
             </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Susun pertanyaan formulir dan kuesioner interaktif.
+            </p>
         </div>
         <div class="dash-banner-actions">
             <a href="{{ route('dashboard.formulir.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Kembali ke Daftar Formulir">
+                title="Kembali ke Daftar Formulir" aria-label="Kembali ke Daftar Formulir">
                 <i class="fas fa-arrow-left"></i>
             </a>
         </div>

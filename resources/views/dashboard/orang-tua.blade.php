@@ -31,54 +31,34 @@
     @endif
 
     <!-- 1. Header Banner Baku SAE -->
-    <div class="dash-banner"
-        style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: var(--radius-xl, 16px); padding: 20px 24px;">
-        <div style="display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0;">
+    <div class="dash-banner">
+        <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
             @if ($studentPhoto)
-                <div style="flex-shrink: 0; width: 84px; height: 110px; display: flex; align-items: center; justify-content: center; background: transparent; border-radius: var(--radius-lg, 12px); overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.18);">
+                <div style="flex-shrink: 0; width: 52px; height: 68px; border-radius: var(--radius-md, 8px); overflow: hidden;">
                     <img src="{{ $studentPhoto }}" alt="{{ $pd->nama ?? 'Siswa' }}"
-                         style="width: 100%; height: 100%; object-fit: cover;"
-                         onerror="this.style.display='none'; this.parentElement.style.display='none';">
+                        style="width: 100%; height: 100%; object-fit: cover;"
+                        onerror="this.style.display='none'; this.parentElement.style.display='none';">
                 </div>
             @else
-                <div style="flex-shrink: 0; width: 68px; height: 68px; border-radius: var(--radius-xl, 16px); background: rgba(16,185,129,0.15); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-3xl, 1.875rem);">
-                    <i class="fas fa-people-roof"></i>
+                <div style="flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.15); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); font-weight: 800;">
+                    {{ mb_substr($pd->nama ?? 'S', 0, 1) }}
                 </div>
             @endif
-
             <div style="flex: 1; min-width: 0;">
-                <div style="font-size: var(--text-base, 0.875rem); font-weight: 600; color: var(--text-muted); margin-bottom: 2px;">
-                    {{ $greeting }}
-                </div>
-                <div style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin-bottom: 6px;">
-                    {{ $parentName }}! 👋
-                </div>
-                <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0; line-height: 1.25;">
-                    Pemantauan Siswa: <span style="color: var(--success, #10b981);">{{ $pd->nama ?? 'Peserta Didik' }}</span>
+                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Pemantauan Siswa
                 </h2>
-                <div style="display: flex; align-items: center; gap: 12px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 8px;">
-                    <span title="Nomor Induk Siswa Nasional">
-                        <i class="fas fa-id-card text-primary me-1"></i>
-                        NISN: <strong style="color: var(--text-color);">{{ $pd->nisn ?? '-' }}</strong>
-                    </span>
-                    <span title="Rombongan Belajar / Kelas">
-                        <i class="fas fa-door-open text-info me-1"></i>
-                        Kelas: <strong style="color: var(--text-color);">{{ $pd->nama_rombel ?? 'Reguler' }}</strong>
-                    </span>
+                <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                    {{ $pd->nama ?? 'Peserta Didik' }} &bull; {{ $pd->nama_rombel ?? 'Reguler' }}
+                </p>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                    <span class="badge badge-outline">{{ $greeting }} {{ $parentName }}</span>
+                    <span class="badge badge-primary">NISN {{ $pd->nisn ?? '-' }}</span>
                     @if ($waliKelas)
-                        <span title="Wali Kelas">
-                            <i class="fas fa-chalkboard-user text-warning me-1"></i>
-                            Wali Kelas: <strong style="color: var(--text-color);">{{ $waliKelas['nama'] }}</strong>
-                        </span>
+                        <span class="badge badge-outline">Wali: {{ $waliKelas['nama'] }}</span>
                     @endif
-                </div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--primary, #3b82f6);">
-                        <i class="fas fa-calendar-alt"></i> TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                    </div>
-                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--success, #10b981);">
-                        <i class="fas fa-shield-check"></i> Portal Terverifikasi Sekolah
-                    </div>
+                    <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+                    <span class="badge badge-success">Terverifikasi</span>
                 </div>
             </div>
         </div>
@@ -284,10 +264,6 @@
     <!-- Modal Pratinjau Kartu Pelajar Digital (Layar Penuh, Bisa Digeser) -->
     @include('kartu-pelajar.modal-fullscreen')
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/kartu-pelajar.css') }}?v={{ file_exists(public_path('css/kartu-pelajar.css')) ? filemtime(public_path('css/kartu-pelajar.css')) : '1' }}">
-@endpush
 
 @push('scripts')
     <script src="{{ asset('js/html2canvas.min.js') }}"></script>

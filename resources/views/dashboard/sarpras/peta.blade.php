@@ -23,20 +23,15 @@
         data-csrf="{{ csrf_token() }}">
 
         {{-- 1. Header Banner --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(59,130,246,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); flex-shrink: 0;">
-                    <i class="fas fa-map-location-dot"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
-                    <h2 style="font-size: var(--text-xl); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Peta &amp; Denah Sekolah
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Peta & Denah Sekolah
                     </h2>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: 2px;">
-                        {{ $peta->nama ?? 'Denah tapak sekolah' }} — Interactive Site-Plan Builder (Konva).
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        {{ $peta->nama ?? 'Denah tapak sekolah' }} &bull; Tata letak interaktif.
+                    </p>
                 </div>
             </div>
 

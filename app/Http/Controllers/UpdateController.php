@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\UpdateService;
+use App\Services\UpdateStatusCache;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -25,14 +26,14 @@ class UpdateController extends Controller
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
         if ($role !== 'admin') return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'));
 
-        $status = $this->updateService->checkUpdate();
+        $status = UpdateStatusCache::get();
         return view('dashboard.update', compact('status'));
     }
 
     /**
      * API Cek update realtime
      */
-    public function check(): JsonResponse
+    public function check(Request $request): JsonResponse
     {
         $user = session('user');
         $role = is_array($user) ? ($user['role'] ?? '') : ($user->role ?? '');
@@ -40,7 +41,7 @@ class UpdateController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 403);
         }
 
-        $status = $this->updateService->checkUpdate();
+        $status = UpdateStatusCache::get($request->boolean('fresh'));
         return response()->json([
             'status' => 'success',
             'data' => $status,
@@ -59,6 +60,7 @@ class UpdateController extends Controller
         }
 
         $result = $this->updateService->runUpdate();
+        UpdateStatusCache::forget();
         return response()->json([
             'status' => $result['success'] ? 'success' : 'error',
             'data' => $result,

@@ -4,7 +4,7 @@
 
 @section('back_url', route('dashboard.persuratan.keluar.index', ['tab' => 'template']))
 @section('back_text', 'Kembali ke Surat Keluar')
-@section('print_text', 'Cetak Surat (Print / PDF)')
+@section('print_text', 'Cetak Surat')
 
 @section('content')
     <div class="cetak-page">

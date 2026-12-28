@@ -37,10 +37,6 @@
                         style="display: inline-flex; align-items: center; gap: 8px;">
                         <i class="fas fa-right-to-bracket"></i> Masuk Portal
                     </a>
-                    <a href="{{ route('login', ['tab' => 'ortu']) }}" class="btn btn-outline"
-                        style="display: inline-flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-people-roof text-success"></i> Portal Orang Tua
-                    </a>
                 </div>
             </div>
 
@@ -122,7 +118,7 @@
 
         <!-- Warta & Berita Terkini (1 Berita Utama Diperbesar + Berita-berita Kecil) -->
         @if ($beritaUtama)
-            <section id="berita" class="news-root-section" style="margin-bottom: clamp(2.5rem, 5vw, 4rem);">
+            <section id="berita" class="news-root-section" style="margin-bottom: clamp(1.5rem, 3vw, 2rem);">
                 <div class="section-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; text-align: left; gap: var(--space-6); margin-bottom: var(--space-8);">
                     <div>
                         <span class="section-kicker"><i class="fas fa-newspaper me-1"></i> Warta &amp; Kabar Sekolah</span>
@@ -211,7 +207,7 @@
         @endif
 
         <!-- Progres Pengiriman & Kualitas Data per Rombel -->
-        <section id="progres-data" class="analytics-card" style="margin-bottom: clamp(2.5rem, 5vw, 4rem);">
+        <section id="progres-data" class="analytics-card" style="margin-bottom: clamp(1.5rem, 3vw, 2rem);">
             <div class="analytics-head" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
                 <div>
                     <span class="section-kicker"><i class="fas fa-chart-pie me-1"></i> Transparansi Data Mutu</span>
@@ -302,7 +298,7 @@
 
             <!-- Tabel Progres Rombel (Maksimal 10 Baris Default, Dapat Discroll) -->
             <div style="max-height: 540px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-glass); border-radius: var(--radius-xl, 14px); position: relative;">
-                <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-base, 0.85rem); text-align: left;" id="tableProgresRombel">
+                <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-base, 0.85rem); text-align: left;" id="tableProgresRombel" class="progres-table">
                     <thead style="position: sticky; top: 0; z-index: 5;">
                         <tr style="background: var(--bg-card, #ffffff); border-bottom: 2px solid var(--border-glass); color: var(--text-muted); font-size: var(--text-xs, 0.75rem); text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                             <th style="padding: 12px 14px; width: 45px; text-align: center; background: inherit; border-bottom: 2px solid var(--border-glass);">No</th>
@@ -745,6 +741,40 @@
         .km-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs, 0.74rem); color: var(--text-muted); }
         .km-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
         .km-legend-item b { color: var(--text-main); }
+
+        /* Tabel progres rombel: di ponsel dibuat lebih ringkas agar sebagian besar
+           kolom terlihat tanpa harus menggeser jauh. */
+        @media (max-width: 640px) {
+            .progres-table {
+                font-size: var(--text-xs, 0.75rem);
+            }
+            .progres-table th,
+            .progres-table td {
+                padding: 8px 8px !important;
+            }
+            .progres-table th:first-child {
+                width: 30px !important;
+            }
+            .progres-table th[data-col="rombel"] {
+                min-width: 118px !important;
+            }
+            .progres-table th[data-col="sesuai"],
+            .progres-table th[data-col="berkas"] {
+                min-width: 92px !important;
+            }
+            .progres-table th[data-col="kualitas"] {
+                min-width: 84px !important;
+            }
+            .progres-table .btn-kualitas {
+                padding: 4px 6px !important;
+                font-size: var(--text-xs, 0.75rem) !important;
+                gap: 3px !important;
+                min-height: 36px !important;
+            }
+            .progres-table .btn-kualitas i {
+                display: none;
+            }
+        }
     </style>
 @endsection
 

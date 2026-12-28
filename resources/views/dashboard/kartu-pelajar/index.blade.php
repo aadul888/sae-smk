@@ -5,33 +5,25 @@
 
 @section('content')
     <!-- 1. Header Banner -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div
-                style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas fa-address-card"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Pengelolaan Kartu Pelajar &amp; Pembayaran
-                </h2>
-                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    Pencatatan pembayaran, status cetak fisik RFID, serta pengiriman rincian administrasi via WhatsApp
-                    ber-QR Code.
-                </div>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Kartu Pelajar
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Pembayaran, status cetak RFID, dan rincian administrasi via WhatsApp.
+            </p>
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button type="button" class="btn btn-primary" onclick="openCetakRombelModal('{{ $rombel }}')"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                title="Cetak Masal per Rombel">
+                title="Cetak Masal per Rombel" aria-label="Cetak Masal per Rombel">
                 <i class="fas fa-print"></i>
             </button>
             <button type="button" class="btn btn-outline" onclick="openModalCetakPengambilan()"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--primary); color: var(--primary); background: var(--card-bg);"
-                title="List Siap Diambil (Per Tgl Cetak)">
+                title="List Siap Diambil (Per Tgl Cetak)" aria-label="List Siap Diambil">
                 <i class="fas fa-clipboard-check"></i>
             </button>
         </div>
@@ -68,27 +60,27 @@
     <div class="dash-segmented-tabs" style="margin-bottom: 20px;">
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'keuangan']) }}"
             class="tab-btn btn {{ $tab === 'keuangan' ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fas fa-money-bill-wave me-1"></i> Catatan Keuangan
+            <i class="fas fa-money-bill-wave me-1"></i> Keuangan
         </a>
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'request']) }}"
             class="tab-btn btn {{ $tab === 'request' ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fas fa-paper-plane me-1"></i> Request Cetak
+            <i class="fas fa-paper-plane me-1"></i> Request
         </a>
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'berhasil-cetak']) }}"
             class="tab-btn btn {{ in_array($tab, ['berhasil-cetak', 'siswa']) ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fas fa-id-card-clip me-1"></i> Berhasil Cetak
+            <i class="fas fa-id-card-clip me-1"></i> Tercetak
         </a>
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'harga']) }}"
             class="tab-btn btn {{ $tab === 'harga' ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fas fa-tags me-1"></i> Harga Standar &amp; QRIS
+            <i class="fas fa-tags me-1"></i> Harga
         </a>
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'whatsapp']) }}"
             class="tab-btn btn {{ $tab === 'whatsapp' ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fab fa-whatsapp me-1"></i> Pesan Otomatis WhatsApp
+            <i class="fab fa-whatsapp me-1"></i> WhatsApp
         </a>
         <a href="{{ route('dashboard.kartu-pelajar.index', ['tab' => 'garansi']) }}"
             class="tab-btn btn {{ $tab === 'garansi' ? 'btn-primary active' : 'btn-outline' }}">
-            <i class="fas fa-shield-alt me-1"></i> Ketentuan &amp; Garansi
+            <i class="fas fa-shield-alt me-1"></i> Garansi
         </a>
     </div>
 

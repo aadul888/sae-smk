@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Guru Dashboard — Sistem Aplikasi Edukasi (SAE)')
-@section('dash_title', 'Portal Guru & Pendidik')
+@section('dash_title', 'Portal Guru')
 
 @section('content')
     @php
@@ -19,19 +19,6 @@
         $userName = is_array($sessionUser)
             ? $sessionUser['name'] ?? ($sessionUser['nama'] ?? 'Guru')
             : $sessionUser->name ?? ($sessionUser->nama ?? 'Guru');
-        $fotoUrl =
-            $fotoUrl ?? (is_array($sessionUser) ? $sessionUser['foto_url'] ?? null : $sessionUser->foto_url ?? null);
-        if (!$fotoUrl) {
-            $uId = is_array($sessionUser)
-                ? $sessionUser['pengguna_id'] ?? ($sessionUser['id'] ?? null)
-                : $sessionUser->pengguna_id ?? ($sessionUser->id ?? null);
-            if ($uId) {
-                $fotoUrl = \App\Models\User::where('pengguna_id', $uId)->first()?->foto_url;
-            }
-        }
-        if (!$fotoUrl && !empty($gtk?->ptk_id)) {
-            $fotoUrl = \App\Models\User::where('ptk_id', $gtk->ptk_id)->whereNotNull('foto_path')->first()?->foto_url;
-        }
 
         $mapelUtama = $mapelUtama ?? null;
         if (empty($mapelUtama)) {
@@ -54,7 +41,7 @@
 
     @if ($isViewingAsSuperadmin)
         <!-- Banner Mode Superadmin / Tendik: Pemantauan Dashboard Guru -->
-        <div class="dash-banner"
+        <div class="dash-banner superadmin-banner"
             style="margin-bottom: 16px; padding: 12px 20px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: var(--radius-lg, 12px); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px; font-weight: 700;">
@@ -92,86 +79,45 @@
     @endif
 
     <!-- Welcome Banner -->
-    <div class="dash-banner"
-        style="background: linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(6,182,212,0.1) 100%); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;">
-            @php
-                $rawBannerFoto = $fotoUrl ?? null;
-                $bannerFotoSrc = null;
-                if (!empty($rawBannerFoto)) {
-                    $p = parse_url($rawBannerFoto);
-                    if (!empty($p['path'])) {
-                        $bannerFotoSrc = $p['path'] . (!empty($p['query']) ? '?' . $p['query'] : '');
-                    } else {
-                        $bannerFotoSrc = $rawBannerFoto;
-                    }
-                }
-            @endphp
-            @if ($bannerFotoSrc)
-                <!-- Pasfoto Guru / Pendidik -->
-                <div class="dash-banner-foto"
-                    style="flex-shrink: 0; width: 88px; height: 118px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none;">
-                    <img src="{{ $bannerFotoSrc }}" data-fallback-url="{{ $rawBannerFoto }}" alt="{{ $userName }}"
-                        style="max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; border-radius: var(--radius-lg, 12px); filter: drop-shadow(0 4px 12px rgba(0,0,0,0.18));"
-                        onerror="if(this.dataset.fallbackUrl && this.src !== this.dataset.fallbackUrl){ this.src = this.dataset.fallbackUrl; } else { this.style.display='none'; this.parentElement.style.display='none'; }">
-                </div>
-            @endif
-
-            <div style="flex: 1; min-width: 0;">
-                <h2
-                    style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                    <span
-                        style="display: block; font-size: var(--text-base, 0.875rem); font-weight: 600; color: var(--text-muted); margin-bottom: 3px;">{{ $greeting }}</span>
-                    {{ $userName }}! 📚
-                </h2>
-                <div
-                    style="display: flex; align-items: center; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 8px;">
-                    @if (!empty($mapelUtama) && $mapelUtama !== '-')
-                        <span title="Mata Pelajaran Utama">
-                            <i class="fas fa-book-open text-primary me-1"></i>
-                            <strong style="color: var(--text-color);">{{ $mapelUtama }}</strong>
-                        </span>
-                    @endif
-                    @if (!empty(session('user.nip', $gtk?->nip ?? null)))
-                        <span title="Nomor Induk Pegawai (NIP)">
-                            <i class="fas fa-id-badge text-warning me-1"></i>
-                            <strong style="color: var(--text-color);">{{ session('user.nip', $gtk?->nip) }}</strong>
-                        </span>
-                    @endif
-                    @if (!empty($gtk?->status_kepegawaian_id_str))
-                        <span title="Status Kepegawaian">
-                            <i class="fas fa-id-card-clip text-info me-1"></i>
-                            <span class="badge badge-info"
-                                style="font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">{{ $gtk?->status_kepegawaian_id_str }}</span>
-                        </span>
-                    @endif
-                </div>
-                <div
-                    style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--success, #10b981);">
-                    <i class="fas fa-calendar-alt"></i> TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                </div>
+    <div class="dash-banner">
+        <div>
+            <span class="dash-banner-greeting">{{ $greeting }}</span>
+            <h2 class="dash-banner-name">
+                {{ $userName }}@if (!empty($mapelUtama) && $mapelUtama !== '-')<span class="dash-banner-meta"> &bull; {{ $mapelUtama }}</span>@endif
+            </h2>
+            <p class="dash-banner-desc">
+                Ringkasan jadwal mengajar, presensi kelas, dan aktivitas guru.
+            </p>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                @if (!empty(session('user.nip', $gtk?->nip ?? null)))
+                    <span class="badge badge-warning">NIP {{ session('user.nip', $gtk?->nip) }}</span>
+                @endif
+                @if (!empty($gtk?->status_kepegawaian_id_str))
+                    <span class="badge badge-info">{{ $gtk?->status_kepegawaian_id_str }}</span>
+                @endif
+                <span class="badge badge-success">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
             </div>
         </div>
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             @php
                 $kartuPegawaiId = $ptkId ?: ($gtk?->ptk_id ?? (session('user.ptk_id') ?: (session('user.pengguna_id') ?: session('user.username'))));
             @endphp
             @if ($kartuPegawaiId)
                 <button type="button" class="btn btn-outline" onclick="openKartuPegawaiModal('{{ $kartuPegawaiId }}')"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #06b6d4); color: var(--accent, #06b6d4);"
-                    title="Lihat / Cetak Kartu Pegawai Digital">
+                    title="Lihat / Cetak Kartu Pegawai Digital" aria-label="Lihat / Cetak Kartu Pegawai Digital">
                     <i class="fas fa-id-card"></i>
                 </button>
             @endif
             <a href="{{ route('dashboard.jadwal-pelajaran.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Jadwal Mengajar">
+                title="Jadwal Mengajar" aria-label="Jadwal Mengajar">
                 <i class="fas fa-calendar-days text-primary"></i>
             </a>
             @if (\App\Models\RolePermission::canAccess('guru', 'menu_presensi_mengajar'))
                 <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: linear-gradient(135deg, var(--success, #10b981), #059669); text-decoration: none;"
-                    title="Catat Presensi Mengajar">
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Catat Presensi Mengajar" aria-label="Catat Presensi Mengajar">
                     <i class="fas fa-calendar-check"></i>
                 </a>
             @endif

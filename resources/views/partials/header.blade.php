@@ -63,7 +63,7 @@
                             <span class="badge-live-dot">LIVE</span>
                         </div>
                         <div class="mega-item-desc">
-                            Absensi RFID &amp; visual live webcam realtime peserta didik dan GTK.
+                            Absensi RFID &amp; webcam langsung.
                         </div>
                     </div>
                 </a>
@@ -79,7 +79,7 @@
                             <span class="badge-live-dot">KIOSK</span>
                         </div>
                         <div class="mega-item-desc">
-                            Katalog buku publik, peminjaman mandiri &amp; gerbang kartu anggota digital.
+                            Katalog buku &amp; pinjam mandiri.
                         </div>
                     </div>
                 </a>
@@ -95,7 +95,7 @@
                             <span class="badge-live-dot">KIOSK</span>
                         </div>
                         <div class="mega-item-desc">
-                            Pos gerbang mandiri verifikasi barcode, QR code &amp; tap kartu RFID izin keluar-masuk.
+                            Verifikasi QR/RFID izin keluar-masuk.
                         </div>
                     </div>
                 </a>
@@ -111,7 +111,7 @@
                             <span class="badge-live-dot">MANDIRI</span>
                         </div>
                         <div class="mega-item-desc">
-                            Pencatatan kunjungan mandiri tamu sekolah, foto webcam &amp; deteksi orang tua.
+                            Buku tamu mandiri dengan foto.
                         </div>
                     </div>
                 </a>
@@ -127,7 +127,7 @@
                             <span class="badge-live-dot">PUBLIK</span>
                         </div>
                         <div class="mega-item-desc">
-                            Arsip sertifikat akreditasi sekolah yang dapat diunduh langsung oleh alumni.
+                            Arsip akreditasi untuk diunduh alumni.
                         </div>
                     </div>
                 </a>

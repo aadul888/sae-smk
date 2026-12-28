@@ -10,22 +10,21 @@
 
 @section('content')
     <!-- Header Banner Baku SAE -->
-    <div class="dash-banner" style="margin-bottom: 20px;">
+    <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-users-viewfinder text-primary me-2"></i>
-                {{ !empty($isMonitoringAllowed) ? 'Presensi & Monitoring Kehadiran Kelas' : 'Presensi Kehadiran Kelas' }}
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Presensi Kelas
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
                 {{ !empty($isMonitoringAllowed)
-                    ? 'Monitoring keterisian presensi rombel (otomatis RFID & manual) serta pencatatan presensi per kelas KBM.'
-                    : 'Pencatatan presensi peserta didik per kelas dan mata pelajaran KBM.' }}
+                    ? 'Monitoring keterisian presensi rombel dan input kehadiran.'
+                    : 'Pencatatan kehadiran peserta didik per kelas.' }}
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Presensi Mengajar Guru">
+                title="Presensi Mengajar Guru" aria-label="Presensi Mengajar Guru">
                 <i class="fas fa-calendar-check text-primary"></i>
             </a>
             @if ($selectedRombel && $siswaList->isNotEmpty() && ($isJamMengajarAktif ?? true))
@@ -33,14 +32,14 @@
                     data-rombel="{{ $selectedRombelId }}" data-rombel-nama="{{ $selectedRombel->nama }}"
                     data-pembelajaran="{{ $selectedPembelajaranId }}" data-jam-ke="{{ $jamKe }}"
                     style="width: 38px; height: 38px; padding: 0; display: {{ ($activeTab ?? 'monitoring') === 'detail' ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Tandai Hadir Seluruh Peserta Didik">
+                    title="Tandai Hadir Seluruh Peserta Didik" aria-label="Tandai Hadir Seluruh Peserta Didik">
                     <i class="fas fa-check-double"></i>
                 </button>
                 <button type="button" class="btn btn-outline btn-tab2-action" id="btnResetPresensiKelas"
                     data-rombel="{{ $selectedRombelId }}" data-rombel-nama="{{ $selectedRombel->nama }}"
                     data-pembelajaran="{{ $selectedPembelajaranId }}"
                     style="width: 38px; height: 38px; padding: 0; display: {{ ($activeTab ?? 'monitoring') === 'detail' ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); color: var(--danger, #ef4444); border-color: rgba(239,68,68,0.4);"
-                    title="Reset / Kosongkan Presensi Mapel Kelas">
+                    title="Reset / Kosongkan Presensi Mapel Kelas" aria-label="Reset Presensi Mapel Kelas">
                     <i class="fas fa-rotate-left"></i>
                 </button>
             @endif
@@ -238,7 +237,7 @@
                             value="{{ request('monitor_q') }}" placeholder="Cari kelas / wali kelas..."
                             autocomplete="off">
                         <button type="button" id="clearSearchMonitorBtn"
-                            class="clear-search {{ request('monitor_q') ? 'visible' : '' }}" title="Hapus pencarian">
+                            class="clear-search {{ request('monitor_q') ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -668,7 +667,7 @@
                             <input type="text" id="liveSearchKelasInput" name="q" value="{{ request('q') }}"
                                 placeholder="Cari nama / NISN..." autocomplete="off">
                             <button type="button" id="clearSearchKelasBtn"
-                                class="clear-search {{ request('q') ? 'visible' : '' }}" title="Hapus pencarian">
+                                class="clear-search {{ request('q') ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>

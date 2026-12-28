@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Admin Dashboard — Sistem Aplikasi Edukasi (SAE)')
-@section('dash_title', 'Dashboard Administrator')
+@section('dash_title', 'Dashboard Admin')
 
 @section('content')
     @php
@@ -19,69 +19,22 @@
         $userName = is_array($sessionUser)
             ? $sessionUser['name'] ?? ($sessionUser['nama'] ?? 'Admin')
             : $sessionUser->name ?? ($sessionUser->nama ?? 'Admin');
-        $fotoUrl =
-            $fotoUrl ?? (is_array($sessionUser) ? $sessionUser['foto_url'] ?? null : $sessionUser->foto_url ?? null);
-        if (!$fotoUrl) {
-            $uId = is_array($sessionUser)
-                ? $sessionUser['pengguna_id'] ?? ($sessionUser['id'] ?? null)
-                : $sessionUser->pengguna_id ?? ($sessionUser->id ?? null);
-            if ($uId) {
-                $fotoUrl = \App\Models\User::where('pengguna_id', $uId)->first()?->foto_url;
-            }
-        }
     @endphp
     <!-- Welcome Banner -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;">
-            @if ($fotoUrl)
-                <!-- Pasfoto Admin -->
-                <div class="dash-banner-foto"
-                    style="flex-shrink: 0; width: 88px; height: 118px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none;">
-                    <img src="{{ $fotoUrl }}" alt="{{ $userName }}"
-                        style="max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; border-radius: var(--radius-lg, 12px); filter: drop-shadow(0 4px 12px rgba(0,0,0,0.18));"
-                        onerror="this.style.display='none'; this.parentElement.style.display='none';">
-                </div>
-            @endif
-
-            <div style="flex: 1; min-width: 0;">
-                <h2
-                    style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                    <span
-                        style="display: block; font-size: var(--text-base, 0.875rem); font-weight: 600; color: var(--text-muted); margin-bottom: 3px;">{{ $greeting }}</span>
-                    {{ $userName }}! 👋
-                </h2>
-                <div
-                    style="display: flex; align-items: center; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 8px;">
-                    @if (!empty($sekolah->nama))
-                        <span title="Satuan Pendidikan">
-                            <i class="fas fa-school text-primary me-1"></i>
-                            <strong style="color: var(--text-color);">{{ $sekolah->nama }}</strong>
-                        </span>
-                        @if (!empty($sekolah->npsn))
-                            <span title="Nomor Pokok Sekolah Nasional (NPSN)">
-                                <i class="fas fa-barcode text-muted me-1"></i>
-                                <strong>{{ $sekolah->npsn }}</strong>
-                            </span>
-                        @endif
-                    @endif
-                    <span title="Level Hak Akses">
-                        <i class="fas fa-shield-halved text-danger me-1"></i>
-                        <span class="badge badge-danger" style="font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">Administrator</span>
-                    </span>
-                </div>
-                <div
-                    style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--primary);">
-                    <i class="fas fa-calendar-alt"></i> TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                </div>
+    <div class="dash-banner">
+        <div>
+            <span class="dash-banner-greeting">{{ $greeting }}</span>
+            <h2 class="dash-banner-name">{{ $userName }}</h2>
+            <p class="dash-banner-desc">
+                Ringkasan data sekolah, kehadiran, GTK, dan aktivitas administrator.
+            </p>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                <span class="badge badge-danger">Administrator</span>
+                @if (!empty($sekolah->npsn))
+                    <span class="badge badge-outline">NPSN {{ $sekolah->npsn }}</span>
+                @endif
+                <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
             </div>
-        </div>
-        <div class="dash-banner-actions">
-            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
-                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                title="Tarik Data Dapodik">
-                <i class="fas fa-cloud-arrow-down"></i>
-            </a>
         </div>
     </div>
 
@@ -93,7 +46,7 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ number_format($stats['total_peserta_didik']) }}</div>
-                <div class="dash-stat-label">Total Peserta Didik</div>
+                <div class="dash-stat-label">Peserta Didik</div>
             </div>
         </div>
 
@@ -103,7 +56,8 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ $stats['total_guru'] }}</div>
-                <div class="dash-stat-label">Guru &amp; Pendidik ({{ $stats['total_tendik'] }} Tendik)</div>
+                <div class="dash-stat-label">Guru &amp; Tendik</div>
+                    <div class="dash-stat-sub">+{{ $stats['total_tendik'] }} tendik</div>
             </div>
         </div>
 
@@ -113,7 +67,7 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ $stats['total_kelas'] }}</div>
-                <div class="dash-stat-label">Rombongan Belajar</div>
+                <div class="dash-stat-label">Rombel</div>
             </div>
         </div>
 
@@ -123,7 +77,7 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ number_format($stats['total_pembelajaran']) }}</div>
-                <div class="dash-stat-label">Total Pembelajaran</div>
+                <div class="dash-stat-label">Pembelajaran</div>
             </div>
         </div>
 
@@ -133,7 +87,7 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ number_format($stats['total_pengguna']) }}</div>
-                <div class="dash-stat-label">Akun Pengguna</div>
+                <div class="dash-stat-label" title="Akun Pengguna">Pengguna</div>
             </div>
         </div>
 
@@ -143,30 +97,40 @@
             </div>
             <div class="dash-stat-info">
                 <div class="dash-stat-value">{{ $stats['presensi_today'] }}%</div>
-                <div class="dash-stat-label">Presensi Masuk Hari Ini</div>
+                <div class="dash-stat-label" title="Presensi Masuk Hari Ini">Presensi</div>
             </div>
         </div>
     </div>
 
     <!-- Interactive Mixed Analytics Charts Section -->
-    <div style="margin-top: 24px; margin-bottom: 24px;">
+    <div id="dashChartsSection" style="margin-top: 24px; margin-bottom: 24px;">
         <div
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
             <div>
                 <h3
                     style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-chart-line text-primary"></i> Analitik &amp; Visualisasi Data Terkelola
+                    <i class="fas fa-chart-line text-primary"></i> Analitik Data
                 </h3>
-                <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 3px 0 0 0;">
-                    Ringkasan grafis kehadiran, sebaran jurusan, profil GTK, dan proporsi tingkat kelas secara interaktif.
+                <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 2px 0 0 0;">
+                    Ringkasan kehadiran, jurusan, GTK, dan kelas.
                 </p>
             </div>
             <div
                 style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--primary);">
-                <i class="fas fa-circle-dot" style="font-size: var(--text-2xs, 0.6875rem); color: var(--success, #10b981);"></i> Data Real-Time Sekolah
+                <i class="fas fa-circle-dot" style="font-size: var(--text-2xs, 0.6875rem); color: var(--success, #10b981);"></i> Real-Time
             </div>
         </div>
 
+        {{-- Ponsel: 7 grafik bertumpuk membuat halaman ±5.000px. Grafik dilipat
+             dulu; tombol hanya tampil <=768px (d-md-none). Logika di
+             public/js/admin-dashboard.js (initAdminChartsToggle). --}}
+        <button type="button" class="btn btn-outline dash-charts-toggle d-md-none" aria-expanded="false"
+            aria-controls="dashChartsBody">
+            <i class="fas fa-chart-line"></i>
+            <span class="dash-charts-toggle-label">Grafik</span>
+        </button>
+
+        <div id="dashChartsBody" class="dash-charts-body">
         <!-- Charts Row 1: Line Chart & Doughnut Chart -->
         <div class="dash-grid-2" style="margin-bottom: 20px;">
             <!-- Chart 1: Tren Presensi 7 Hari -->
@@ -349,6 +313,7 @@
                 </div>
             </div>
         </div>
+        </div>{{-- /#dashChartsBody --}}
     </div>
 
     <!-- Main Section: Grid 2 Columns (Datatable Aktivitas & Status Sistem) -->
@@ -363,7 +328,7 @@
                         <i class="fas fa-user-shield text-primary"></i> Log Aktivitas Administrator
                     </h3>
                     <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 2px 0 0 0;">
-                        Seluruh aktivitas transaksi &amp; manajemen sistem yang dilakukan administrator.
+                        Riwayat aktivitas administrator.
                     </p>
                 </div>
                 <span class="badge badge-outline badge-total" id="totalRiwayatBadge" style="font-size: var(--text-xs, 0.75rem);">
@@ -643,8 +608,8 @@
                                 </div>
                                 <div
                                     style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 3px; line-height: 1.4; word-break: break-word;">
-                                    Tersedia <strong>{{ $updateStatus['behind_count'] }} pembaruan baru</strong> dari
-                                    repositori resmi SAE untuk stabilitas dan fitur terkini.
+                                    Tersedia <strong>{{ $updateStatus['behind_count'] }} pembaruan baru</strong> untuk
+                                    stabilitas dan fitur terkini.
                                 </div>
                                 @if (!empty($updateStatus['changes'][0]))
                                     <div
@@ -657,7 +622,7 @@
 
                         <a href="{{ route('dashboard.update') }}" class="btn btn-primary"
                             style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 10px 16px; font-weight: 700; font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-md, 8px); box-sizing: border-box; text-decoration: none;">
-                            <i class="fas fa-circle-arrow-up"></i> Buka Halaman Update Sistem
+                            <i class="fas fa-circle-arrow-up"></i> Update Sistem
                         </a>
                     </div>
                 @else
@@ -673,14 +638,15 @@
                                     Sistem Berjalan pada Versi Terbaru
                                 </div>
                                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px; line-height: 1.4; word-break: break-word;">
-                                    Seluruh berkas, dependensi, dan skema database dalam keadaan mutakhir.
+                                    Seluruh berkas, dependensi, dan database dalam keadaan mutakhir.
                                 </div>
                             </div>
                         </div>
 
                         <a href="{{ route('dashboard.update') }}" class="btn btn-outline"
+            title="Cek Pembaruan Sistem" aria-label="Cek Pembaruan Sistem"
                             style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 9px 16px; font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-md, 8px); box-sizing: border-box; text-decoration: none;">
-                            <i class="fas fa-rotate"></i> Cek Pembaruan Sistem
+                            <i class="fas fa-rotate" aria-hidden="true"></i> Pembaruan
                         </a>
                     </div>
                 @endif

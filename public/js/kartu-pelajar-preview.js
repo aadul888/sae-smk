@@ -3,6 +3,15 @@
  * Handles card preview popup, flip side tabs, zoom QR code, and JPG/PDF exports.
  */
 
+// Berkas ini bisa dimuat lebih dari sekali dalam satu halaman (di-include oleh
+// modal-preview, modal-cetak-rombel, dan partial modals). Tanpa penjaga, `let`
+// global kedua memicu SyntaxError dan seluruh berkas berhenti dieksekusi.
+(function () {
+if (window.__saeKartuPelajarPreviewLoaded) {
+    return;
+}
+window.__saeKartuPelajarPreviewLoaded = true;
+
 let currentKpNisn = '';
 
 window.openKartuPelajarModal = function(nisn) {
@@ -406,3 +415,4 @@ document.addEventListener('keydown', function(e) {
         }
     }
 });
+})();

@@ -12,22 +12,17 @@
     @endphp
 
     {{-- 1. Header Banner --}}
-    <div class="dash-banner" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: var(--space-6);">
-            <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(99, 102, 241, 0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl); flex-shrink: 0;">
-                <i class="fas fa-file-pen"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl); font-weight: 800; color: var(--text-main); margin: 0 0 2px 0;">
-                    CBT &amp; Asesmen
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm); margin: 0;">
-                    Bank soal &amp; penyusunan ujian per mata pelajaran. Pelaksanaan ujian serentak diaktifkan setelah fondasi server siap.
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                CBT &amp; Asesmen
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Bank soal, ujian, periode, dan sesi asesmen per mapel.
+            </p>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             @if ($canCreate && $pembelajaranOptions->isNotEmpty() && $activeTab === 'bank-soal')
                 <button type="button" class="btn btn-primary" id="btnOpenSoalModal"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md);"

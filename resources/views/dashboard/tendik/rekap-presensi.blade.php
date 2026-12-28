@@ -1,46 +1,28 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Rekap Laporan Presensi Tendik — SAE')
-@section('dash_title', 'Rekap Presensi & Kehadiran Tendik')
+@section('dash_title', 'Rekap Presensi Tendik')
 
 @section('content')
     <!-- Banner Identitas Pegawai & Aksi Cetak -->
-    <div class="dash-banner"
-        style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%); border: 1px solid rgba(59, 130, 246, 0.25); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: var(--radius-xl, 16px); padding: 20px 24px;">
-        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px;">
-            @if (!empty($pegawai['foto_url']))
-                <div
-                    style="flex-shrink: 0; width: 72px; height: 96px; border-radius: var(--radius-md, 8px); overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                    <img src="{{ $pegawai['foto_url'] }}" alt="{{ $pegawai['nama'] }}"
-                        style="width: 100%; height: 100%; object-fit: contain;">
-                </div>
-            @endif
-
-            <div>
-                <h2
-                    style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                    <i class="fas fa-file-invoice text-primary me-2"></i> Laporan Rekapitulasi Presensi
-                </h2>
-                <div
-                    style="display: flex; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 6px;">
-                    <span title="Nama Pegawai"><i class="fas fa-user text-primary me-1"></i>
-                        <strong>{{ $pegawai['nama'] }}</strong></span>
-                    <span title="Nomor Induk Pegawai"><i class="fas fa-id-badge text-warning me-1"></i>
-                        <strong>{{ $pegawai['nip'] }}</strong></span>
-                    <span title="Penugasan"><i class="fas fa-briefcase text-info me-1"></i>
-                        <strong>{{ $pegawai['jabatan'] }}</strong></span>
-                    <span title="Status Kepegawaian"><i class="fas fa-id-card-clip text-success me-1"></i> <span
-                            class="badge badge-info"
-                            style="font-size: var(--text-xs, 0.75rem); padding: 2px 6px;">{{ $pegawai['status_kepegawaian'] }}</span></span>
-                </div>
-                <div
-                    style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--primary, #3b82f6);">
-                    <i class="fas fa-calendar-check"></i> Periode: {{ $range['label'] }}
-                </div>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-info">{{ $pegawai['status_kepegawaian'] }}</span>
+                <span class="badge badge-outline">{{ $range['label'] }}</span>
+            </div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                Rekap Presensi
+            </h2>
+            <p style="margin: 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Rekapitulasi kehadiran tenaga kependidikan per periode.
+            </p>
+            <div style="margin-top: 6px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                <strong>{{ $pegawai['nama'] }}</strong> &bull; {{ $pegawai['nip'] }} &bull; {{ $pegawai['jabatan'] }}
             </div>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             <a href="{{ route('dashboard.tendik.presensi.cetak', [
                 'periode' => $periodeTipe,
                 'bulan' => $bulan,
@@ -50,7 +32,7 @@
                 'tahun_ajaran' => $tahunAjaran,
             ]) }}"
                 target="_blank" class="btn btn-primary"
-                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none; box-shadow: 0 4px 12px rgba(59,130,246,0.3);"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                 title="Cetak Laporan Resmi Presensi">
                 <i class="fas fa-print"></i>
             </a>

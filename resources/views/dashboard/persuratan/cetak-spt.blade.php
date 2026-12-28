@@ -51,8 +51,7 @@
     <link rel="icon" type="image/png"
         href="{{ asset('img/logo-icon.png') }}?v={{ @filemtime(public_path('img/logo-icon.png')) ?: '1' }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
     <style>
         .sp-doc {
             font-size: 10.5pt;
@@ -393,7 +392,7 @@
         </a>
         <button type="button" class="btn-action btn-print"
             onclick="window.SAE_Print ? window.SAE_Print() : window.print()">
-            <i class="fas fa-print"></i> Cetak Dokumen (Print / PDF)
+            <i class="fas fa-print"></i> Cetak Dokumen
         </button>
     </div>
 

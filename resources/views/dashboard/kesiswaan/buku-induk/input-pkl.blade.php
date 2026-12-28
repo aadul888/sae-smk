@@ -5,20 +5,15 @@
 
 @section('content')
     {{-- 1. Header Banner --}}
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div
-                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(13,148,136,0.12); color: #0d9488; display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                <i class="fas fa-building-user"></i>
-            </div>
-            <div>
+    <div class="dash-banner">
+        <div>
+                <div>
                 <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Input Data PKL / Prakerin
-                </h2>
+                        Input Data PKL
+                    </h2>
                 <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    Lengkapi <strong>Nama DU/DI</strong> dan <strong>Alamat DU/DI</strong> tempat Praktik Kerja Lapangan per siswa kelas akhir (XII) untuk dicetak pada lembar resmi Buku Induk.
-                </p>
+                        Nama dan alamat DU/DI praktik siswa kelas XII.
+                    </p>
             </div>
         </div>
     </div>

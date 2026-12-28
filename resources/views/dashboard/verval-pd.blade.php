@@ -26,19 +26,14 @@
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(6,182,212,0.12); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas {{ $pageMeta['icon'] }}"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 2px 0;">
-                    {{ $pageMeta['title'] }}
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
-                    {{ $pageMeta['desc'] }}
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                {{ $pageMeta['title'] }}
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ $pageMeta['desc'] }}
+            </p>
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -303,7 +298,7 @@
                         @if ($page === 'residu')
                             <button type="button" id="btnCetakTerpilihResidu" class="btn btn-primary"
                                 style="height: 38px; padding: 0 12px; display: none; align-items: center; gap: 6px; border-radius: var(--radius-md, 8px);"
-                                title="Cetak baris yang dicentang" disabled>
+                                title="Cetak baris yang dicentang" aria-label="Cetak baris yang dicentang" disabled>
                                 <i class="fas fa-print"></i> <span id="residuSelectedCount">0</span> Terpilih
                             </button>
                         @endif
@@ -313,7 +308,7 @@
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="liveSearch" name="q" placeholder="Cari nama / NISN / NIK..."
                             value="{{ $q ?? '' }}" autocomplete="off">
-                        <button type="button" id="clearSearch" class="clear-search {{ !empty($q) ? 'visible' : '' }}" title="Hapus pencarian">
+                        <button type="button" id="clearSearch" class="clear-search {{ !empty($q) ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>

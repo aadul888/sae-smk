@@ -5,34 +5,25 @@
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div
-                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                <i class="fas fa-calendar-check"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 2px 0;">
-                    Presensi Mengajar
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
-                    Kehadiran KBM terintegrasi Jadwal, Rombel &amp; Mapel.
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Presensi Mengajar
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Kehadiran KBM terintegrasi Jadwal, Rombel &amp; Mapel.
+            </p>
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.presensi.kelas') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Presensi Kelas">
+                title="Presensi Kelas" aria-label="Presensi Kelas">
                 <i class="fas fa-users-viewfinder"></i>
             </a>
-            <div
-                style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: var(--radius-2xl, 20px); font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-color);">
-                <i class="fas fa-calendar-day text-primary"></i>
-                <span>{{ $hariIni }}, {{ \Carbon\Carbon::parse($tanggalHariIni)->translatedFormat('d M Y') }}</span>
-            </div>
+            <span class="badge badge-outline">
+                {{ $hariIni }}, {{ \Carbon\Carbon::parse($tanggalHariIni)->translatedFormat('d M Y') }}
+            </span>
         </div>
     </div>
 
@@ -149,7 +140,7 @@
             </div>
             <div>
                 <a href="{{ route('dashboard.kalender-pendidikan.index') }}" class="btn btn-outline"
-                    style="padding: 6px 12px; font-size: var(--text-sm, 0.8125rem);" title="Detail Kalender Pendidikan">
+                    style="padding: 6px 12px; font-size: var(--text-sm, 0.8125rem);" title="Detail Kalender Pendidikan" aria-label="Detail Kalender Pendidikan">
                     <i class="fas fa-calendar-alt"></i>
                 </a>
             </div>
@@ -509,7 +500,7 @@
                         <input type="text" id="liveSearchInput" name="q"
                             placeholder="Cari mapel, kelas, catatan..." value="{{ request('q') }}" autocomplete="off">
                         <button type="button" class="clear-search {{ request('q') ? 'visible' : '' }}"
-                            title="Hapus pencarian">
+                            title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>

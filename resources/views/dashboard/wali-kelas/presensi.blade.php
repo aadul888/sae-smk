@@ -12,20 +12,16 @@
 
 @section('content')
     <!-- Header Banner -->
-    <div class="dash-banner" style="margin-bottom: 20px;">
+    <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-clipboard-user text-primary me-2"></i> Presensi Kelas Binaan
+                Presensi Kelas Binaan
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+            <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
                 @if ($hasRombel && $activeRombel)
-                    Kelas Binaan: <strong style="color: var(--text-color);">{{ $activeRombel->nama }}</strong>
-                    &bull; Wali Kelas: <strong style="color: var(--primary);">{{ $waliNama }}</strong>
-                    @if (!empty($activeRombel->jurusan_id_str))
-                        &bull; Jurusan: {{ $activeRombel->jurusan_id_str }}
-                    @endif
+                    {{ $activeRombel->nama ?? '' }} &bull; {{ $waliNama ?? '' }}
                 @else
-                    Monitoring dan pencatatan presensi peserta didik kelas binaan.
+                    Presensi harian kelas binaan.
                 @endif
             </p>
         </div>
@@ -33,13 +29,13 @@
             @if ($hasRombel && $activeRombel)
                 <button type="button" id="btnOpenModalPdf" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Cetak Laporan Presensi">
+                    title="Cetak Laporan Presensi" aria-label="Cetak Laporan Presensi">
                     <i class="fas fa-print text-primary"></i>
                 </button>
                 <button type="button" id="btnResetPresensiWali" class="btn btn-outline"
                     data-rombel="{{ $activeRombel->rombongan_belajar_id }}" data-tanggal="{{ $tanggal }}"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); color: var(--danger, #ef4444); border-color: rgba(239,68,68,0.4);"
-                    title="Reset Presensi Manual Kelas">
+                    title="Reset Presensi Manual Kelas" aria-label="Reset Presensi Manual Kelas">
                     <i class="fas fa-rotate-left"></i>
                 </button>
             @endif
@@ -65,12 +61,10 @@
         <!-- Desktop Segmented Tabs -->
         <div class="dash-tabs-nav dash-desktop-tabs" style="margin-bottom: 20px;">
             <a href="{{ request()->fullUrlWithQuery(['tab' => 'harian', 'page_izin' => null]) }}"
-                class="btn {{ $activeTab === 'harian' ? 'btn-primary' : 'btn-outline' }}">
-                <i class="fas fa-calendar-day me-1"></i> Presensi Harian ({{ $totalSiswa }})
+                class="btn {{ $activeTab === 'harian' ? 'btn-primary' : 'btn-outline' }}"> Presensi Harian ({{ $totalSiswa }})
             </a>
             <a href="{{ request()->fullUrlWithQuery(['tab' => 'izin', 'page' => null]) }}"
-                class="btn {{ $activeTab === 'izin' ? 'btn-primary' : 'btn-outline' }}">
-                <i class="fas fa-envelope-open-text me-1"></i> Surat Izin &amp; Sakit
+                class="btn {{ $activeTab === 'izin' ? 'btn-primary' : 'btn-outline' }}"> Surat Izin &amp; Sakit
                 @if ($pendingIzinCount > 0)
                     <span class="badge badge-warning badge-sm ms-1">{{ $pendingIzinCount }} Menunggu</span>
                 @else
@@ -101,7 +95,6 @@
                     <a href="{{ request()->fullUrlWithQuery(['tab' => 'harian', 'page_izin' => null]) }}"
                         class="custom-dropdown-item {{ $activeTab === 'harian' ? 'active' : '' }}">
                         <div class="dropdown-item-left">
-                            <i class="fas fa-calendar-day text-primary me-2"></i>
                             <span>Presensi Harian</span>
                         </div>
                         <span
@@ -110,7 +103,6 @@
                     <a href="{{ request()->fullUrlWithQuery(['tab' => 'izin', 'page' => null]) }}"
                         class="custom-dropdown-item {{ $activeTab === 'izin' ? 'active' : '' }}">
                         <div class="dropdown-item-left">
-                            <i class="fas fa-envelope-open-text text-primary me-2"></i>
                             <span>Surat Izin &amp; Sakit</span>
                         </div>
                         @if ($pendingIzinCount > 0)

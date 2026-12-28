@@ -1,16 +1,16 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Pengguna — SAE')
+@section('title', 'Pengguna — SAE')
 @section('dash_title', 'Manajemen Pengguna')
 
 @section('content')
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-users-gear text-primary me-2"></i> Manajemen Pengguna
+                Pengguna
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Kelola akun Administrator, Guru / Tenaga Kependidikan, serta Peserta Didik dalam satu modul.
+                Kelola akun admin, guru, tendik, dan peserta didik.
             </p>
         </div>
     </div>
@@ -136,17 +136,20 @@
 
                     @if ($activeTab === 'tugas_tambahan' && $canCreate)
                         <button type="button" class="btn btn-primary" id="btnOpenAssignModal"
-                            style="padding: 7px 14px; font-size: var(--text-base, 0.875rem); height: 38px;">
-                            <i class="fas fa-plus me-1"></i> Tambah Penugasan
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                            title="Tambah Penugasan" aria-label="Tambah Penugasan">
+                            <i class="fas fa-plus"></i>
                         </button>
                         <button type="button" class="btn btn-outline" id="btnSyncWaliKelas"
-                            style="padding: 7px 14px; font-size: var(--text-base, 0.875rem); height: 38px;">
-                            <i class="fas fa-sync-alt me-1"></i> Tarik Wali Kelas (Dapodik)
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                            title="Tarik Wali Kelas (Dapodik)" aria-label="Tarik Wali Kelas (Dapodik)">
+                            <i class="fas fa-sync-alt"></i>
                         </button>
                     @elseif ($canCreate)
                         <button type="button" class="btn btn-primary" id="btnOpenCreateUser" onclick="openCreateModal()"
-                            style="padding: 7px 14px; font-size: var(--text-base, 0.875rem); height: 38px;">
-                            <i class="fas fa-user-plus me-1"></i> Tambah Pengguna
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                            title="Tambah Pengguna" aria-label="Tambah Pengguna">
+                            <i class="fas fa-user-plus"></i>
                         </button>
                     @endif
 

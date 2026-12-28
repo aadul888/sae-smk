@@ -73,7 +73,7 @@
                 <input type="hidden" name="login_type" value="umum">
                 <input type="hidden" name="pwa" value="0">
                 <div style="margin-bottom: 18px;">
-                    <label
+                    <label for="usernameInput"
                         style="display: block; font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
                         <i class="fas fa-user"></i> Username / NISN / NIP / Email
                     </label>
@@ -87,7 +87,7 @@
                 </div>
 
                 <div style="margin-bottom: 22px;">
-                    <label
+                    <label for="passwordInput"
                         style="display: block; font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
                         <i class="fas fa-lock"></i> Password
                     </label>
@@ -96,7 +96,7 @@
                         <input type="password" name="password" id="passwordInput" required placeholder="••••••••"
                             style="flex: 1; border: none; background: transparent; padding: 12px 14px; color: var(--text-color); font-size: var(--text-base, 0.875rem); outline: none; border-radius:var(--radius-lg) 0 0 12px;">
                         <button type="button" onclick="togglePass('passwordInput', 'eyeIcon')"
-                            style="border: none; background: transparent; color: var(--text-muted); padding: 0 14px; cursor: pointer; height: 100%;" aria-label="Tampilkan password">
+                            style="border: none; background: transparent; color: var(--text-muted); padding: 0 14px; cursor: pointer; height: 100%; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;" aria-label="Tampilkan password">
                             <i class="fas fa-eye" id="eyeIcon"></i>
                         </button>
                     </div>
@@ -138,7 +138,7 @@
                 <input type="hidden" name="login_type" value="orang_tua">
                 <input type="hidden" name="pwa" value="0">
                 <div style="margin-bottom: 16px;">
-                    <label
+                    <label for="inputNisnAnak"
                         style="display: block; font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
                         <i class="fas fa-id-card"></i> NISN / NIK Siswa
                     </label>
@@ -156,7 +156,7 @@
                 </div>
 
                 <div style="margin-bottom: 22px;">
-                    <label
+                    <label for="inputTglLahirAnak"
                         style="display: block; font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
                         <i class="fas fa-calendar-check"></i> Password / PIN (Tanggal Lahir Siswa)
                     </label>

@@ -10,12 +10,9 @@
 
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/kartu-pelajar.css') }}?v={{ file_exists(public_path('css/kartu-pelajar.css')) ? filemtime(public_path('css/kartu-pelajar.css')) : time() }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}?v={{ file_exists(public_path('css/dashboard.css')) ? filemtime(public_path('css/dashboard.css')) : time() }}">
+    @include('partials.cetak-css')
+    @include('partials.kartu-pelajar-css')
+    @include('partials.dashboard-css')
 </head>
 
 <body class="cetak-single-body" style="background: #475569; min-height: 100vh; margin: 0; padding: 0;">

@@ -97,13 +97,13 @@
 
 /* Varian warna */
 .sae-btn--primary {
-    background: var(--primary);
+    background: var(--primary-solid, var(--primary));
     color: #fff;
     box-shadow: var(--shadow-sm);
 }
 
 .sae-btn--primary:hover:not(:disabled) {
-    background: var(--primary-hover);
+    background: var(--primary-solid-hover, var(--primary-hover));
     box-shadow: var(--shadow-md);
 }
 
@@ -139,7 +139,7 @@
 }
 
 .sae-btn--danger {
-    background: var(--danger);
+    background: var(--danger-solid, var(--danger));
     color: #fff;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .sae-btn--success {
-    background: var(--success);
+    background: var(--success-solid, var(--success));
     color: #fff;
 }
 
@@ -614,4 +614,34 @@
     .sae-page-header__actions {
         display: none !important;
     }
+}
+
+/* --------------------------------------------------------------------------
+   12. UTILITAS JARAK — dipakai luas di view (me-1, me-2, ms-1, mb-2, ...).
+   Sebelumnya kelas ini dipakai ~650x di Blade tetapi tidak pernah
+   didefinisikan, sehingga ikon menempel ke teks. Nilai memakai token
+   spasi agar konsisten dan tetap mengikuti mode gelap/terang.
+   -------------------------------------------------------------------------- */
+.me-0 { margin-right: 0 !important; }
+.me-1 { margin-right: var(--space-4) !important; }
+.me-2 { margin-right: var(--space-6) !important; }
+.me-3 { margin-right: var(--space-8) !important; }
+.me-4 { margin-right: var(--space-10) !important; }
+.me-5 { margin-right: var(--space-12) !important; }
+.ms-0 { margin-left: 0 !important; }
+.ms-1 { margin-left: var(--space-4) !important; }
+.ms-2 { margin-left: var(--space-6) !important; }
+.ms-3 { margin-left: var(--space-8) !important; }
+.mt-1 { margin-top: var(--space-4) !important; }
+.mt-2 { margin-top: var(--space-6) !important; }
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: var(--space-4) !important; }
+.mb-2 { margin-bottom: var(--space-6) !important; }
+.mb-3 { margin-bottom: var(--space-8) !important; }
+.mb-4 { margin-bottom: var(--space-10) !important; }
+
+/* Ikon di dalam judul/teks rapat: jangan sampai ikon menempel ke teks. */
+.me-1 > i:only-child,
+.me-2 > i:only-child {
+    vertical-align: -0.1em;
 }

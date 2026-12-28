@@ -58,9 +58,41 @@
         box.classList.toggle('banner-actions--grid4', iconCount > 4);
     }
 
+    // Elemen navigasi/ringkasan yang menumpang tepat setelah banner. Tombol
+    // aksi dipindah ke bawah elemen-elemen ini agar header halaman murni
+    // berisi judul + deskripsi (standar: aksi di bawah kartu & navigasi).
+    var ANCHOR_SELECTOR =
+        '.dash-stat-grid, .periode-nav-wrapper, .dash-tabs-nav, .dash-segmented-tabs, .dash-tab-nav, .dash-mobile-tab-select-wrap, .filter-card-container';
+
+    function relocateBar(box) {
+        var banner = box.closest('.dash-banner');
+        if (!banner || !banner.parentNode) return;
+
+        // Superadmin impersonation banner tidak punya aksi; lewati bila tak ada.
+        var anchor = banner;
+        var next = banner.nextElementSibling;
+        var guard = 0;
+        while (next && guard < 6) {
+            if (!next.matches || !next.matches(ANCHOR_SELECTOR)) break;
+            anchor = next;
+            next = next.nextElementSibling;
+            guard++;
+        }
+
+        box.classList.add('dash-banner-actions--relocated');
+        if (anchor === banner) {
+            banner.parentNode.insertBefore(box, banner.nextSibling);
+        } else {
+            anchor.parentNode.insertBefore(box, anchor.nextSibling);
+        }
+    }
+
     function run(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        scope.querySelectorAll('.dash-banner-actions').forEach(markBar);
+        scope.querySelectorAll('.dash-banner-actions').forEach(function (box) {
+            markBar(box);
+            relocateBar(box);
+        });
     }
 
     function init() {

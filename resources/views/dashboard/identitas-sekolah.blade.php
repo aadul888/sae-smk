@@ -12,43 +12,46 @@
     @endphp
 
     <!-- Welcome / Header Banner -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 16px;">
+    <div class="dash-banner">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
             <div id="bannerLogoContainer"
                 onclick="document.getElementById('cardUploadLogoSekolah')?.scrollIntoView({behavior: 'smooth'})"
-                style="width: 58px; height: 58px; border-radius: var(--radius-lg, 12px); background: rgba(255,255,255,0.05); border: 1px dashed rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; transition: all 0.2s;"
+                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(255,255,255,0.05); border: 1px dashed rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; transition: all 0.2s;"
                 title="Klik untuk melihat form Logo Sekolah">
                 <img id="bannerLogoImg" src="{{ $schoolLogoUrl ? $schoolLogoUrl . '?v=' . time() : '' }}" alt="Logo Sekolah"
                     style="width: 100%; height: 100%; object-fit: contain; padding: 4px; display: {{ $schoolLogoUrl ? 'block' : 'none' }};">
                 <div id="bannerLogoPlaceholder"
                     style="display: {{ $schoolLogoUrl ? 'none' : 'flex' }}; flex-direction: column; align-items: center; justify-content: center; color: var(--primary);">
-                    <i class="fas fa-school" style="font-size: var(--text-2xl, 1.5rem);"></i>
+                    <i class="fas fa-school" style="font-size: var(--text-lg, 1.125rem);"></i>
                 </div>
             </div>
-            <div>
-                <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 2px;">
-                    {{ $sekolah->nama ?? 'Identitas Satuan Pendidikan' }}
+            <div style="min-width: 0;">
+                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Identitas Sekolah
                 </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin-bottom: 0;">
-                    NPSN: <strong
-                        style="color: var(--primary); font-family: monospace;">{{ $sekolah->npsn ?? '-' }}</strong> &bull;
-                    Data profil resmi satuan pendidikan hasil integrasi Dapodik &amp; SAE.
+                <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                    Data induk satuan pendidikan, kop surat, dan logo resmi sekolah.
                 </p>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                    <span class="badge badge-primary">
+                        {{ \Illuminate\Support\Str::limit($sekolah->nama ?? 'Satuan Pendidikan', 50) }}
+                    </span>
+                    <span class="badge badge-outline">NPSN {{ $sekolah->npsn ?? '-' }}</span>
+                </div>
             </div>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             @if (\App\Models\RolePermission::canAccess(session('user'), 'menu_dapodik'))
                 <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Tarik / Sinkron Data Dapodik">
+                    title="Tarik / Sinkron Data Dapodik" aria-label="Tarik / Sinkron Data Dapodik">
                     <i class="fas fa-cloud-arrow-down"></i>
                 </a>
             @endif
             @if ($canUpdate)
                 <button type="button" class="btn btn-primary"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    onclick="openEditSekolahModal()" title="Edit Data Identitas Sekolah">
+                    onclick="openEditSekolahModal()" title="Edit Data Identitas Sekolah" aria-label="Edit Data Identitas Sekolah">
                     <i class="fas fa-pen-to-square"></i>
                 </button>
             @endif
@@ -108,7 +111,7 @@
 
     <!-- 2-Column Details Grid -->
     <div class="dash-grid-2"
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 24px;">
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; margin-bottom: 24px;">
 
         <!-- Box 1: Identitas & Legalitas Sekolah -->
         <div class="card"

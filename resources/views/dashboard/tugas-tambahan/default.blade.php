@@ -1,73 +1,63 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard ' . $duty->nama . ' — SAE')
-@section('dash_title', $duty->nama)
+@php
+    $dutyShortTitle = [
+        'WAKA_KURIKULUM' => 'Waka Kurikulum',
+        'WAKA_KESISWAAN' => 'Waka Kesiswaan',
+        'WAKA_HUBIN' => 'Waka Hubin',
+        'WAKA_SARPRAS' => 'Waka Sarpras',
+        'KAPROG' => 'Kepala Program Keahlian',
+    ][$duty->kode] ?? $duty->nama;
+@endphp
+
+@section('title', $dutyShortTitle . ' — SAE')
+@section('dash_title', $dutyShortTitle)
 
 @section('content')
     <!-- Banner Header Tugas Tambahan -->
-    <div class="dash-banner" style="margin-bottom: 24px; padding: 22px 26px; border-radius: var(--radius-xl, 16px); background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%); border: 1px solid rgba(99, 102, 241, 0.25);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-            <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 280px;">
-                <div style="width: 52px; height: 52px; border-radius: var(--radius-xl, 16px); background: rgba(99, 102, 241, 0.2); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);">
-                    <i class="fas {{ $duty->icon ?? 'fa-briefcase' }}"></i>
-                </div>
-                <div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
-                        <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; font-weight: 700;">
-                            TUGAS TAMBAHAN
-                        </span>
-                        <span class="badge badge-accent" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; font-weight: 600;">
-                            {{ $duty->bidang }}
-                        </span>
-                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">
-                            {{ $duty->kode }}
-                        </span>
-                    </div>
-                    <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0;">
-                        {{ $duty->nama }}
-                    </h2>
-                    <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0; line-height: 1.5;">
-                        Portal kerja &amp; pemantauan operasional tugas tambahan. Seluruh modul di bawah ini otomatis terhubung sesuai kewenangan tugas Anda.
-                    </p>
-                </div>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">{{ $duty->bidang }}</span>
+                <span class="badge badge-outline">{{ $duty->kode }}</span>
             </div>
-
-            <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                @php
-                    $baseRole = is_array($sessionUser) ? ($sessionUser['role'] ?? 'guru') : ($sessionUser->role ?? 'guru');
-                    $canPrint = in_array($duty->kode, ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_HUBIN', 'WAKA_SARPRAS', 'KAPROG'], true);
-                @endphp
-                @if ($canPrint)
-                    <a href="{{ route('dashboard.tugas-tambahan.cetak', ['kode' => \Illuminate\Support\Str::slug($duty->kode)]) }}" class="btn btn-outline"
-                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                        title="Cetak Laporan Pemantauan" aria-label="Cetak Laporan Pemantauan">
-                        <i class="fas fa-print"></i>
-                    </a>
-                @endif
-                <a href="{{ route('dashboard.' . ($baseRole === 'peserta_didik' ? 'peserta-didik' : $baseRole)) }}" class="btn btn-outline"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Kembali ke Dashboard Pokok" aria-label="Kembali ke Dashboard Pokok">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-            </div>
+            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                {{ $dutyShortTitle }}
+            </h2>
+            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+                Pemantauan bidang dan modul sesuai kewenangan.
+            </p>
         </div>
 
-        <!-- Meta Summary Badges -->
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: var(--text-sm, 0.8125rem);">
-            <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px;">
-                <i class="fas fa-clock me-1 text-primary"></i> Beban: {{ $duty->ekuivalensi_jam > 0 ? $duty->ekuivalensi_jam . ' Jam / Minggu' : 'Reguler' }}
-            </span>
-            <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px;">
-                <i class="fas fa-users-gear me-1 text-primary"></i> Kelompok: {{ ucfirst($duty->kelompok) }}
-            </span>
-            @if ($userAssignment)
-                <span class="badge badge-success" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px;">
-                    <i class="fas fa-check-circle me-1"></i> SK: {{ $userAssignment->nomor_sk ?: 'Aktif' }}
-                </span>
+        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            @php
+                $baseRole = is_array($sessionUser) ? ($sessionUser['role'] ?? 'guru') : ($sessionUser->role ?? 'guru');
+                $canPrint = in_array($duty->kode, ['WAKA_KURIKULUM', 'WAKA_KESISWAAN', 'WAKA_HUBIN', 'WAKA_SARPRAS', 'KAPROG'], true);
+            @endphp
+            @if ($canPrint)
+                <a href="{{ route('dashboard.tugas-tambahan.cetak', ['kode' => \Illuminate\Support\Str::slug($duty->kode)]) }}" class="btn btn-outline"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Cetak Laporan Pemantauan" aria-label="Cetak Laporan Pemantauan">
+                    <i class="fas fa-print"></i>
+                </a>
             @endif
-            <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px; margin-left: auto;">
-                <i class="fas fa-layer-group me-1 text-primary"></i> {{ count($grantedModules) }} Modul Berwenang
+            <a href="{{ route('dashboard.' . ($baseRole === 'peserta_didik' ? 'peserta-didik' : $baseRole)) }}" class="btn btn-outline"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                title="Kembali ke Dashboard Pokok" aria-label="Kembali ke Dashboard Pokok">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+
+        <!-- Meta ringkas -->
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 0 100%;">
+            <span class="badge badge-outline">
+                Beban: {{ $duty->ekuivalensi_jam > 0 ? $duty->ekuivalensi_jam . ' Jam / Minggu' : 'Reguler' }}
             </span>
+            <span class="badge badge-outline">Kelompok: {{ ucfirst($duty->kelompok) }}</span>
+            @if ($userAssignment)
+                <span class="badge badge-success">SK: {{ $userAssignment->nomor_sk ?: 'Aktif' }}</span>
+            @endif
+            <span class="badge badge-outline">{{ count($grantedModules) }} Modul</span>
         </div>
     </div>
 
@@ -88,12 +78,12 @@
 
     @if (!empty($statCards) || $scopeBadge)
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-            <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-gauge-high text-primary"></i> Ringkasan Kinerja Bidang
+            <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Ringkasan Kinerja Bidang
             </h3>
             @if ($scopeBadge)
-                <span class="badge badge-{{ $scopeBadge['tone'] ?? 'primary' }}" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px;">
-                    <i class="fas {{ $scopeBadge['icon'] ?? 'fa-circle-info' }} me-1"></i> {{ $scopeBadge['label'] }}
+                <span class="badge badge-{{ $scopeBadge['tone'] ?? 'primary' }}">
+                    {{ $scopeBadge['label'] }}
                 </span>
             @endif
         </div>
@@ -118,9 +108,9 @@
 
     @if ($metricTable && !empty($metricTable['rows']))
         <div class="card" style="padding: 18px 22px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px;">
-            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-table-list text-primary"></i> {{ $metricTable['title'] }}
-                <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);">{{ count($metricTable['rows']) }}</span>
+            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0;">
+                {{ $metricTable['title'] }}
+                <span class="badge badge-outline">{{ count($metricTable['rows']) }}</span>
             </h3>
             <div class="table-responsive-stack" style="max-height: 420px; overflow-y: auto;">
                 <table class="table" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
@@ -149,8 +139,8 @@
 
     @if (!empty($highlights))
         <div class="card" style="padding: 18px 22px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px;">
-            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-chart-line text-primary"></i> Indikator Pemantauan Bidang
+            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0;">
+                Indikator Pemantauan Bidang
             </h3>
             <div class="dash-stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
                 @foreach ($highlights as $h)
@@ -181,13 +171,14 @@
                 <div class="{{ $chartCardClass }}"
                     @if (! empty($chart['col_span']) && $chartSpan > 1) style="--chart-span: {{ $chartSpan }};" @endif>
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 {{ (!empty($chart['subtitle']) || !empty($chart['action_route'])) ? '2' : '14' }}px 0;">
-                        <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-chart-{{ $chart['type'] === 'doughnut' ? 'pie' : ($chart['type'] === 'line' ? 'area' : 'column') }} text-primary"></i> {{ $chart['title'] }}
+                        <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0;">
+                            {{ $chart['title'] }}
                         </h3>
                         @if (!empty($chart['action_route']) && \Illuminate\Support\Facades\Route::has($chart['action_route']))
                             <a href="{{ route($chart['action_route']) }}" class="btn btn-outline"
-                                style="font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; text-decoration: none;">
-                                <i class="fas fa-up-right-from-square me-1"></i> Buka Detail
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                                title="Buka Detail" aria-label="Buka Detail">
+                                <i class="fas fa-up-right-from-square"></i>
                             </a>
                         @endif
                     </div>
@@ -204,11 +195,11 @@
 
     <!-- Modul-Modul Kewenangan Tugas Tambahan Ini -->
     <div style="margin-bottom: 20px;">
-        <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
-            <i class="fas fa-cubes-stacked text-primary"></i> Akses Cepat Modul &amp; Fitur Tugas
+        <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+            Akses Cepat Modul
         </h3>
         <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
-            Pintasan langsung ke seluruh fitur operasional yang diberikan khusus untuk pemegang tugas {{ $duty->nama }}.
+            Pintasan fitur operasional sesuai kewenangan.
         </p>
     </div>
 
@@ -242,8 +233,8 @@
     <!-- Rekan Personel Pemegang Tugas Serupa -->
     @if ($teamMembers->isNotEmpty())
         <div class="card" style="padding: 20px 24px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px;">
-            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-users text-primary"></i> Personel Pemegang Tugas {{ $duty->nama }} ({{ $teamMembers->count() }} Orang)
+            <h3 style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0 0 14px 0;">
+                Personel Tugas ({{ $teamMembers->count() }})
             </h3>
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
                 @foreach ($teamMembers as $tm)

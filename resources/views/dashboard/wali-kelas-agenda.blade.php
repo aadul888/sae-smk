@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Wali Kelas — Agenda Kelas — SAE')
-@section('dash_title', 'Wali Kelas — Agenda Kelas')
+@section('dash_title', 'Wali Kelas — Agenda')
 
 @push('styles')
     <link rel="stylesheet"
@@ -16,25 +16,17 @@
         data-route-update="{{ url('/dashboard/wali-kelas/agenda') }}"
         data-route-destroy="{{ url('/dashboard/wali-kelas/agenda') }}">
         <!-- 1. Header Banner & Actions -->
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div class="dash-banner">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <div
-                    style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                    <i class="fas fa-book-open-reader"></i>
-                </div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 2px 0;">
                         Agenda Kelas Binaan
                     </h2>
                     <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
                         @if ($hasRombel && $activeRombel)
-                            Kelas: <strong style="color: var(--text-color);">{{ $activeRombel->nama }}</strong>
-                            &bull; Wali Kelas: <strong style="color: var(--primary);">{{ $waliNama }}</strong>
-                            &bull; Pengisian agenda sesuai jadwal harian dibantu guru mapel, wali kelas, koordinator, dan
-                            petugas piket.
+                            {{ $activeRombel->nama ?? '' }} &bull; {{ $waliNama ?? '' }}
                         @else
-                            Monitoring kegiatan belajar mengajar dan pencatatan agenda harian kelas binaan.
+                            Agenda harian kelas binaan.
                         @endif
                     </p>
                 </div>
@@ -42,21 +34,14 @@
 
             <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 @if ($canSwitchRombel && $rombelList->isNotEmpty())
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <label for="adminRombelSelect"
-                            style="font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin: 0; white-space: nowrap;">
-                            <i class="fas fa-chalkboard me-1"></i> Rombel:
-                        </label>
-                        <select id="adminRombelSelect" class="form-control"
-                            style="font-size: var(--text-base, 0.875rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); min-width: 170px;">
-                            @foreach ($rombelList as $r)
-                                <option value="{{ $r->rombongan_belajar_id }}"
-                                    {{ $activeRombel?->rombongan_belajar_id === $r->rombongan_belajar_id ? 'selected' : '' }}>
-                                    {{ $r->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                <select id="adminRombelSelect" class="toolbar-filter-select" aria-label="Pilih Rombel">
+                    @foreach ($rombelList as $r)
+                        <option value="{{ $r->rombongan_belajar_id }}"
+                            {{ $activeRombel?->rombongan_belajar_id === $r->rombongan_belajar_id ? 'selected' : '' }}>
+                            {{ $r->nama }}
+                        </option>
+                    @endforeach
+                </select>
                 @endif
 
                 @if ($hasRombel)
@@ -102,14 +87,12 @@
                     <a href="{{ route('dashboard.wali-kelas.agenda.index', array_filter(['rombel_id' => $canSwitchRombel ? $activeRombel?->rombongan_belajar_id : null, 'tab' => 'jadwal', 'tanggal' => $tanggal])) }}"
                         class="btn btn-sm {{ $tab === 'jadwal' ? 'btn-primary' : 'btn-outline' }}"
                         style="border-radius: var(--radius-2xl, 20px); padding: 7px 16px; font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 7px;">
-                        <i class="fas fa-calendar-check"></i>
                         <span>Agenda Sesuai Jadwal ({{ $hari }})</span>
                     </a>
                     <a href="{{ route('dashboard.wali-kelas.agenda.index', array_filter(['rombel_id' => $canSwitchRombel ? $activeRombel?->rombongan_belajar_id : null, 'tab' => 'riwayat'])) }}"
                         class="btn btn-sm {{ $tab === 'riwayat' ? 'btn-primary' : 'btn-outline' }}"
                         style="border-radius: var(--radius-2xl, 20px); padding: 7px 16px; font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 7px;">
-                        <i class="fas fa-clock-rotate-left"></i>
-                        <span>Semua Riwayat Agenda Kelas ({{ number_format($summary['total'] ?? 0) }})</span>
+                        <span>Semua Riwayat ({{ number_format($summary['total'] ?? 0) }})</span>
                     </a>
                 </div>
 

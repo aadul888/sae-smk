@@ -69,7 +69,7 @@ class ProfileModuleTest extends TestCase
         $response->assertSee('id="headerLogoutForm"', false);
     }
 
-    public function test_sidebar_displays_user_photo_when_available(): void
+    public function test_header_displays_user_photo_when_available(): void
     {
         $user = User::where('username', 'opsmakpal@gmail.com')->first() ?? User::first();
         $this->assertNotNull($user, 'User must exist');
@@ -88,8 +88,10 @@ class ProfileModuleTest extends TestCase
             ->get(route('dashboard.admin'));
 
         $response->assertStatus(200);
-        $response->assertSee('dash-sidebar-avatar-img', false);
+        $response->assertSee('dash-header-avatar', false);
         $response->assertSee('https://example.com/avatar.jpg', false);
+        $response->assertDontSee('dash-sidebar-user', false);
+        $response->assertDontSee('dash-sidebar-avatar-img', false);
     }
 
     public function test_update_contact_info(): void

@@ -478,8 +478,41 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
+    // Lipat grafik keuangan di ponsel (viewport <=768px), pola sama dengan
+    // dashboard admin: ukuran chart dihitung ulang setelah wadah terlihat.
+    const initKeuanganChartsToggle = () => {
+        const section = document.getElementById("kpChartsSection");
+        if (!section) return;
+        const toggle = section.querySelector(".kp-charts-toggle");
+        if (!toggle) return;
+        const label = toggle.querySelector(".kp-charts-toggle-label");
+
+        const setOpen = (open) => {
+            section.classList.toggle("is-open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            if (label) {
+                label.textContent = open
+                    ? "Tutup grafik"
+                    : "Grafik keuangan";
+            }
+            if (open) {
+                const resizeCharts = () => {
+                    [window._kpChartBarInstance, window._kpChartDoughnutInstance].forEach((chart) => {
+                        if (chart) chart.resize();
+                    });
+                };
+                resizeCharts();
+                window.setTimeout(resizeCharts, 80);
+            }
+        };
+
+        toggle.addEventListener("click", () => setOpen(!section.classList.contains("is-open")));
+        setOpen(false);
+    };
+
     window.initKeuanganCharts();
     window.addEventListener("sae:tableRefreshed", window.initKeuanganCharts);
+    initKeuanganChartsToggle();
 
     // =========================================================================
     // 10. AJAX: Request Cetak Kartu Pelajar (store, status, delete) - refresh hanya tabel

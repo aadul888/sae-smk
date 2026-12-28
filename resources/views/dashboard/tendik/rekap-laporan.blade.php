@@ -6,40 +6,26 @@
 @section('content')
     <div class="dash-page-container">
         {{-- Banner Header & Quick Action --}}
-        <div class="dash-banner" style="margin-bottom: 22px;">
-            <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px;">
-                @if (!empty($profile['foto_url']))
-                    <div
-                        style="flex-shrink: 0; width: 64px; height: 80px; border-radius: var(--radius-md, 8px); overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 2px solid rgba(255,255,255,0.1);">
-                        <img src="{{ $profile['foto_url'] }}" alt="{{ $profile['nama'] }}"
-                            style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-                @endif
-                <div>
-                    <h2
-                        style="margin: 0 0 4px 0; font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); line-height: 1.25;">
-                        <i class="fas fa-file-lines text-primary me-2"></i> Laporan Kinerja &amp; Aktivitas
-                    </h2>
-                    <p style="margin: 0 0 8px 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); line-height: 1.4;">
-                        Rekapitulasi log aktivitas harian, capaian tugas, dan akumulasi durasi penugasan tenaga
-                        kependidikan.
-                    </p>
-                    <div style="display: flex; gap: 10px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap;">
-                        <span><i class="fas fa-user text-primary me-1"></i> <strong>{{ $profile['nama'] }}</strong></span>
-                        @if (!empty($profile['nip']))
-                            <span><i class="fas fa-id-badge text-warning me-1"></i>
-                                <strong>{{ $profile['nip'] }}</strong></span>
-                        @endif
-                        <span><i class="fas fa-briefcase text-info me-1"></i> <span class="badge"
-                                style="background: rgba(59,130,246,0.15); color: var(--primary, #3b82f6); font-size: var(--text-xs, 0.75rem); padding: 2px 6px;">{{ $bidangLabels[$currentBidang] ?? ($profile['tugas_tambahan'] ?? $profile['jabatan']) }}</span></span>
-                    </div>
+    <div class="dash-banner">
+            <div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                    <span class="badge badge-primary">{{ $bidangLabels[$currentBidang] ?? ($profile['tugas_tambahan'] ?? $profile['jabatan']) }}</span>
+                </div>
+                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                    Laporan Kinerja
+                </h2>
+                <p style="margin: 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                    Rekap log aktivitas, capaian tugas, dan durasi penugasan.
+                </p>
+                <div style="margin-top: 6px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                    <strong>{{ $profile['nama'] }}</strong>@if (!empty($profile['nip'])) &bull; {{ $profile['nip'] }}@endif
                 </div>
             </div>
 
-            <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <div class="dash-banner-actions">
                 <a href="{{ route('dashboard.tendik.laporan.cetak', array_merge(request()->all(), ['bidang' => $currentBidang])) }}"
                     target="_blank" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none; box-shadow: 0 4px 12px rgba(59,130,246,0.35);"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                     title="Cetak Dokumen Resmi Laporan Kinerja">
                     <i class="fas fa-print"></i>
                 </a>

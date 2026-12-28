@@ -13,8 +13,8 @@
     @endphp
 
     <x-sae.teknisi-header
-        banner-title="Jurnal Pelaksanaan Perbaikan Sarpras"
-        banner-desc="Bagian jurnal pelaksanaan dari Work Order berstatus selesai (baca-saja): perbaikan sarpras hasil tindak lanjut tiket."
+        banner-title="Jurnal Perbaikan Sarpras"
+        banner-desc="Perbaikan sarpras selesai dari tiket Work Order."
         banner-icon="fas fa-screwdriver-wrench"
         banner-color="var(--primary, #3b82f6)"
         :filter-route="route('dashboard.teknisi.jurnal-perbaikan.index')"

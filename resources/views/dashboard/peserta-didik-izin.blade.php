@@ -8,28 +8,28 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-envelope-open-text text-primary me-2"></i> Surat &amp; e-Izin Peserta Didik
+                Surat &amp; e-Izin Peserta Didik
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Permohonan surat izin tidak masuk sekolah serta e-Izin keluar-masuk / pulang cepat gerbang sekolah.
+                Permohonan surat izin dan e-Izin keluar-masuk gerbang.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.peserta-didik.presensi.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Lihat Riwayat Presensi Lengkap">
+                title="Lihat Riwayat Presensi Lengkap" aria-label="Lihat Riwayat Presensi Lengkap">
                 <i class="fas fa-calendar-check text-primary"></i>
             </a>
             @if ($tab === 'surat' && $canCreate)
                 <button type="button" class="btn btn-primary" id="btnBukaModalIzin"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Ajukan Surat Izin / Sakit Baru">
+                    title="Ajukan Surat Izin / Sakit Baru" aria-label="Ajukan Surat Izin / Sakit Baru">
                     <i class="fas fa-plus"></i>
                 </button>
             @elseif ($tab === 'keluar')
                 <button type="button" class="btn btn-primary" onclick="openModalIzinKeluar()"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Ajukan Izin Keluar Gerbang">
+                    title="Ajukan Izin Keluar Gerbang" aria-label="Ajukan Izin Keluar Gerbang">
                     <i class="fas fa-ticket-alt"></i>
                 </button>
             @endif

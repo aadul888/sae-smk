@@ -13,11 +13,10 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-id-card text-primary me-2"></i> Presensi &amp; RFID Realtime
+                Presensi
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Monitoring kehadiran peserta didik otomatis menggunakan kartu RFID fisik, QR Code digital, dan verifikasi
-                kamera live terminal.
+                Kehadiran otomatis via kartu RFID, QR, dan kamera terminal.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -36,12 +35,14 @@
                 <div style="font-size: var(--text-3xl, 1.875rem); color: var(--danger);"><i class="fas fa-umbrella-beach"></i></div>
                 <div>
                     <h4 style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin-bottom: 2px;">
-                        Hari Libur Akademik — {{ $agendaHariIni ? $agendaHariIni->nama_kegiatan : 'Kalender Pendidikan' }}
+                        Hari Libur
                     </h4>
                     <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 0;">
-                        Berdasarkan sinkronisasi Kalender Pendidikan, tanggal
-                        {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }} adalah hari libur peserta didik.
-                        Presensi harian terminal dinonaktifkan secara otomatis.
+                        @if ($agendaHariIni)
+                            <strong>{{ $agendaHariIni->nama_kegiatan }}</strong> &bull;
+                        @endif
+                        Tanggal {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }} adalah hari libur
+                        peserta didik. Presensi terminal dinonaktifkan otomatis.
                     </p>
                 </div>
             </div>
@@ -53,8 +54,7 @@
                 <div style="font-size: var(--text-3xl, 1.875rem); color: var(--primary);"><i class="fas fa-laptop-house"></i></div>
                 <div>
                     <h4 style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin-bottom: 2px;">
-                        Pembelajaran Daring (PJJ) —
-                        {{ $agendaHariIni ? $agendaHariIni->nama_kegiatan : 'Jadwal PJJ / Belajar Rumah' }}
+                        Pembelajaran Daring (PJJ)
                     </h4>
                     <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 0;">
                         Berdasarkan sinkronisasi Kalender Pendidikan, tanggal
@@ -118,23 +118,23 @@
         <button type="button"
             class="tab-btn btn presensi-tab-btn {{ $activeTab === 'log' ? 'btn-primary active' : 'btn-outline' }}"
             data-tab="log">
-            <i class="fas fa-list-check me-1"></i> Log Presensi Hari Ini
+            <i class="fas fa-list-check me-1"></i> Log
         </button>
         <button type="button"
             class="tab-btn btn presensi-tab-btn {{ $activeTab === 'rekap' ? 'btn-primary active' : 'btn-outline' }}"
             data-tab="rekap">
-            <i class="fas fa-chart-column me-1"></i> Rekapitulasi &amp; Laporan
+            <i class="fas fa-chart-column me-1"></i> Rekap
         </button>
         @if (empty($isMonitorPresensi))
             <button type="button"
                 class="tab-btn btn presensi-tab-btn {{ $activeTab === 'rfid' ? 'btn-primary active' : 'btn-outline' }}"
                 data-tab="rfid">
-                <i class="fas fa-id-card me-1"></i> Manajemen Kartu RFID
+                <i class="fas fa-id-card me-1"></i> Kartu RFID
             </button>
             <button type="button"
                 class="tab-btn btn presensi-tab-btn {{ $activeTab === 'izin' ? 'btn-primary active' : 'btn-outline' }}"
                 data-tab="izin">
-                <i class="fas fa-envelope-open-text me-1"></i> Pengajuan E-Izin
+                <i class="fas fa-envelope-open-text me-1"></i> E-Izin
                 @if ($izinPending->count() > 0)
                     <span class="badge badge-danger"
                         style="font-size: var(--text-2xs, 0.6875rem); padding: 2px 6px; margin-left: 4px;">{{ $izinPending->count() }}</span>
@@ -143,7 +143,7 @@
             <button type="button"
                 class="tab-btn btn presensi-tab-btn {{ $activeTab === 'pengaturan' ? 'btn-primary active' : 'btn-outline' }}"
                 data-tab="pengaturan">
-                <i class="fas fa-sliders me-1"></i> Pengaturan Jam &amp; Jadwal
+                <i class="fas fa-sliders me-1"></i> Pengaturan
             </button>
         @endif
     </div>
@@ -156,22 +156,22 @@
                 <div class="custom-dropdown-trigger-label" id="presensiTabDropdownLabel">
                     @if ($activeTab === 'rekap')
                         <i class="fas fa-chart-column text-primary me-2"></i>
-                        <span>Rekapitulasi &amp; Laporan</span>
+                        <span>Rekap</span>
                     @elseif ($activeTab === 'rfid')
                         <i class="fas fa-id-card text-primary me-2"></i>
-                        <span>Manajemen Kartu RFID</span>
+                        <span>Kartu RFID</span>
                     @elseif ($activeTab === 'izin')
                         <i class="fas fa-envelope-open-text text-primary me-2"></i>
-                        <span>Pengajuan E-Izin</span>
+                        <span>E-Izin</span>
                         @if ($izinPending->count() > 0)
                             <span class="badge badge-danger badge-sm ms-2">{{ $izinPending->count() }}</span>
                         @endif
                     @elseif ($activeTab === 'pengaturan')
                         <i class="fas fa-sliders text-primary me-2"></i>
-                        <span>Pengaturan Jam &amp; Jadwal</span>
+                        <span>Pengaturan</span>
                     @else
                         <i class="fas fa-list-check text-primary me-2"></i>
-                        <span>Log Presensi Hari Ini</span>
+                        <span>Log</span>
                     @endif
                 </div>
                 <i class="fas fa-chevron-down custom-dropdown-arrow"></i>

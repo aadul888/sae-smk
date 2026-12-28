@@ -1,39 +1,32 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Log & Aktivitas Kerja Harian Tendik — SAE')
-@section('dash_title', 'Aktivitas Harian Tenaga Kependidikan')
+@section('dash_title', 'Aktivitas Tendik')
 
 @section('content')
     <!-- Top Welcome & Action Banner -->
-    <div class="dash-banner"
-        style="margin-bottom: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: var(--radius-xl, 16px); padding: 20px 24px;">
-        <div style="flex: 1; min-width: 260px;">
-            <h2
-                style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                <i class="fas fa-clipboard-check text-primary me-2"></i> Log Aktivitas &amp; Agenda Pekerjaan
-                <span class="badge badge-primary"
-                    style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px; margin-left: 8px; vertical-align: middle; border-radius: var(--radius-sm, 6px);">
-                    <i class="fas fa-briefcase me-1"></i>{{ $bidangOptions[$currentBidang] ?? 'Administrasi Umum' }}
-                </span>
-            </h2>
-            <div
-                style="display: flex; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 6px;">
-                <span title="Nama Pegawai"><i class="fas fa-user text-primary me-1"></i>
-                    <strong>{{ $userName }}</strong></span>
-                <span title="Bulan Aktif"><i class="fas fa-calendar-alt text-warning me-1"></i>
-                    <strong>{{ \Carbon\Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('F Y') }}</strong></span>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">{{ $bidangOptions[$currentBidang] ?? 'Administrasi Umum' }}</span>
+                <span class="badge badge-outline">{{ \Carbon\Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('F Y') }}</span>
             </div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                Log Aktivitas
+            </h2>
             <p style="margin: 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                Catat seluruh progres pekerjaan, agenda dinas, disposisi, dan hasil keluaran tugas harian khusus bidang
-                {{ $bidangOptions[$currentBidang] ?? 'Administrasi Umum' }}.
+                Progres pekerjaan, agenda dinas, dan hasil tugas harian.
             </p>
+            <div style="margin-top: 6px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                <strong>{{ $userName }}</strong>
+            </div>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             @if ($canCreate)
                 <button type="button" class="btn btn-primary btn-open-modal-tambah" id="btnOpenModalTambah"
                     title="Catat Aktivitas Harian Baru" aria-label="Catat Aktivitas Harian Baru"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); font-weight: 600; background: var(--success, #10b981); border: none; box-shadow: 0 4px 12px rgba(16,185,129,0.3); color: #fff; cursor: pointer;">
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); font-weight: 600; background: var(--success, #10b981); border: none; color: #fff; cursor: pointer;">
                     <i class="fas fa-plus"></i>
                 </button>
             @endif

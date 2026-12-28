@@ -1,7 +1,7 @@
 /* ==========================================================================
    SAE — Dokumen Cetak Modul Laboratorium (A4)
    --------------------------------------------------------------------------
-   Pelengkap `cetak.css` untuk dokumen Laboran:
+   Pelengkap stylesheet cetak bersama (`cetak-*.css`) untuk dokumen Laboran:
      • Bar dokumen (mode ringkasan/lengkap + orientasi + cetak)
      • Blok tanda tangan 3–5 pihak (termasuk Kepala Program Keahlian)
      • Kartu ringkasan supervisi

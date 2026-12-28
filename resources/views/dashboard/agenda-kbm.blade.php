@@ -5,24 +5,17 @@
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div
-                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                <i class="fas fa-book-open-reader"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 2px 0;">
-                    Jurnal &amp; Agenda KBM
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
-                    Dokumentasi materi, tujuan pembelajaran &amp; penugasan kelas.
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Jurnal &amp; Agenda KBM
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Dokumentasi materi, tujuan pembelajaran &amp; penugasan kelas.
+            </p>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             <a href="{{ route('dashboard.agenda-kbm.cetak', request()->all()) }}" target="_blank" class="btn btn-outline"
                 title="Cetak Jurnal KBM"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;">
@@ -32,7 +25,7 @@
             @if ($canCreate)
                 <button type="button" class="btn btn-primary"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    id="btnOpenCreateAgenda" title="Tambah Agenda KBM">
+                    id="btnOpenCreateAgenda" title="Tambah Agenda KBM" aria-label="Tambah Agenda KBM">
                     <i class="fas fa-plus"></i>
                 </button>
             @endif
@@ -240,7 +233,7 @@
                         <a href="{{ route('dashboard.agenda-kbm.index') }}" id="btnResetFilter"
                             class="btn btn-outline btn-reset-filter"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
-                            title="Reset filter" data-live-reset>
+                            title="Reset filter" aria-label="Reset filter" data-live-reset>
                             <i class="fas fa-undo"></i>
                         </a>
                     @endif
@@ -253,7 +246,7 @@
                         placeholder="Cari materi, tugas, uraian kegiatan..." value="{{ request('q') }}"
                         autocomplete="off">
                     <button type="button" class="clear-search {{ request('q') ? 'visible' : '' }}"
-                        title="Hapus pencarian">
+                        title="Hapus pencarian" aria-label="Hapus pencarian">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>

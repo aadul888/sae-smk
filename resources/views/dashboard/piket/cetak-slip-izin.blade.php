@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Slip e-Izin - {{ $tiket->nomor_tiket }}</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
 </head>
 
 <body>
@@ -18,7 +17,7 @@
         </button>
         <button type="button" class="btn-action btn-print"
             onclick="window.SAE_Print ? window.SAE_Print() : window.print()">
-            <i class="fas fa-print"></i> Cetak Slip (Print / PDF)
+            <i class="fas fa-print"></i> Cetak Slip
         </button>
     </div>
 

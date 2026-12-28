@@ -15,39 +15,31 @@
     @endphp
 
     <!-- 1. Header Banner -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div
-                style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas fa-hand-holding-dollar"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Usulan &amp; Riwayat PIP
-                </h2>
-                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    @if ($isAdmin)
-                        Kelola kuota, pantau usulan, verifikasi pengajuan, dan riwayat penerima PIP.
-                    @else
-                        Usulkan peserta didik kelas
-                        <strong>{{ $activeRombel->nama ?? '-' }}</strong> beserta kriteria alasan dan urutan prioritasnya.
-                    @endif
-                </div>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Usulan &amp; Riwayat PIP
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                @if ($isAdmin)
+                    Kelola kuota, usulan, verifikasi, dan riwayat PIP.
+                @else
+                    Usulkan peserta didik kelas {{ $activeRombel->nama ?? '-' }} sesuai prioritas.
+                @endif
+            </p>
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             @if ($tab === 'dashboard')
                 <button type="button" class="btn btn-primary" onclick="openTambahUsulan()"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Tambah Usulan Siswa PIP Baru">
+                    title="Tambah Usulan Siswa PIP Baru" aria-label="Tambah Usulan Siswa PIP Baru">
                     <i class="fas fa-plus"></i>
                 </button>
                 @if ($isAdmin)
                     <button type="button" class="btn btn-outline" onclick="openImportRiwayat()"
                         style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                        title="Import Excel SK SiPintar Kemdikbud">
+                        title="Import Excel SK SiPintar Kemdikbud" aria-label="Import Excel SK SiPintar Kemdikbud">
                         <i class="fas fa-file-excel text-success"></i>
                     </button>
                 @endif
@@ -76,7 +68,7 @@
             @elseif ($tab === 'riwayat' && $isAdmin)
                 <button type="button" class="btn btn-primary" onclick="openImportRiwayat()"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Import Excel SK SiPintar Kemdikbud">
+                    title="Import Excel SK SiPintar Kemdikbud" aria-label="Import Excel SK SiPintar Kemdikbud">
                     <i class="fas fa-file-excel"></i>
                 </button>
             @endif

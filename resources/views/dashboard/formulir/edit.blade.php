@@ -5,26 +5,29 @@
 
 @section('content')
     <!-- Header Breadcrumb -->
-    <div class="dash-banner" style="margin-bottom: 20px;">
+    <div class="dash-banner">
         <div>
-            <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
+            <nav aria-label="Breadcrumb" style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
                 <a href="{{ route('dashboard.formulir.index') }}"
                     style="color: var(--primary); text-decoration: none;">Formulir &amp; Survei</a>
-                <i class="fas fa-chevron-right mx-1" style="font-size: var(--text-xs, 0.75rem);"></i> Edit Formulir
-            </div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                <i class="fas fa-pen-to-square text-primary me-2"></i> Edit: {{ $formulir->judul }}
+                &rsaquo; Edit Formulir
+            </nav>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Edit Formulir
             </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ \Illuminate\Support\Str::limit($formulir->judul, 60) }}
+            </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ $formulir->public_url }}" target="_blank" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Buka Tautan Formulir Publik">
+                title="Buka Tautan Formulir Publik" aria-label="Buka Tautan Formulir Publik">
                 <i class="fas fa-external-link-alt text-primary"></i>
             </a>
             <a href="{{ route('dashboard.formulir.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Kembali ke Daftar Formulir">
+                title="Kembali ke Daftar Formulir" aria-label="Kembali ke Daftar Formulir">
                 <i class="fas fa-arrow-left"></i>
             </a>
         </div>

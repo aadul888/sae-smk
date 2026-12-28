@@ -406,3 +406,80 @@ th.sticky-jp-col {
         display: none !important;
     }
 }
+
+/* Header banner & subnav (dipindah dari view Jadwal KBM Manual) */
+    .banner-action-buttons {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .jadwal-subnav-desktop {
+        background: var(--bg-card);
+        padding: 4px;
+        border-radius: var(--radius-lg, 12px);
+        border: 1px solid var(--border-color);
+        display: inline-flex;
+        gap: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .dash-banner {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 12px !important;
+            text-align: center !important;
+        }
+
+        .dash-banner > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+        }
+
+        .dash-banner .banner-badge-row {
+            justify-content: center !important;
+            width: 100% !important;
+        }
+
+        .pemberlakuan-badge-wrap {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            flex-wrap: wrap !important;
+        }
+
+        .jadwal-subnav-desktop {
+            display: flex !important;
+            width: 100% !important;
+        }
+
+        .jadwal-subnav-desktop .periode-nav-tab {
+            flex: 1 !important;
+            text-align: center !important;
+            justify-content: center !important;
+            font-size: var(--text-sm, 0.8125rem) !important;
+            padding: 8px 8px !important;
+        }
+    }
+
+/* Target sentuh 44px untuk kontrol tab/mode jadwal manual di ponsel. */
+@media (max-width: 768px) {
+    .manual-tab-btn,
+    .matriks-mode-btn,
+    .harian-day-pill,
+    .btn-edit-slot,
+    .btn-hapus-slot,
+    .btn-slot-action {
+        min-height: 44px !important;
+    }
+
+    .btn-edit-slot,
+    .btn-hapus-slot,
+    .btn-slot-action {
+        min-width: 44px !important;
+    }
+}

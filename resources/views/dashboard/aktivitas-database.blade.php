@@ -127,21 +127,19 @@
     <!-- 1. Header Banner -->
     <div class="dash-banner">
         <div>
-            <div style="display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-2); flex-wrap: wrap;">
-                <h2 style="font-size: var(--text-2xl); font-weight: 800; color: var(--text-color); margin: 0;">
-                    <i class="fas fa-database text-primary me-2"></i> Monitoring
-                </h2>
-                <div id="liveIndicator"
-                    style="display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: rgba(16, 185, 129, 0.12); color: var(--success); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.25);">
-                    <span style="width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--success); box-shadow: 0 0 8px var(--success); display: inline-block;"></span>
-                    <span id="liveStatusText">LIVE MONITORING AKTIF</span>
-                </div>
-            </div>
-            <p style="color: var(--text-muted); font-size: var(--text-base); margin: 0;">
-                Pemantauan riwayat seluruh transaksi Create, Read, Update, dan Delete (CRUD) basis data aplikasi SAE secara realtime.
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Monitoring Database
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Riwayat transaksi CRUD basis data SAE secara realtime.
             </p>
+            <div id="liveIndicator" class="badge badge-success"
+                style="margin-top: 6px; gap: 6px;">
+                <span style="width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; display: inline-block;"></span>
+                <span id="liveStatusText">LIVE MONITORING AKTIF</span>
+            </div>
         </div>
-        <div class="dash-banner-actions" style="display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             <button type="button" class="btn btn-outline" id="btnToggleLive" onclick="toggleLiveMonitoring()"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md); font-size: var(--text-md); border-color: var(--success); color: var(--success);"
                 title="Jeda / Lanjutkan Live Monitoring" aria-label="Jeda atau Lanjutkan Live Monitoring">
@@ -395,7 +393,7 @@
                     @if ($isFiltered)
                         <a href="{{ $resetUrl }}" class="btn btn-outline btn-reset-filter"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md);"
-                            title="Reset Semua Filter" data-live-reset>
+                            title="Reset Semua Filter" aria-label="Reset Semua Filter" data-live-reset>
                             <i class="fas fa-undo"></i>
                         </a>
                     @endif
@@ -407,7 +405,7 @@
                         placeholder="Cari aktivitas, admin, IP, payload..."
                         value="{{ $q }}" autocomplete="off">
                     <button type="button" id="clearSearch" class="clear-search {{ $q ? 'visible' : '' }}"
-                        title="Hapus pencarian">
+                        title="Hapus pencarian" aria-label="Hapus pencarian">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -534,12 +532,12 @@
                             <td style="padding: var(--space-6) var(--space-8); text-align: right;"
                                 data-label="Aksi">
                                 <div class="table-actions" style="justify-content: flex-end; display: inline-flex; gap: var(--space-2);">
-                                    <button type="button" class="btn-icon" title="Lihat Rincian Transaksi"
+                                    <button type="button" class="btn-icon" title="Lihat Rincian Transaksi" aria-label="Lihat Rincian Transaksi"
                                         onclick="showDetail({{ $item->id }})">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                     @if ($canDelete)
-                                        <button type="button" class="btn-icon danger" title="Hapus Baris Log"
+                                        <button type="button" class="btn-icon danger" title="Hapus Baris Log" aria-label="Hapus Baris Log"
                                             onclick="deleteLog({{ $item->id }})">
                                             <i class="fas fa-trash-can"></i>
                                         </button>

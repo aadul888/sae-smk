@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Data — Tendik Aktif — SAE')
+@section('title', 'Tendik Aktif — SAE')
 @section('dash_title', 'Tendik Aktif')
 
 @section('content')
@@ -37,16 +37,16 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-id-badge text-primary me-2"></i> Manajemen Data — Tendik Aktif
+                Tendik Aktif
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Direktori Tenaga Kependidikan (TU, Laboran, Perpustakaan, Staf) bersumber dari tabel <strong>GTK</strong>
-                (Dapodik).
+                Direktori tenaga kependidikan dari data <strong>GTK</strong> Dapodik.
             </p>
         </div>
         <div class="dash-banner-actions">
-            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem);"
-                title="Tarik Data Dapodik">
+            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                        title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
         </div>
@@ -298,10 +298,14 @@
                                 </span>
                             </td>
                             <td style="padding: 12px 14px; font-size: var(--text-sm, 0.8125rem);" data-label="Tugas">
-                                <span class="badge badge-info"
-                                    style="font-size: var(--text-xs, 0.75rem); padding: 4px 8px; font-weight: 600; white-space: normal; line-height: 1.25; display: inline-block;">
-                                    {{ $tendik->jabatan_ptk ?: ($tendik->jenis_ptk ?: 'Tenaga Kependidikan') }}
-                                </span>
+                                <?php
+                                    $jabatanTendik = $tendik->jabatan_ptk ?: ($tendik->jenis_ptk ?: 'Tenaga Kependidikan');
+                                    $jabatanTendikShort = preg_replace('/\s+Sekolah\s*$/i', '', $jabatanTendik) ?: $jabatanTendik;
+                                ?>
+                        <span class="badge badge-info" title="{{ $jabatanTendik }}"
+                            style="font-weight: 600;">
+                            {{ $jabatanTendikShort }}
+                        </span>
                             </td>
                             <td style="padding: 12px 14px; font-size: var(--text-sm, 0.8125rem);" data-label="Status">
                                 <span

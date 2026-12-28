@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekap Presensi Peserta Didik — {{ $siswa->nama }} ({{ $range['label'] }})</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
 </head>
 
 <body data-auto-print>
@@ -18,7 +17,7 @@
             <i class="fas fa-arrow-left"></i> Kembali ke Riwayat
         </a>
         <button onclick="window.SAE_Print ? window.SAE_Print() : window.print()" class="btn-action btn-print">
-            <i class="fas fa-print"></i> Cetak Dokumen (Print / PDF)
+            <i class="fas fa-print"></i> Cetak Dokumen
         </button>
     </div>
 

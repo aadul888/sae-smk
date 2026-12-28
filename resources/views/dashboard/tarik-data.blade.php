@@ -8,10 +8,10 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-cloud-arrow-down text-primary me-2"></i> Tarik Data Dapodik
+                Tarik Data Dapodik
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Integrasi dan sinkronisasi data satuan pendidikan langsung dari server Dapodik Lokal via Feeder Agent.
+                Sinkronisasi data satuan pendidikan dari Dapodik lokal via Feeder Agent.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -86,9 +86,9 @@
                         style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); border: 1px solid rgba(16,185,129,0.3);"><i
                             class="fas fa-unlock me-1"></i> Siap Sinkron</span>
                 @else
-                    <span class="badge"
+                    <span class="badge" title="Wajib arsip data aktif sebelum sinkronisasi"
                         style="background: rgba(239,68,68,0.15); color: var(--danger, #ef4444); border: 1px solid rgba(239,68,68,0.3);"><i
-                            class="fas fa-lock me-1"></i> Terkunci (Wajib Arsip)</span>
+                            class="fas fa-lock"></i> Terkunci</span>
                 @endif
             </div>
 
@@ -99,9 +99,10 @@
                         <strong><i class="fas fa-triangle-exclamation me-1"></i> Proteksi Data Aktif:</strong>
                         Sinkronisasi ditolak sampai Anda mencadangkan data aktif semester ini.
                     </div>
-                    <a href="{{ route('dashboard.maintenance.index') }}" class="btn btn-primary btn-sm"
-                        style="white-space: nowrap; font-size: var(--text-sm, 0.8125rem); padding: 6px 14px;">
-                        <i class="fas fa-file-zipper me-1"></i> Unduh Arsip Sekarang
+                    <a href="{{ route('dashboard.maintenance.index') }}" class="btn btn-primary"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                        title="Unduh Arsip Sekarang" aria-label="Unduh Arsip Sekarang">
+                        <i class="fas fa-file-zipper"></i>
                     </a>
                 </div>
             @endif
@@ -185,10 +186,11 @@
                             Sumber unduhan: <b>github.com/aadul888/sae-feeder</b>
                         </div>
                     </div>
-                    <a href="{{ $feederDownload['url'] }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"
-                        style="white-space: nowrap; font-size: var(--text-sm, 0.8125rem); padding: 7px 14px;">
-                        <i class="fas fa-download me-1"></i> Klik Unduh SAE-Feeder
-                    </a>
+                    <a href="{{ $feederDownload['url'] }}" target="_blank" rel="noopener" class="btn btn-primary"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                    title="Unduh SAE-Feeder" aria-label="Unduh SAE-Feeder">
+                    <i class="fas fa-download"></i>
+                </a>
                 </div>
             </div>
 
@@ -198,11 +200,10 @@
                         style="width: 28px; height: 28px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
                         1</div>
                     <div>
-                        <div style="font-weight: 700; color: var(--text-color); margin-bottom: 2px;">Klik Unduh SAE-Feeder
+                        <div style="font-weight: 700; color: var(--text-color); margin-bottom: 2px;">Unduh SAE-Feeder
                         </div>
                         <div style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); line-height: 1.4;">
-                            Unduh SAE-Feeder dari repo <b>github.com/aadul888/sae-feeder</b> lewat tombol <b>Klik Unduh
-                                SAE-Feeder</b> di atas, lalu salin hasil unduhan ke komputer server yang terpasang Dapodik
+                            Unduh SAE-Feeder dari repo <b>github.com/aadul888/sae-feeder</b> lewat tombol unduh di atas, lalu salin hasil unduhan ke komputer server yang terpasang Dapodik
                             lokal.
                         </div>
                     </div>

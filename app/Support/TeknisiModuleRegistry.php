@@ -63,7 +63,7 @@ final class TeknisiModuleRegistry
     public static function all(): array
     {
         return [
-            'inspeksi-utilitas' => self::logSpec('inspeksi-utilitas', 'Inspeksi Utilitas & Instalasi', 'fas fa-bolt', 'var(--warning, #f59e0b)', 'Pemeriksaan panel listrik, genset, pompa, tandon, dan meteran air/listrik.', [
+            'inspeksi-utilitas' => self::logSpec('inspeksi-utilitas', 'Inspeksi Utilitas', 'fas fa-bolt', 'var(--warning, #f59e0b)', 'Panel listrik, genset, pompa, tandon, dan meteran.', [
                 'kategori' => [
                     'panel_listrik' => 'Panel & Instalasi Listrik',
                     'genset'        => 'Genset',
@@ -76,7 +76,7 @@ final class TeknisiModuleRegistry
                 'satuan' => true,
             ]),
 
-            'apar-k3' => self::logSpec('apar-k3', 'Inspeksi APAR & K3', 'fas fa-fire-extinguisher', 'var(--danger, #ef4444)', 'Pemeriksaan alat pemadam api ringan, jalur evakuasi, dan keselamatan kerja.', [
+            'apar-k3' => self::logSpec('apar-k3', 'Inspeksi APAR & K3', 'fas fa-fire-extinguisher', 'var(--danger, #ef4444)', 'APAR, jalur evakuasi, P3K, dan keselamatan kerja.', [
                 'kategori' => [
                     'apar'            => 'APAR (Alat Pemadam)',
                     'jalur_evakuasi'  => 'Jalur & Titik Evakuasi',
@@ -87,7 +87,7 @@ final class TeknisiModuleRegistry
                 ],
             ]),
 
-            'pest-control' => self::logSpec('pest-control', 'Pest Control & Fogging', 'fas fa-bug', 'var(--purple, #8b5cf6)', 'Kegiatan pengendalian hama, fogging DHF, dan kebersihan area rawan.', [
+            'pest-control' => self::logSpec('pest-control', 'Pest Control', 'fas fa-bug', 'var(--purple, #8b5cf6)', 'Pengendalian hama, fogging DHF, dan area rawan.', [
                 'kategori' => [
                     'fogging'        => 'Fogging / Pengasapan',
                     'rodentisida'    => 'Pengendalian Tikus',
@@ -97,7 +97,7 @@ final class TeknisiModuleRegistry
                 ],
             ]),
 
-            'higiene-kantin' => self::logSpec('higiene-kantin', 'Higiene Sanitasi Kantin', 'fas fa-utensils', 'var(--success, #10b981)', 'Pemeriksaan kebersihan kantin, kualitas air minum, dan penjamah makanan.', [
+            'higiene-kantin' => self::logSpec('higiene-kantin', 'Higiene Kantin', 'fas fa-utensils', 'var(--success, #10b981)', 'Kebersihan kantin, air minum, dan penjamah makanan.', [
                 'kategori' => [
                     'kebersihan_kantin' => 'Kebersihan Ruang Kantin',
                     'air_minum'         => 'Kualitas Air Minum',
@@ -107,7 +107,7 @@ final class TeknisiModuleRegistry
                 ],
             ]),
 
-            'pemakaian-bahan' => self::logSpec('pemakaian-bahan', 'Pemakaian Bahan Kebersihan', 'fas fa-spray-can-sparkles', 'var(--primary, #3b82f6)', 'Pencatatan pemakaian sabun, tissue, pewangi, dan bahan kebersihan lain per area.', [
+            'pemakaian-bahan' => self::logSpec('pemakaian-bahan', 'Pemakaian Bahan', 'fas fa-spray-can-sparkles', 'var(--primary, #3b82f6)', 'Sabun, tissue, pewangi, dan bahan kebersihan harian.', [
                 'kategori' => [
                     'sabun'         => 'Sabun & Sanitizer',
                     'tissue'        => 'Tissue & Tisu Basah',
@@ -125,8 +125,8 @@ final class TeknisiModuleRegistry
             'usulan-pengadaan' => [
                 'table'   => 'teknisi_usulan_pengadaan',
                 'nomor'   => ['nomor_usulan', 'UP'],
-                'title'   => 'Usulan Pengadaan Sarana Prasarana',
-                'desc'    => 'Usulan kebutuhan barang dari unit kerja beserta estimasi biaya dan status verifikasi.',
+                'title'   => 'Usulan Pengadaan',
+                'desc'    => 'Kebutuhan barang unit kerja, biaya, dan verifikasi.',
                 'grup'    => 'inspeksi',
                 'icon'    => 'fas fa-cart-plus',
                 'color'   => 'var(--primary, #3b82f6)',
@@ -161,7 +161,7 @@ final class TeknisiModuleRegistry
                 'table'   => 'teknisi_aset_mutasi',
                 'nomor'   => ['nomor', 'AM'],
                 'title'   => 'Mutasi Lokasi Aset',
-                'desc'    => 'Daftar aset dari Inventaris & Aset. Hanya dapat memindahkan aset antar ruang; riwayat perpindahan tercatat otomatis.',
+                'desc'    => 'Pindah aset antar ruang dan riwayat perpindahan.',
                 // Modul khusus: daftar diambil dari `sarpras_aset` (inventaris),
                 // hanya aksi pindah (update ruang_id) — tanpa tambah/impor/hapus.
                 'inventaris' => true,

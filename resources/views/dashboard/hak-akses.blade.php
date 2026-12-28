@@ -14,24 +14,23 @@
         <!-- Banner Header -->
         <div class="dash-banner">
             <div>
-                <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                    <i class="fas fa-shield-halved text-primary me-2"></i> Pengaturan Hak Akses &amp; Peran
+                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Hak Akses &amp; Peran
                 </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                    Kelola matriks hak akses modul, kemunculan menu pada sidebar, dan kontrol operasional CRUD untuk
-                    {{ $activeRole === 'tugas_tambahan' ? '' : 'peran' }}
+                <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                    Atur modul, menu sidebar, dan izin CRUD peran
                     <strong>{{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }}</strong>.
                 </p>
             </div>
             <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <button type="button" id="btnSyncModules" class="btn btn-primary"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Sinkronkan Modul Sistem &amp; Database">
+                    title="Sinkronkan Modul Sistem &amp; Database" aria-label="Sinkronkan Modul Sistem & Database">
                     <i class="fas fa-arrows-rotate"></i>
                 </button>
                 <button type="button" id="btnResetDefault" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: rgba(239, 68, 68, 0.4); color: var(--danger, #ef4444);"
-                    title="Reset Default Matrix Izin ({{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }})">
+                    title="Reset Default Matrix Izin ({{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }})" aria-label="Reset Default Matrix Izin">
                     <i class="fas fa-rotate-left"></i>
                 </button>
             </div>
@@ -105,7 +104,7 @@
                     <div class="live-search-wrap" style="height: 38px;">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="liveSearch" placeholder="Cari nama modul / fitur..." autocomplete="off">
-                        <button type="button" id="clearSearch" class="clear-search" title="Hapus pencarian">
+                        <button type="button" id="clearSearch" class="clear-search" title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -257,7 +256,7 @@
                                     @if (!$item['is_locked'])
                                         <button type="button" class="btn-icon btn-remove-module"
                                             data-key="{{ $item['key'] }}" data-name="{{ $item['label'] }}"
-                                            title="Hapus Modul {{ $item['label'] }} dari Peran {{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }}"
+                                            title="Hapus Modul {{ $item['label'] }} dari Peran {{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }}" aria-label="Hapus Modul {{ $item['label'] }} dari Peran {{ $roles[$activeRole]['name'] ?? ucfirst($activeRole) }}"
                                             style="background: rgba(239, 68, 68, 0.1); color: var(--danger, #ef4444); border: 1px solid rgba(239, 68, 68, 0.2); width: 32px; height: 32px; border-radius: var(--radius-md, 8px); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;">
                                             <i class="fas fa-trash-can" style="font-size: var(--text-sm, 0.8125rem);"></i>
                                         </button>

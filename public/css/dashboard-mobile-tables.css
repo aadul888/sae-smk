@@ -1,0 +1,722 @@
+/* ==========================================================================
+   SAE Dashboard CSS — tabel mobile geser horizontal, PIP, analisis
+   Dipecah dari dashboard.css agar tiap berkas <= 1.000 baris. Urutan muat
+   WAJIB dipertahankan: lihat resources/views/partials/dashboard-css.blade.php.
+   ========================================================================== */
+
+/* ==========================================================================
+   DATATABLE MOBILE - GESER HORIZONTAL (menggantikan mode kartu/dropdown)
+   Mode kartu ringkas (public/js/datatable-cards.js) sudah dihapus. Pada layar
+   kecil semua tabel data tetap berupa tabel: lebar mengikuti isi, teks satu
+   baris (tidak tumpang tindih), dan bisa digeser ke kanan/kiri.
+   Blok ini sengaja diletakkan paling akhir dengan specificity lebih tinggi
+   (prefix .dashboard-wrapper .dash-main .dash-body) agar menimpa aturan mode
+   kartu lama di dashboard.css/presensi.css/wali-kelas.css dan style halaman.
+   ========================================================================== */
+@media (max-width: 768px) {
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack > div[style*="overflow-x"] {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack table,
+    .dashboard-wrapper .dash-main .dash-body table.table-pd,
+    .dashboard-wrapper .dash-main .dash-body table.table-keahlian {
+        display: table !important;
+        width: auto !important;
+        min-width: 100% !important;
+        max-width: none !important;
+        border-collapse: collapse !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack thead,
+    .dashboard-wrapper .dash-main .dash-body .table-pd thead,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian thead {
+        display: table-header-group !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody {
+        display: table-row-group !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody tr:not(.d-none):not([hidden]):not([style*="display: none"]),
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody tr:not(.d-none):not([hidden]):not([style*="display: none"]),
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody tr:not(.d-none):not([hidden]):not([style*="display: none"]) {
+        display: table-row !important;
+        position: static !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody tr:hover,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody tr:hover,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody tr:hover {
+        background: var(--bg-hover) !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td:not(.d-none):not(.d-none-mobile):not(.cell-no):not(.cell-pd-no):not([colspan]):not(.cell-empty),
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td:not(.d-none):not(.d-none-mobile):not([colspan]):not(.cell-empty),
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td:not(.d-none):not(.d-none-mobile):not([colspan]):not(.cell-empty),
+    .dashboard-wrapper .dash-main .dash-body table.table tbody td:not(.d-none):not(.d-none-mobile):not(.cell-no):not(.cell-pd-no):not([colspan]):not(.cell-empty) {
+        display: table-cell !important;
+        position: static !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 12px 16px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        order: 0 !important;
+    }
+
+    /* Empty State Datatable di Mobile - Global Rata Tengah */
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[colspan],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[colspan],
+    .dashboard-wrapper .dash-main .dash-body table tbody td[colspan],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-empty,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-empty,
+    .dashboard-wrapper .dash-main .dash-body table tbody td.cell-empty,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody tr.empty-row td,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody tr.empty-row td,
+    .dashboard-wrapper .dash-main .dash-body table tbody tr.empty-row td {
+        /* Kembalikan ke sel tabel agar teks tidak terpecah per karakter
+           (sebelumnya tetap flex dari presensi.css / mode kartu lama).
+           colspan otomatis membentang penuh seperti mode desktop. */
+        display: table-cell !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        padding: 32px 16px !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[colspan] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[colspan] > *,
+    .dashboard-wrapper .dash-main .dash-body table tbody td[colspan] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-empty > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-empty > *,
+    .dashboard-wrapper .dash-main .dash-body table tbody td.cell-empty > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody tr.empty-row td > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody tr.empty-row td > *,
+    .dashboard-wrapper .dash-main .dash-body table tbody tr.empty-row td > * {
+        text-align: center !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        max-width: 100% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body table tbody td[colspan] i,
+    .dashboard-wrapper .dash-main .dash-body table tbody td.cell-empty i,
+    .dashboard-wrapper .dash-main .dash-body table tbody tr.empty-row td i,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[colspan] i,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-empty i,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody tr.empty-row td i {
+        display: inline-block !important;
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body table tbody td[colspan] div,
+    .dashboard-wrapper .dash-main .dash-body table tbody td.cell-empty div,
+    .dashboard-wrapper .dash-main .dash-body table tbody tr.empty-row td div,
+    .dashboard-wrapper .dash-main .dash-body table tbody td[colspan] p,
+    .dashboard-wrapper .dash-main .dash-body table tbody td.cell-empty p,
+    .dashboard-wrapper .dash-main .dash-body table tbody tr.empty-row td p {
+        text-align: center !important;
+        white-space: normal !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    /* Saat data kosong: pakai auto layout agar header seperti mode desktop
+       dan pesan empty state membentang penuh tanpa terpecah. Lebar tabel
+       mengikuti aturan dasar (min-width:100%, max-width:none) agar tetap
+       bisa digeser horizontal. */
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack:has(tbody td[colspan]) table,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack:has(tbody tr.empty-row) table,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack:has(tbody td.cell-empty) table,
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody td[colspan]),
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody tr.empty-row),
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody td.cell-empty) {
+        table-layout: auto !important;
+    }
+
+    /* Header saat data kosong: biarkan wrap agar tabel pas 100% tanpa
+       memotong teks header (dulu nowrap + ellipsis → "T_", "JAM_" terpotong). */
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody td[colspan]) thead th,
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody tr.empty-row) thead th,
+    .dashboard-wrapper .dash-main .dash-body table:has(tbody td.cell-empty) thead th {
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        text-overflow: clip !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td::before,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td::before,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td:not([colspan]):not(.cell-empty) > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td:not([colspan]):not(.cell-empty) > *,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td:not([colspan]):not(.cell-empty) > *,
+    .dashboard-wrapper .dash-main .dash-body table.table tbody td:not([colspan]):not(.cell-empty) > * {
+        max-width: none !important;
+        width: auto !important;
+        white-space: nowrap !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .dt-card-toggle {
+        display: none !important;
+    }
+}
+/* 5. Kolom Aksi Datatable: Rata Kanan, Sejajar Vertikal & Formasi Maksimal 3x2 */
+@media (max-width: 768px) {
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-aksi,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-pd-aksi,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-log-aksi,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-rfid-aksi,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-izin-aksi,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Aksi"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Aksi Presensi"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-pd-aksi {
+        text-align: right !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        min-width: 120px !important;
+        width: max-content !important;
+        padding: 10px 14px !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td:not([data-label="Mapel"]):not([data-label*="Mata Pelajaran"]):not([data-label*="Materi"]):not([data-label*="Uraian"]):not(.cell-align-left) .cell-col-right,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td:not([data-label="Mapel"]):not([data-label*="Mata Pelajaran"]):not([data-label*="Materi"]):not([data-label*="Uraian"]):not(.cell-align-left) .cell-col-right {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        max-width: none !important;
+        width: 100% !important;
+        white-space: nowrap !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .cell-col-left,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .cell-col-left,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Mapel"] .cell-col-right,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Mata Pelajaran"] .cell-col-right,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Materi"] .cell-col-right,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Uraian"] .cell-col-right {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        white-space: normal !important;
+    }
+
+    /* Formasi Tombol Kolom Aksi: Maksimal 3 Kolom x 2 Baris (Maksimal 3x2 bila ada 6 tombol) */
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .table-actions,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .table-actions,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td .table-actions,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td [class*="actions"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td [class*="actions"],
+    .dashboard-wrapper .dash-main .dash-body .table-actions.presensi-btn-group,
+    .dashboard-wrapper .dash-main .dash-body .cell-pd-aksi .table-actions,
+    .table-actions {
+        display: inline-grid !important;
+        grid-template-columns: repeat(3, auto) !important;
+        grid-auto-flow: row !important;
+        gap: 4px !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        justify-items: center !important;
+        width: max-content !important;
+        max-width: none !important;
+        margin-left: auto !important;
+    }
+
+    /* Dimensi Standar Tombol di Kolom Aksi */
+    .dashboard-wrapper .dash-main .dash-body .table-actions .btn-status-toggle,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-pd-aksi .btn-status-toggle,
+    .btn-status-toggle {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: var(--text-sm, 0.8125rem) !important;
+        font-weight: 700 !important;
+        border-radius: var(--radius-md, 8px) !important;
+        box-sizing: border-box !important;
+        flex: 0 0 32px !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-actions .btn-icon,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .table-actions .btn-icon,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .table-actions .btn-icon,
+    .table-actions .btn-icon {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        max-width: 32px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: var(--text-sm, 0.8125rem) !important;
+        border-radius: var(--radius-md, 8px) !important;
+        box-sizing: border-box !important;
+        flex: 0 0 32px !important;
+    }
+
+    /* Kolom Nama & Thumbnail Rapi Sebaris */
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td.cell-jurusan-main .jurusan-title-row,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .pd-title-row {
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td.cell-jurusan-main .jurusan-logo-thumb,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-pd-nama .pd-foto-thumb {
+        width: 38px !important;
+        height: 38px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td.cell-pd-nama,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Nama"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Nama GTK"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Nama Lengkap"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Peserta Didik"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Siswa"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Jurusan"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td.cell-pd-nama {
+        min-width: 220px !important;
+        width: max-content !important;
+        white-space: nowrap !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .pd-nama,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .pd-nama,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td .jurusan-nama,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .text-nama-siswa {
+        display: inline-block !important;
+        white-space: nowrap !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        font-weight: 700 !important;
+        font-size: var(--text-base, 0.875rem) !important;
+        color: var(--text-color) !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td,
+    .dashboard-wrapper .dash-main .dash-body .table-keahlian tbody td {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        -webkit-line-clamp: unset !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+    }
+
+    /* Pengecualian Khusus Kolom Teks / Mapel / Materi: Tetap Kompak, Wrap & Line-Clamp */
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Mapel"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label="Mapel"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Mata Pelajaran"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Mata Pelajaran"] {
+        max-width: 155px !important;
+        width: 155px !important;
+        min-width: 120px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Materi & Uraian"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label="Materi & Uraian"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Materi"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Materi"],
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Uraian"],
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Uraian"] {
+        max-width: 260px !important;
+        width: 260px !important;
+        min-width: 180px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Mapel"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label="Mapel"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Mata Pelajaran"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Mata Pelajaran"] > * {
+        max-width: 155px !important;
+        width: 100% !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        text-align: left !important;
+        align-items: flex-start !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label="Materi & Uraian"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label="Materi & Uraian"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Materi"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Materi"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td[data-label*="Uraian"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td[data-label*="Uraian"] > *,
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .cell-col-left,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .cell-col-left {
+        max-width: 260px !important;
+        width: 100% !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        text-align: left !important;
+        align-items: flex-start !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .text-clamp-1,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .text-clamp-1 {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 1 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: normal !important;
+    }
+
+    .dashboard-wrapper .dash-main .dash-body .table-responsive-stack tbody td .text-clamp-2,
+    .dashboard-wrapper .dash-main .dash-body .table-pd tbody td .text-clamp-2 {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: normal !important;
+    }
+}
+
+/* Utility clamp teks tabel agar compact dan tidak memanjang/melebar */
+.text-clamp-1 {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+.text-clamp-2 {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+.table-pd tbody td[data-label="Mapel"],
+.table-responsive-stack tbody td[data-label="Mapel"],
+.table-pd tbody td[data-label*="Mata Pelajaran"],
+.table-responsive-stack tbody td[data-label*="Mata Pelajaran"] {
+    max-width: 160px !important;
+    width: 160px !important;
+    white-space: normal !important;
+}
+
+.table-pd tbody td[data-label="Materi & Uraian"],
+.table-responsive-stack tbody td[data-label="Materi & Uraian"],
+.table-pd tbody td[data-label*="Materi"],
+.table-responsive-stack tbody td[data-label*="Materi"],
+.table-pd tbody td[data-label*="Uraian"],
+.table-responsive-stack tbody td[data-label*="Uraian"] {
+    max-width: 260px !important;
+    width: 260px !important;
+    white-space: normal !important;
+}
+
+
+/* ==========================================================================
+   PIP — Tab Verifikasi Laporan (warna khusus amber)
+   ========================================================================== */
+.pip-tab-verifikasi {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    border: 1px solid #d97706 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important;
+}
+
+.pip-tab-verifikasi:hover,
+.pip-tab-verifikasi.active {
+    background: linear-gradient(135deg, #d97706, #b45309) !important;
+    color: #fff !important;
+}
+
+.pip-tab-badge {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: #b45309;
+    font-size: var(--text-2xs, 0.6875rem);
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+/* ==========================================================================
+   PIP — Pratinjau bukti di dalam modal verifikasi laporan
+   ========================================================================== */
+.pip-verif-viewer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: var(--card-bg);
+    border-radius: var(--radius-xl, 16px);
+}
+
+.pip-verif-viewer[hidden] {
+    display: none !important;
+}
+
+.pip-verif-viewer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    font-size: var(--text-sm, 0.8125rem);
+}
+
+.pip-verif-viewer-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.pip-verif-viewer-body img {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: var(--radius-md, 8px);
+    border: 1px solid var(--border-color);
+}
+
+.pip-verif-viewer-body iframe {
+    width: 100%;
+    height: 70vh;
+    border: 0;
+    border-radius: var(--radius-md, 8px);
+    background: #fff;
+}
+/* ===== Analisis Pembelajaran: matriks guru x rombel ===== */
+.analisis-grid-wrap {
+    overflow: auto;
+    max-height: 72vh;
+    border-top: 1px solid var(--border-color);
+}
+
+.analisis-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: var(--text-xs);
+}
+
+.analisis-grid th,
+.analisis-grid td {
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    padding: 4px 6px;
+    background: var(--bg-card);
+}
+
+.analisis-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.analisis-grid thead tr:first-child th {
+    top: 0;
+}
+
+.analisis-grid thead tr:nth-child(2) th {
+    top: 32px;
+}
+
+.analisis-grid .ag-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 220px;
+    max-width: 260px;
+}
+
+.analisis-grid thead .ag-sticky {
+    z-index: 4;
+}
+
+.analisis-grid tfoot th {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--bg-card);
+    font-weight: 700;
+    /* Samakan tinggi baris total dengan baris input. */
+    height: 34px;
+    padding: 0 6px;
+    vertical-align: middle;
+}
+
+.analisis-grid tfoot .ag-sticky {
+    z-index: 4;
+}
+
+.analisis-grid input.ag-cell {
+    width: 48px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-color);
+    font-size: var(--text-xs);
+    text-align: center;
+}
+
+.analisis-grid input.ag-cell:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.analisis-grid input.ag-cell.over {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.analisis-grid .ag-total {
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+/* ===== Analisis Pembelajaran: stat cards 4 x 2 ===== */
+.analisis-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .analisis-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .analisis-stat-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Analisis Pembelajaran: struktur kurikulum ===== */
+.struktur-grid .ag-sticky {
+    min-width: 280px;
+    max-width: 340px;
+}
+
+.struktur-grid tr.sk-group td {
+    background: rgba(99, 102, 241, 0.08);
+    font-weight: 800;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.struktur-grid tr.sk-subtotal td,
+.struktur-grid tr.sk-subtotal th {
+    background: rgba(16, 185, 129, 0.08);
+    font-weight: 700;
+}
+
+.struktur-grid tr.sk-grand th {
+    background: rgba(99, 102, 241, 0.12);
+    font-weight: 800;
+}
+
+.struktur-grid th.sk-sem {
+    color: var(--text-muted);
+    min-width: 38px;
+}
+
+/* Umpan balik simpan + bantu baca baris saat mengisi cepat. */
+.analisis-grid input.ag-cell.is-saved {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: var(--success);
+}
+
+.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td {
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td.ag-sticky {
+    background: rgba(99, 102, 241, 0.08);
+}
+

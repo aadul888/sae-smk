@@ -7,19 +7,15 @@
     @include('dashboard.laboran.partials.header-actions')
     <div class="dash-content-inner">
         {{-- 1. Banner Header --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-9);">
-            <div style="display: flex; align-items: center; gap: var(--space-7);">
-                <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(14,165,233,0.12); color: var(--info, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); flex-shrink: 0;">
-                    <i class="fas fa-hand-holding"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
-                    <h2 style="font-size: var(--text-xl); font-weight: var(--font-extrabold); color: var(--text-color); margin: 0;">
-                        Peminjaman Alat Laboratorium
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Peminjaman Alat
                     </h2>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);">
-                        Sirkulasi peminjaman alat praktik khusus jurusan beserta pengembalian &amp; cek kondisi.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Peminjaman alat praktik, pengembalian, dan cek kondisi.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

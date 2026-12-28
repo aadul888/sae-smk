@@ -8,7 +8,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 2. Inisialisasi Filter & Live Search Log Aktivitas Administrator
     initAdminActivityDatatable();
+
+    // 3. Lipat grafik di ponsel (viewport <=768px)
+    initAdminChartsToggle();
 });
+
+/**
+ * Ponsel: lipat bagian grafik dashboard agar halaman tidak sepanjang ±5.000px.
+ * Status lipat hanya diatur CSS @media (max-width:768px); di desktop semua
+ * grafik tetap tampil dan tombolnya disembunyikan (.d-md-none).
+ */
+function initAdminChartsToggle() {
+    const section = document.getElementById('dashChartsSection');
+    if (!section) return;
+
+    const toggle = section.querySelector('.dash-charts-toggle');
+    if (!toggle) return;
+
+    const label = toggle.querySelector('.dash-charts-toggle-label');
+
+    const setOpen = (open) => {
+        section.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (label) {
+            label.textContent = open ? 'Tutup grafik' : 'Grafik';
+        }
+        if (open) {
+            // Canvas di dalam wadah display:none diinisialisasi berukuran 0.
+            // Setelah wadah terlihat, hitung ulang tiap chart (Chart.js v4).
+            // Sengaja tanpa requestAnimationFrame: tab latar belakang menunda
+            // rAF sehingga chart tetap 0 sampai tab dibuka.
+            const resizeCharts = () => {
+                if (typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+                    section.querySelectorAll('.dash-charts-body canvas').forEach((canvas) => {
+                        const chart = Chart.getChart(canvas);
+                        if (chart) chart.resize();
+                    });
+                }
+                window.dispatchEvent(new Event('resize'));
+            };
+
+            resizeCharts();
+            window.setTimeout(resizeCharts, 80);
+        }
+    };
+
+    toggle.addEventListener('click', () => setOpen(!section.classList.contains('is-open')));
+    setOpen(false);
+}
 
 /**
  * Visualisasi Interaktif Campuran (Garis, Lingkaran/Doughnut, Batang, Polar Area)

@@ -68,7 +68,7 @@
 
     <div class="no-print">
         <a href="{{ route('dashboard.perpustakaan.laporan.tahunan', ['ta' => $ta]) }}" class="btn-back"><i class="fas fa-arrow-left"></i> Kembali</a>
-        <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Cetak A3 (Print / PDF)</button>
+        <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Cetak A3</button>
     </div>
 
     <div class="sheet">

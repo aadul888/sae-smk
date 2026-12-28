@@ -16,15 +16,13 @@
                         : 'Selamat Malam,'));
     @endphp
     @php
-        $fotoUrl = $pd->foto_url ?? session('user.foto_url');
-        $fotoSize = $pd->foto_size ?? null;
         $isViewingAsSuperadmin = ($userRole ?? session('user.role')) === 'admin';
         $displayPdName = $pd->nama ?? ($userName ?? session('user.name', 'Peserta Didik'));
     @endphp
 
     @if ($isViewingAsSuperadmin)
         <!-- Banner Mode Superadmin: Pemantauan Dashboard Siswa -->
-        <div class="dash-banner"
+        <div class="dash-banner superadmin-banner"
             style="margin-bottom: 16px; padding: 12px 20px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: var(--radius-lg, 12px); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px; font-weight: 700;">
@@ -61,61 +59,36 @@
     @endif
 
     <!-- Welcome Banner -->
-    <div class="dash-banner"
-        style="background: linear-gradient(135deg, rgba(6,182,212,0.15) 0%, rgba(99,102,241,0.1) 100%); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;">
-            @if ($fotoUrl)
-                <!-- Pasfoto Peserta Didik (Tanpa Bingkai & Tanpa Latar Belakang) -->
-                <div class="dash-banner-foto"
-                    style="flex-shrink: 0; width: 88px; height: 118px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none;">
-                    <img src="{{ $fotoUrl }}" alt="{{ $displayPdName }}"
-                        style="max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; border-radius: var(--radius-lg, 12px); filter: drop-shadow(0 4px 12px rgba(0,0,0,0.18));"
-                        onerror="this.style.display='none'; this.parentElement.style.display='none';">
-                </div>
-            @endif
-
-            <div style="flex: 1; min-width: 0;">
-                <h2
-                    style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                    <span
-                        style="display: block; font-size: var(--text-base, 0.875rem); font-weight: 600; color: var(--text-muted); margin-bottom: 3px;">{{ $greeting }}</span>
-                    {{ $displayPdName }}! 🎓
-                </h2>
-                @php
-                    $currentNisn = $pd->nisn ?? session('user.nisn');
-                @endphp
-                <div
-                    style="display: flex; align-items: center; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 8px;">
-                    <button type="button" class="btn-copy-nisn" data-nisn="{{ $currentNisn }}"
-                        title="Nomor Induk Siswa Nasional (NISN) — Sentuh untuk salin"
-                        style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; background: rgba(6,182,212,0.12); border: 1px dashed rgba(6,182,212,0.45); border-radius: var(--radius-sm, 6px); color: #38bdf8; font-family: monospace; font-size: var(--text-base, 0.875rem); font-weight: 700; cursor: pointer; transition: all 0.2s ease;">
-                        <i class="fas fa-barcode"></i>
-                        <span class="nisn-text">{{ $currentNisn ?? '0071234567' }}</span>
-                        <i class="fas fa-copy" style="font-size: var(--text-xs, 0.75rem); opacity: 0.8;"></i>
+    <div class="dash-banner">
+        <div>
+            <span class="dash-banner-greeting">{{ $greeting }}</span>
+            @php
+                $currentNisn = $pd->nisn ?? session('user.nisn');
+                $kelasSiswa = session('user.kelas', $pd->nama_rombel ?? 'XII RPL 1');
+            @endphp
+            <h2 class="dash-banner-name">
+                {{ $displayPdName }}@if ($kelasSiswa)<span class="dash-banner-meta"> &bull; {{ $kelasSiswa }}</span>@endif
+            </h2>
+            <p class="dash-banner-desc">
+                Ringkasan presensi, nilai, dan info akademik Anda.
+            </p>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                @if ($currentNisn)
+                    <button type="button" class="btn-copy-nisn badge badge-info" data-nisn="{{ $currentNisn }}"
+                        title="NISN — klik untuk salin"
+                        style="cursor: pointer; font-family: var(--font-family-mono, monospace); border-style: dashed;">
+                        <span class="nisn-text">NISN {{ $currentNisn }}</span>
                     </button>
-                    @php $k = session('user.kelas', $pd->nama_rombel ?? 'XII RPL 1'); @endphp
-                    @if ($k)
-                        <span title="Rombongan Belajar / Kelas">
-                            <i class="fas fa-graduation-cap text-warning me-1"></i>
-                            <strong style="color: var(--text-color);">{{ $k }}</strong>
-                        </span>
-                    @endif
-                    <span title="Status Keaktifan Peserta Didik">
-                        <i class="fas fa-circle-check text-success me-1"></i>
-                        <strong class="text-success">Aktif</strong>
-                    </span>
-                </div>
-                <div
-                    style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--accent, #06b6d4);">
-                    <i class="fas fa-calendar-alt"></i> TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                </div>
+                @endif
+                <span class="badge badge-success">Aktif</span>
+                <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
             </div>
         </div>
         @if ($currentNisn)
             <div class="dash-banner-actions">
                 <button type="button" class="btn btn-outline" onclick="openKartuPelajarModal('{{ $currentNisn }}')"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #06b6d4); color: var(--accent, #06b6d4);"
-                    title="Lihat / Cetak Kartu Pelajar Digital">
+                    title="Lihat / Cetak Kartu Pelajar Digital" aria-label="Lihat / Cetak Kartu Pelajar Digital">
                     <i class="fas fa-id-card"></i>
                 </button>
             </div>
@@ -303,11 +276,6 @@
     <!-- Modal Pratinjau Kartu Pelajar Digital Layar Penuh (Tanpa Frame Luar & Bisa Digeser) -->
     @include('kartu-pelajar.modal-fullscreen')
 @endsection
-
-@push('styles')
-    <link rel="stylesheet"
-        href="{{ asset('css/kartu-pelajar.css') }}?v={{ filemtime(public_path('css/kartu-pelajar.css')) }}">
-@endpush
 
 @push('scripts')
     <script src="{{ asset('js/html2canvas.min.js') }}"></script>

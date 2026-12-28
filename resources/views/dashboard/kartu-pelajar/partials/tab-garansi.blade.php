@@ -8,7 +8,7 @@
                 </div>
                 <div>
                     <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Pengaturan Kuota &amp; Ketentuan Garansi Kartu Pelajar
+                        Kuota &amp; Garansi Kartu Pelajar
                     </h3>
                     <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
                         Tentukan jatah garansi gratis per siswa serta kebijakan teknis pergantian kartu fisik atau stiker.

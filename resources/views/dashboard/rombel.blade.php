@@ -1,33 +1,27 @@
 @extends('layouts.dashboard')
 
-@section('title',
-    ($currentType ?? 'reguler') === 'matpel'
-    ? 'Master Data — Rombel Matpel Pilihan — SAE'
-    : 'Master Data
-    — Rombel Kelas Reguler — SAE')
+@section('title', (($currentType ?? 'reguler') === 'matpel' ? 'Rombel Matpel Pilihan' : 'Rombel Kelas Reguler') . ' — SAE')
 @section('dash_title',
     ($currentType ?? 'reguler') === 'matpel'
-    ? 'Rombel Mata Pelajaran Pilihan'
-    : 'Rombel Kelas
-    Reguler')
+    ? 'Rombel Matpel Pilihan'
+    : 'Rombel Kelas Reguler')
 
 @section('content')
     <div class="dash-banner">
         <div>
             <h2>
-                <i
-                    class="fas {{ ($currentType ?? 'reguler') === 'matpel' ? 'fa-book-open' : 'fa-users-rectangle' }} text-primary me-2"></i>
-                Master Data — Rombel {{ ($currentType ?? 'reguler') === 'matpel' ? '(Matpel Pilihan)' : '(Kelas Reguler)' }}
+                Rombel {{ ($currentType ?? 'reguler') === 'matpel' ? 'Matpel Pilihan' : 'Kelas Reguler' }}
             </h2>
             <p>
                 {{ ($currentType ?? 'reguler') === 'matpel'
-                    ? 'Data rombongan belajar mata pelajaran pilihan disinkronkan otomatis dari tabel Rombongan Belajar (Dapodik).'
-                    : 'Data rombongan belajar kelas reguler disinkronkan otomatis dari tabel Rombongan Belajar (Dapodik).' }}
+                    ? 'Data rombongan belajar mata pelajaran pilihan dari Dapodik.'
+                    : 'Data rombongan belajar kelas reguler dari Dapodik.' }}
             </p>
         </div>
         <div class="dash-banner-actions">
-            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem);"
-                title="Tarik Data Dapodik">
+            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                        title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
         </div>

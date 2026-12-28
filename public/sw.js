@@ -1,12 +1,12 @@
 /* ==========================================================================
    SAE (Sistem Aplikasi Edukasi) — Progressive Web App Service Worker
-   Version: 1.5.0 - Full Offline / Self-Hosted Assets
+   Version: 1.6.0 - Full Offline / Self-Hosted Assets
    Scope: /
    PENTING: naikkan CACHE_NAME setiap deploy yang mengubah aset di
    PRECACHE_ASSETS. Tanpa itu perangkat lama tetap menyajikan berkas basi.
    ========================================================================== */
 
-const CACHE_NAME = "sae-pwa-v1.5.0";
+const CACHE_NAME = "sae-pwa-v1.9.1";
 const OFFLINE_URL = "/offline";
 
 // Aset inti yang di-precache saat instalasi service worker
@@ -15,9 +15,27 @@ const PRECACHE_ASSETS = [
     OFFLINE_URL,
     "/css/fonts.css",
     "/css/sae.css",
-    "/css/dashboard.css",
+    // Dashboard CSS dipecah dari dashboard.css (urutan = cascade, lihat
+    // resources/views/partials/dashboard-css.blade.php)
+    "/css/dashboard-shell.css",
+    "/css/dashboard-header.css",
+    "/css/dashboard-mobile-nav.css",
+    "/css/dashboard-datatable.css",
+    "/css/dashboard-mobile-responsive.css",
+    "/css/dashboard-responsive-profile.css",
+    "/css/dashboard-forms.css",
+    "/css/dashboard-tabs-modals.css",
+    "/css/dashboard-cards-actions.css",
+    "/css/dashboard-mobile-tables.css",
+    "/css/dashboard-mobile-hardening.css",
+    "/css/dashboard-minimal.css",
     "/css/presensi.css",
-    "/css/kartu-pelajar.css",
+    // Kartu pelajar CSS dipecah dari kartu-pelajar.css (urutan = cascade,
+    // lihat resources/views/partials/kartu-pelajar-css.blade.php)
+    "/css/kartu-pelajar-card.css",
+    "/css/kartu-pelajar-viewer.css",
+    "/css/kartu-pelajar-verifikasi.css",
+    "/css/kartu-pelajar-dashboard.css",
     "/css/formulir-public.css",
     "/fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2",
     "/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-ext.woff2",
@@ -26,6 +44,8 @@ const PRECACHE_ASSETS = [
     "/js/sae.js",
     "/js/pwa.js",
     "/js/dashboard.js",
+    "/js/mobile-ui.js",
+    "/js/table-scroll-hint.js",
     "/js/presensi-scan.js",
     "/vendor/jsqr/jsqr.min.js",
     "/vendor/fontawesome/css/all.min.css",

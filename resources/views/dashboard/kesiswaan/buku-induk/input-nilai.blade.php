@@ -5,21 +5,15 @@
 
 @section('content')
     {{-- 1. Header Banner --}}
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div
-                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(67,56,202,0.12); color: #4338ca; display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                <i class="fas fa-pen-to-square"></i>
-            </div>
-            <div>
+    <div class="dash-banner">
+        <div>
+                <div>
                 <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Input Nilai per Kelas
-                </h2>
+                        Input Nilai Kelas XII
+                    </h2>
                 <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    Isi nilai <strong>manual per kelas akhir (XII)</strong> atau impor berkas nilai kelas ini
-                    (siap menerima ekspor e-Rapor). Semester dapat dipilih mundur mulai 1 sampai 6.
-                </p>
+                        Nilai manual atau impor e-Rapor per kelas akhir.
+                    </p>
             </div>
         </div>
     </div>

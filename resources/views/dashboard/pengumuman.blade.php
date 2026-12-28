@@ -1,17 +1,17 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pengumuman, Broadcast & Berita — SAE')
-@section('dash_title', 'Pengumuman & Berita')
+@section('title', 'Pengumuman — SAE')
+@section('dash_title', 'Pengumuman')
 
 @section('content')
     <!-- Banner Header -->
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-bullhorn text-primary me-2"></i> Pengumuman, Broadcast &amp; Berita
+                Pengumuman
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                Kelola notifikasi internal, teks berjalan portal publik, dan publikasi warta berita sekolah secara terpusat.
+                Kelola pengumuman, broadcast, dan berita sekolah.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -364,7 +364,7 @@
                                             <span class="slider-toggle-crud" style="position: absolute; inset: 0; background-color: {{ $item->is_active ? 'var(--success, #10b981)' : '#64748b' }}; transition: .3s; border-radius: var(--radius-2xl);"></span>
                                         </label>
                                     @else
-                                        <span class="badge {{ $item->is_active ? 'badge-success' : 'badge-outline' }}">
+                                        <span class="badge {{ $item->is_active ? 'badge-success' : 'badge-neutral' }}">
                                             {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     @endif
@@ -485,7 +485,7 @@
                                             <span class="slider-toggle-crud" style="position: absolute; inset: 0; background-color: {{ $item->is_active ? 'var(--success, #10b981)' : '#64748b' }}; transition: .3s; border-radius: var(--radius-2xl);"></span>
                                         </label>
                                     @else
-                                        <span class="badge {{ $item->is_active ? 'badge-success' : 'badge-outline' }}">
+                                        <span class="badge {{ $item->is_active ? 'badge-success' : 'badge-neutral' }}">
                                             {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     @endif

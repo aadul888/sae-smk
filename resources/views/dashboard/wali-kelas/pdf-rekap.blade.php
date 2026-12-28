@@ -18,8 +18,7 @@
             Laporan Presensi — {{ $activeRombel->nama }}
         @endif
     </title>
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 </head>
 

@@ -7,20 +7,18 @@
     <!-- Banner Header -->
     <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-clipboard-list text-primary me-2"></i> Formulir &amp; Survei Digital
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Formulir &amp; Survei Digital
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                Buat kuesioner, angket rombel, pendaftaran ekskul, dan survei publik dengan integrasi otomatis data peserta
-                didik
-                &amp; guru SAE.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Buat kuesioner, angket, dan survei terintegrasi data SAE.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             @if ($canManage)
                 <a href="{{ route('dashboard.formulir.create') }}" class="btn btn-primary"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Buat Formulir Baru">
+                    title="Buat Formulir Baru" aria-label="Buat Formulir Baru">
                     <i class="fas fa-plus"></i>
                 </a>
             @endif
@@ -240,7 +238,7 @@
                         <!-- Tombol Aksi Tambahan untuk Admin / Guru -->
                         @if ($canManage)
                             <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
-                                <button type="button" class="btn-icon-soft" title="Salin Tautan Formulir"
+                                <button type="button" class="btn-icon-soft" title="Salin Tautan Formulir" aria-label="Salin Tautan Formulir"
                                     onclick="copyFormLink('{{ $f->public_url }}')">
                                     <i class="fas fa-link"></i>
                                 </button>
@@ -257,7 +255,7 @@
                                     style="margin: 0; display: inline-flex;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-icon-soft danger" title="Hapus Formulir">
+                                    <button type="submit" class="btn-icon-soft danger" title="Hapus Formulir" aria-label="Hapus Formulir">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>

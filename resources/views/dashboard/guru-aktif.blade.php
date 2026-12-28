@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Data — Guru Aktif — SAE')
+@section('title', 'Guru Aktif — SAE')
 @section('dash_title', 'Guru & Tendik Aktif')
 
 @section('content')
@@ -37,15 +37,16 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-chalkboard-user text-primary me-2"></i> Manajemen Data — Guru Aktif
+                Guru Aktif
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Direktori Guru &amp; Tenaga Pendidik aktif bersumber dari tabel <strong>GTK</strong> (Dapodik).
+                Direktori guru aktif dari data <strong>GTK</strong> Dapodik.
             </p>
         </div>
         <div class="dash-banner-actions">
-            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem);"
-                title="Tarik Data Dapodik">
+            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                        title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
         </div>

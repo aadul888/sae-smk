@@ -7,33 +7,32 @@
     <!-- 1. Header Banner & Action Buttons -->
     <div class="dash-banner">
         <div>
-            <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
+            <nav aria-label="Breadcrumb" style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-bottom: 4px;">
                 <a href="{{ route('dashboard.formulir.index') }}"
                     style="color: var(--primary); text-decoration: none;">Formulir &amp; Survei</a>
-                <i class="fas fa-chevron-right mx-1" style="font-size: var(--text-xs, 0.75rem);"></i> Rekap Tanggapan
-            </div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-inbox text-primary me-2"></i> {{ $formulir->judul }}
+                &rsaquo; Rekap Tanggapan
+            </nav>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Rekap Tanggapan
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                Total <strong>{{ $totalRespon }} tanggapan</strong> terekam. Unduh data langsung ke format
-                spreadsheet Excel (.xlsx).
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ \Illuminate\Support\Str::limit($formulir->judul, 50) }} &bull; {{ $totalRespon }} tanggapan terekam.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.formulir.export-excel', $formulir->id) }}" class="btn btn-primary"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Ekspor Respons ke Excel (.xlsx)">
+                title="Ekspor Respons ke Excel (.xlsx)" aria-label="Ekspor Respons ke Excel">
                 <i class="fas fa-file-excel"></i>
             </a>
             <a href="{{ $formulir->public_url }}" target="_blank" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Buka Formulir Publik">
+                title="Buka Formulir Publik" aria-label="Buka Formulir Publik">
                 <i class="fas fa-external-link-alt text-primary"></i>
             </a>
             <a href="{{ route('dashboard.formulir.index') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Kembali ke Daftar Formulir">
+                title="Kembali ke Daftar Formulir" aria-label="Kembali ke Daftar Formulir">
                 <i class="fas fa-arrow-left"></i>
             </a>
         </div>
@@ -180,7 +179,7 @@
                         placeholder="Cari nama responden atau jawaban..." value="{{ request('q') }}"
                         autocomplete="off">
                     <button type="button" id="clearSearch"
-                        class="clear-search {{ !empty(request('q')) ? 'visible' : '' }}" title="Hapus pencarian">
+                        class="clear-search {{ !empty(request('q')) ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -274,7 +273,7 @@
                             </td>
                             <td style="padding: 14px 18px; text-align: right;" data-label="Aksi">
                                 <div class="table-actions" style="display: flex; gap: 5px; justify-content: flex-end;">
-                                    <button type="button" class="btn-icon" title="Lihat Detail"
+                                    <button type="button" class="btn-icon" title="Lihat Detail" aria-label="Lihat Detail"
                                         onclick='openDetailModal(@json($r), @json($formulir->skema ?? []))'>
                                         <i class="fas fa-eye"></i>
                                     </button>
@@ -285,7 +284,7 @@
                                         style="margin: 0;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-icon text-danger" title="Hapus Tanggapan">
+                                        <button type="submit" class="btn-icon text-danger" title="Hapus Tanggapan" aria-label="Hapus Tanggapan">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
@@ -329,7 +328,7 @@
                         <span id="modalMeta" style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">-</span>
                     </div>
                     <button type="button" onclick="closeDetail()" class="btn-theme-toggle"
-                        style="width: 32px; height: 32px;" title="Tutup">
+                        style="width: 32px; height: 32px;" title="Tutup" aria-label="Tutup">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>

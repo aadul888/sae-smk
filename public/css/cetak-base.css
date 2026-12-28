@@ -1,0 +1,428 @@
+/**
+ * SAE — Master Print & Cetak Stylesheet
+ * Terpusat untuk seluruh dokumen cetak (A4 Portrait, Landscape, Slip, SKL, SPT, dsb.)
+ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #f1f5f9;
+    color: #111827;
+    font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+    padding: 20px;
+    font-size: 11pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+/* ==========================================================================
+   Master Floating Action Toolbar (Non-Printable, Anti-Overlap, Sleek Pill)
+   ========================================================================== */
+.no-print-bar,
+.print-toolbar,
+.print-control-bar,
+.action-toolbar {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+    position: fixed !important;
+    top: 14px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 95vw !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    color: #ffffff !important;
+    padding: 8px 18px !important;
+    border-radius: var(--radius-pill, 999px) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+    z-index: 999999 !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    flex-wrap: wrap !important;
+}
+
+.no-print-bar a,
+.no-print-bar button,
+.print-toolbar a,
+.print-toolbar button,
+.btn-action,
+.btn-print,
+.btn-back {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 7px 16px !important;
+    font-size: var(--text-sm, 0.8125rem) !important;
+    font-weight: 700 !important;
+    border-radius: var(--radius-2xl, 20px) !important;
+    border: none !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    transition: all 0.18s ease !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+}
+
+.btn-print,
+.btn-action.btn-print,
+.btn-primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4) !important;
+}
+.btn-print:hover,
+.btn-action.btn-print:hover,
+.btn-primary:hover {
+    background: #1d4ed8 !important;
+    transform: translateY(-1px) !important;
+}
+
+.btn-back,
+.btn-action.btn-back,
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.btn-back:hover,
+.btn-action.btn-back:hover,
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Orientation Switcher Pill (Portrait / Landscape) */
+.orientation-switch {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--radius-2xl, 20px) !important;
+    padding: 2px !important;
+    gap: 3px !important;
+}
+
+.btn-orientasi {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 5px 12px !important;
+    font-size: var(--text-sm, 0.8125rem) !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+    border-radius: var(--radius-2xl, 20px) !important;
+    text-decoration: none !important;
+    transition: all 0.15s ease !important;
+}
+.btn-orientasi:hover {
+    color: #ffffff !important;
+}
+.btn-orientasi.active {
+    background: #3b82f6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Dropdown filter selector inside toolbar (e.g. Guru / Rombel filter) */
+.no-print-bar select.select-cetak,
+.select-cetak {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: var(--radius-2xl, 20px) !important;
+    padding: 6px 14px !important;
+    font-size: var(--text-sm, 0.8125rem) !important;
+    font-weight: 600 !important;
+    outline: none !important;
+    cursor: pointer !important;
+    max-width: 260px !important;
+}
+
+.no-print-bar select.select-cetak option,
+.select-cetak option {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+}
+
+/* Bar alat cetak di layar sempit: rapat, boleh membungkus, tidak keluar viewport. */
+@media (max-width: 640px) {
+    .no-print-bar,
+    .print-toolbar,
+    .print-control-bar,
+    .action-toolbar {
+        max-width: calc(100vw - 16px) !important;
+        gap: 6px !important;
+        padding: 6px 10px !important;
+        border-radius: var(--radius-xl, 16px) !important;
+    }
+
+    .no-print-bar a,
+    .no-print-bar button,
+    .print-toolbar a,
+    .print-toolbar button,
+    .btn-action,
+    .btn-print,
+    .btn-back {
+        padding: 6px 10px !important;
+        font-size: var(--text-xs, 0.75rem) !important;
+    }
+
+    .no-print-bar select.select-cetak,
+    .no-print-bar .select-cetak {
+        max-width: 42vw !important;
+        padding: 5px 8px !important;
+    }
+
+    .doc-toolbar-label {
+        display: none;
+    }
+}
+
+/* Screen Margins so document never gets covered by toolbar */
+.cetak-page,
+.print-page,
+.paper,
+.sheet,
+.guru-page,
+.rombel-page,
+.slip-page {
+    margin-top: 56px !important;
+}
+
+.cetak-page.landscape,
+.print-page.landscape,
+.paper.landscape,
+.sheet.a4-landscape {
+    max-width: 1120px !important;
+    min-height: 210mm !important;
+}
+
+/* Page Containers */
+.cetak-page, .paper, .sheet {
+    background: #fff;
+    margin: 0 auto 28px auto;
+    padding: 1.5cm;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-md, 8px);
+    position: relative;
+    overflow: hidden;
+    max-width: 850px;
+    min-height: 297mm;
+    font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+}
+
+.cetak-page.landscape, .paper.landscape {
+    max-width: 1120px;
+    min-height: 210mm;
+}
+
+/* Watermark SAE — Disembunyikan agar dokumen resmi sekolah bersih dan tidak terhalang */
+.watermark-sae,
+.watermark {
+    display: none !important;
+}
+
+/* ==========================================================================
+   Master Kop Surat Resmi Sekolah (1 Garis Bawah, Lebar Penuh, Tinggi Fleksibel)
+   ========================================================================== */
+.kop-container,
+.kop-surat {
+    width: 100% !important;
+    text-align: center !important;
+    border: none !important;
+    border-bottom: 2px solid #000000 !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 18px !important;
+    position: relative !important;
+    z-index: 1 !important;
+    box-sizing: border-box !important;
+}
+
+.kop-double-line {
+    border-bottom: 2px solid #000000 !important;
+}
+
+.kop-image,
+.kop-container img,
+.kop-surat img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important; height: auto !important;
+    display: block !important;
+    object-fit: contain !important;
+    border: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+}
+
+.kop-fallback {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    text-align: center !important;
+    border: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.kop-logo {
+    width: 68px !important;
+    height: 68px !important;
+    object-fit: contain !important;
+    flex-shrink: 0 !important;
+    border: none !important;
+    position: static !important;
+}
+
+.kop-text-wrap,
+.kop-text,
+.doc-header-text {
+    flex: 1 !important;
+    text-align: center !important;
+}
+
+.kop-title,
+.kop-text h2,
+.kop-text h3,
+.kop-fallback h1,
+.kop-fallback h2 {
+    font-size: 13.5pt !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    line-height: 1.25 !important;
+    color: #111827 !important;
+    margin: 0 !important;
+}
+
+.kop-subtitle,
+.kop-text p,
+.kop-fallback p {
+    font-size: 9pt !important;
+    color: #374151 !important;
+    margin-top: 4px !important;
+    line-height: 1.35 !important;
+}
+
+/* Pastikan hanya ada 1 garis pemisah di bawah Kop Surat, cegah garis ganda */
+.cetak-page .doc-header,
+.kop-container + .doc-header,
+.kop-surat + .doc-header,
+.kop-container ~ .doc-header,
+.kop-surat ~ .doc-header {
+    border: none !important;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+}
+
+.doc-title-main {
+    font-size: 13pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin: 16px 0 4px 0;
+    text-align: center;
+    text-decoration: underline;
+}
+
+.doc-nomor-surat {
+    font-size: 10pt;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+/* Tabel Data Cetak */
+.table-cetak, .table-data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+}
+
+.table-cetak th, .table-cetak td,
+.table-data th, .table-data td {
+    border: 1px solid #1f2937;
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.table-cetak th, .table-data th {
+    background-color: #f3f4f6 !important;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Tanda Tangan (Signature) */
+.signature-container, .ttd-container {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.sig-box, .ttd-box {
+    text-align: center;
+    min-width: 220px;
+    font-size: 10pt;
+}
+
+.sig-space, .ttd-space {
+    height: 60px;
+}
+
+.sig-name, .ttd-name {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.sig-nip, .ttd-nip {
+    font-size: 9pt;
+    color: #374151;
+}
+
+/* Media Print Rules */
+@media print {
+    
+
+    body {
+        background: none !important;
+        padding: 0 !important;
+    }
+
+    .no-print, .no-print-bar, .action-toolbar {
+        display: none !important;
+    }
+
+    .cetak-page, .paper, .sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .page-break {
+        page-break-after: always;
+        break-after: always;
+    }
+}
+

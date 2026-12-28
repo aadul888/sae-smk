@@ -6,38 +6,37 @@
     <!-- 1. Header Banner Baku SAE -->
     <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-id-card-alt text-primary me-2"></i> Administrasi Kepegawaian GTK
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Administrasi Kepegawaian
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                Pengelolaan arsip berkas pegawai guru &amp; tendik, kenaikan gaji berkala (KGB), serta permohonan cuti dan
-                izin resmi.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Arsip pegawai, KGB, serta cuti dan izin resmi.
             </p>
         </div>
 
         <div class="dash-banner-actions">
             <a href="{{ route('dashboard.tendik', ['bidang' => 'kepegawaian']) }}" class="btn btn-outline"
-                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                title="Dashboard Ringkasan Kepegawaian">
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                title="Dashboard Ringkasan Kepegawaian" aria-label="Dashboard Ringkasan Kepegawaian">
                 <i class="fas fa-gauge-high text-primary"></i>
             </a>
 
             @if ($tab === 'pegawai' || $tab === 'berkas' || $tab === 'guru' || $tab === 'tendik')
                 <button type="button" class="btn btn-primary" id="btnOpenModalUploadBerkas"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Unggah Berkas Digital GTK">
+                    title="Unggah Berkas Digital GTK" aria-label="Unggah Berkas Digital GTK">
                     <i class="fas fa-upload"></i>
                 </button>
             @elseif($tab === 'kgb')
                 <button type="button" class="btn btn-primary" id="btnOpenModalKgb"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Catat Usulan KGB Baru">
+                    title="Catat Usulan KGB Baru" aria-label="Catat Usulan KGB Baru">
                     <i class="fas fa-plus"></i>
                 </button>
             @elseif($tab === 'cuti')
                 <button type="button" class="btn btn-primary" id="btnOpenModalCuti"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Buat Pengajuan Cuti / Izin">
+                    title="Buat Pengajuan Cuti / Izin" aria-label="Buat Pengajuan Cuti / Izin">
                     <i class="fas fa-plus"></i>
                 </button>
             @endif
@@ -217,7 +216,7 @@
                         placeholder="{{ $tab === 'kgb' ? 'Cari nama GTK / NIP / nomor SK...' : ($tab === 'cuti' ? 'Cari nama GTK / keperluan...' : 'Cari nama / NIP / NUPTK / NIK...') }}"
                         value="{{ $search ?? '' }}" autocomplete="off">
                     <button type="button" id="clearSearch" class="clear-search {{ !empty($search) ? 'visible' : '' }}"
-                        title="Hapus pencarian">
+                        title="Hapus pencarian" aria-label="Hapus pencarian">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -435,7 +434,7 @@
                                                         <input type="hidden" name="tab_redirect" value="berkas">
                                                         <button type="submit"
                                                             style="background: none; border: none; color: var(--danger, #ef4444); cursor: pointer; padding: 0 2px; font-size: var(--text-base, 0.875rem);"
-                                                            title="Hapus berkas">&times;</button>
+                                                            title="Hapus berkas" aria-label="Hapus berkas">&times;</button>
                                                     </form>
                                                 </span>
                                             @endforeach

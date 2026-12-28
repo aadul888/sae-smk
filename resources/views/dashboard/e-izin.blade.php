@@ -6,21 +6,15 @@
 @section('content')
 <div class="content-wrapper">
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4, 16px); flex-wrap: wrap; margin-bottom: var(--space-5, 20px);">
-        <div style="display: flex; align-items: center; gap: var(--space-4, 14px);">
-            <div style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(59,130,246,0.12); color: var(--primary, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas fa-file-signature"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    e-Izin Keluar-Masuk &amp; Pulang Siswa
-                </h2>
-                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    Alur persetujuan terpadu administrasi izin KBM: Siswa &rarr; Wali Kelas &rarr; Guru Piket &rarr; Security Gerbang.
-                </div>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                e-Izin Siswa
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Alur izin KBM: Siswa &rarr; Wali Kelas &rarr; Guru Piket &rarr; Security.
+            </p>
         </div>
-
         <div class="dash-banner-actions" style="display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap;">
             <a href="{{ route('kiosk.e-izin') }}" target="_blank" class="btn btn-outline"
                 style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); padding: 0;"
@@ -238,7 +232,7 @@
                         <input type="text" name="search" id="searchEIzin" value="{{ $search }}"
                             placeholder="Cari tiket, siswa, NISN, alasan..." autocomplete="off">
                         <button type="button" id="clearSearch"
-                            class="clear-search {{ !empty($search) ? 'visible' : '' }}" title="Hapus pencarian">
+                            class="clear-search {{ !empty($search) ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -635,7 +629,7 @@
                 </button>
                 <button type="submit" class="btn btn-primary" id="btnSubmitEIzin"
                     style="height: 38px; border-radius: var(--radius-md, 8px); font-size: var(--text-sm, 0.875rem);">
-                    <i class="fas fa-paper-plane"></i> Kirim Pengajuan
+                    Kirim Pengajuan
                 </button>
             </div>
         </form>

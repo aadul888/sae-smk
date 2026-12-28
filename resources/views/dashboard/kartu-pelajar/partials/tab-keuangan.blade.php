@@ -3,21 +3,22 @@
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
                 <h3 style="margin: 0; font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color);">
-                    Arus Kas &amp; Pembukuan Operasional Kartu Pelajar
+                    Arus Kas
                 </h3>
                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    Monitoring uang masuk pembayaran siswa, pencatatan belanja alat &amp; bahan cetak, serta analisa saldo
-                    kas.
+                    Pemasukan, belanja, dan saldo kas kartu pelajar.
                 </div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary" onclick="openTambahPengeluaran()"
-                    style="padding: 8px 16px; border-radius: var(--radius-md, 8px); font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-plus-circle"></i> Catat Pengeluaran
+                    style="width: 38px; height: 38px; padding: 0; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; justify-content: center;"
+                    title="Catat Pengeluaran" aria-label="Catat Pengeluaran">
+                    <i class="fas fa-plus-circle"></i>
                 </button>
                 <a href="{{ route('dashboard.kartu-pelajar.cetak-keuangan') }}" target="_blank" class="btn btn-outline"
-                    style="padding: 8px 16px; border-radius: var(--radius-md, 8px); font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-color: var(--primary); color: var(--primary);">
-                    <i class="fas fa-print"></i> Cetak Laporan Keuangan
+                    style="width: 38px; height: 38px; padding: 0; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; justify-content: center; border-color: var(--primary); color: var(--primary);"
+                    title="Cetak Laporan Keuangan" aria-label="Cetak Laporan Keuangan">
+                    <i class="fas fa-print"></i>
                 </a>
             </div>
         </div>
@@ -25,18 +26,25 @@
         <!-- Payload Data Chart Keuangan -->
         <div id="kartuPelajarChartPayload" style="display: none;" data-chart='@json($chartKeuangan)'></div>
 
-        <!-- 2 Visual Charts Interaktif -->
-        <div
-            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 24px;">
+        <!-- 2 Visual Charts Interaktif (dilipat di ponsel agar halaman ringkas) -->
+        <div id="kpChartsSection" style="margin-bottom: 24px;">
+            <button type="button" class="btn btn-outline kp-charts-toggle d-md-none" aria-expanded="false"
+                aria-controls="kpChartsBody">
+                <i class="fas fa-chart-column"></i>
+                <span class="kp-charts-toggle-label">Grafik keuangan</span>
+            </button>
+            <div id="kpChartsBody" class="kp-charts-body">
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
             <!-- Chart 1: Arus Kas 6 Bulan Terakhir -->
             <div class="card" style="padding: 20px;">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <h4
                         style="margin: 0; font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-chart-column text-primary"></i> Tren Arus Kas 6 Bulan Terakhir
+                        <i class="fas fa-chart-column text-primary"></i> Tren Arus Kas
                     </h4>
-                    <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);">Pemasukan vs Pengeluaran</span>
+                    <span class="badge badge-info" style="font-size: var(--text-xs, 0.75rem);">Pemasukan vs Pengeluaran</span>
                 </div>
                 <div style="position: relative; height: 260px;">
                     <canvas id="chartArusKasBar"></canvas>
@@ -49,13 +57,15 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <h4
                         style="margin: 0; font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-chart-pie text-warning"></i> Alokasi Pengeluaran per Kategori
+                        <i class="fas fa-chart-pie text-warning"></i> Alokasi Pengeluaran
                     </h4>
-                    <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);">Distribusi Biaya</span>
+                    <span class="badge badge-warning" style="font-size: var(--text-xs, 0.75rem);">Distribusi Biaya</span>
                 </div>
                 <div
                     style="position: relative; height: 260px; display: flex; align-items: center; justify-content: center;">
                     <canvas id="chartKategoriDoughnut"></canvas>
+                </div>
+            </div>
                 </div>
             </div>
         </div>
@@ -69,17 +79,16 @@
                     <div>
                         <h4
                             style="margin: 0; font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-money-check-dollar text-success"></i> Penerimaan Pembayaran Siswa (Uang Masuk)
+                            <i class="fas fa-money-check-dollar text-success"></i> Penerimaan Pembayaran
                         </h4>
                         <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                            Daftar riwayat pembayaran kartu pelajar lunas dari peserta didik.
+                            Riwayat pembayaran lunas peserta didik.
                         </div>
                     </div>
                     <span class="badge badge-success" style="font-size: var(--text-xs, 0.75rem); padding: 5px 12px; font-weight: 700;">
                         <i class="fas fa-circle-check me-1"></i>
-                        {{ number_format($pemasukanList ? $pemasukanList->total() : ($recentPemasukan ? $recentPemasukan->count() : 0), 0, ',', '.') }}
-                        Pembayaran Lunas
-                    </span>
+                        {{ number_format($pemasukanList ? $pemasukanList->total() : ($recentPemasukan ? $recentPemasukan->count() : 0), 0, ',', '.') }} Lunas
+                        </span>
                 </div>
 
                 <!-- Datatable Toolbar Pembayaran: Entries, Filter Rombel & Live Search -->
@@ -193,7 +202,7 @@
                                             </div>
                                         </td>
                                         <td style="padding: 12px 14px;">
-                                            <span class="badge badge-outline"
+                                            <span class="badge badge-info"
                                                 style="font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">
                                                 {{ $rp->nama_rombel ?: '-' }}
                                             </span>
@@ -203,7 +212,7 @@
                                             {{ $rp->tanggal_bayar ? \Carbon\Carbon::parse($rp->tanggal_bayar)->translatedFormat('d M Y') : '-' }}
                                         </td>
                                         <td style="padding: 12px 14px;">
-                                            <span class="badge badge-outline"
+                                            <span class="badge badge-neutral"
                                                 style="font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">
                                                 {{ strtoupper($rp->metode_pembayaran ?: 'Tunai') }}
                                             </span>
@@ -268,17 +277,17 @@
                             <i class="fas fa-receipt text-danger"></i> Catatan Belanja Bahan &amp; Alat
                         </h4>
                         <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                            Pencatatan pengadaan bahan PVC, ribbon tinta, stiker, dan logistik cetak kartu pelajar.
+                            Pengadaan bahan PVC, ribbon, stiker, dan logistik cetak.
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 5px 12px;">
-                            {{ number_format($pengeluaranList ? $pengeluaranList->total() : 0, 0, ',', '.') }} Catatan
-                            Pengadaan
+                        <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 5px 12px;">
+                            {{ number_format($pengeluaranList ? $pengeluaranList->total() : 0, 0, ',', '.') }} Pengadaan
                         </span>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="openTambahPengeluaran()"
-                            style="font-size: var(--text-sm, 0.8125rem); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;">
-                            <i class="fas fa-plus-circle"></i> Catat Pengeluaran
+                        <button type="button" class="btn btn-primary" onclick="openTambahPengeluaran()"
+                            style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                            title="Catat Pengeluaran" aria-label="Catat Pengeluaran">
+                            <i class="fas fa-plus-circle"></i>
                         </button>
                     </div>
                 </div>
@@ -385,10 +394,13 @@
                                             @endif
                                         </td>
                                         <td data-label="Kategori" style="padding: 12px 14px;">
-                                            <span class="badge badge-outline"
-                                                style="font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">
-                                                {{ $kategoriList[$p->kategori] ?? ucfirst($p->kategori) }}
-                                            </span>
+                                            @php
+                                $katLabel = $kategoriList[$p->kategori] ?? ucfirst($p->kategori);
+                                $katShort = $p->kategori === 'bahan_pvc' ? 'Kartu PVC / RFID' : $katLabel;
+                            @endphp
+                            <span class="badge badge-neutral" title="{{ $katLabel }}">
+                                {{ $katShort }}
+                            </span>
                                         </td>
                                         <td data-label="Tanggal"
                                             style="padding: 12px 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); white-space: nowrap;">

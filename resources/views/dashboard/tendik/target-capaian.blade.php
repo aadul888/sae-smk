@@ -5,35 +5,27 @@
 
 @section('content')
     <!-- 1. Header Banner Baku SAE -->
-    <div class="dash-banner" style="margin-bottom: 16px;">
-        <div style="flex: 1; min-width: 260px;">
-            <h2
-                style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px; line-height: 1.25;">
-                <i class="fas fa-bullseye text-primary me-2"></i> Target &amp; Capaian Kinerja Tendik
-                <span class="badge badge-primary"
-                    style="font-size: var(--text-xs, 0.75rem); padding: 4px 10px; margin-left: 8px; vertical-align: middle; border-radius: var(--radius-sm, 6px);">
-                    <i class="fas fa-briefcase me-1"></i>{{ $bidangLabels[$currentBidang] ?? ucfirst($currentBidang) }}
-                </span>
-            </h2>
-            <div
-                style="display: flex; gap: 14px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 6px;">
-                <span title="Periode Aktif"><i class="fas fa-calendar-check text-primary me-1"></i>
-                    <strong>{{ $range['label'] }}</strong></span>
-                <span title="Hari Efektif"><i class="fas fa-business-time text-warning me-1"></i>
-                    <strong>{{ $hariEfektif }} Hari Kerja</strong></span>
-                <span title="Total Staf"><i class="fas fa-users text-info me-1"></i> <strong>{{ $totalTendik }} Staf
-                        Tendik</strong></span>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">{{ $bidangLabels[$currentBidang] ?? ucfirst($currentBidang) }}</span>
+                <span class="badge badge-outline">{{ $range['label'] }}</span>
             </div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                Target &amp; Capaian
+            </h2>
             <p style="margin: 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                Indikator sasaran kerja dan monitoring capaian target operasional khusus bidang
-                {{ $bidangLabels[$currentBidang] ?? ucfirst($currentBidang) }}.
+                Sasaran kerja dan monitoring capaian bidang.
             </p>
+            <div style="margin-top: 6px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ $hariEfektif }} hari kerja &bull; {{ $totalTendik }} staf tendik
+            </div>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             @if ($canCreate)
                 <button type="button" class="btn btn-primary" id="btnOpenModalTarget"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--primary-light, #6366f1); border: none; box-shadow: 0 4px 12px rgba(99,102,241,0.3); color: #fff; cursor: pointer;"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--primary-light, #6366f1); border: none; color: #fff; cursor: pointer;"
                     title="Tambah Sasaran &amp; Target Kinerja">
                     <i class="fas fa-plus"></i>
                 </button>

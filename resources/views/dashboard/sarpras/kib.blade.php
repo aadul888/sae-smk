@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Kartu Inventaris Barang (KIB) — Sarpras SAE')
-@section('dash_title', 'Kartu Inventaris Barang')
+@section('title', 'Inventaris Barang (KIB) — Sarpras SAE')
+@section('dash_title', 'Inventaris Barang')
 
 @section('content')
     <div class="dash-content-inner">
@@ -12,7 +12,7 @@
                     <i class="fas fa-box-archive"></i>
                 </div>
                 <div>
-                    <h2 class="dash-banner-title">Kartu Inventaris Barang (KIB)</h2>
+                    <h2 class="dash-banner-title">Inventaris Barang (KIB)</h2>
                     <div class="dash-banner-desc">
                         Rekapitulasi aset per golongan barang (A–F) lintas ruangan, lengkap cetak lembar KIB resmi.
                     </div>

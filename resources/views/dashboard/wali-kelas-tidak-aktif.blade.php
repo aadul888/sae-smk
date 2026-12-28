@@ -1,42 +1,33 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Wali Kelas — Peserta Didik Tidak Aktif — SAE')
-@section('dash_title', 'Wali Kelas — Peserta Didik Tidak Aktif')
+@section('title', 'Wali Kelas — Nonaktif — SAE')
+@section('dash_title', 'Wali Kelas — Nonaktif')
 
 @section('content')
     <!-- Header Banner -->
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-user-xmark text-primary me-2"></i> Wali Kelas — Peserta Didik Tidak Aktif
+                Wali Kelas — Nonaktif
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+            <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
                 @if ($hasRombel && $activeRombel)
-                    Kelas Binaan: <strong style="color: var(--text-color);">{{ $activeRombel->nama }}</strong>
-                    &bull; Wali Kelas: <strong style="color: var(--primary);">{{ $waliNama }}</strong>
-                    &bull; Riwayat peserta didik nonaktif (Alumni / Mutasi).
+                    {{ $activeRombel->nama ?? '' }} &bull; {{ $waliNama ?? '' }}
                 @else
-                    Direktori riwayat peserta didik tidak aktif kelas binaan wali kelas.
+                    Riwayat peserta didik nonaktif kelas binaan.
                 @endif
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 10px; align-items: center;">
             @if ($isAdmin && $rombelList->isNotEmpty())
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <label for="adminRombelSelect"
-                        style="font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin: 0; white-space: nowrap;">
-                        <i class="fas fa-filter me-1"></i> Pilih Rombel:
-                    </label>
-                    <select id="adminRombelSelect" class="form-control"
-                        style="font-size: var(--text-base, 0.875rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); min-width: 170px;">
-                        @foreach ($rombelList as $r)
-                            <option value="{{ $r->rombongan_belajar_id }}"
-                                {{ $activeRombel?->rombongan_belajar_id === $r->rombongan_belajar_id ? 'selected' : '' }}>
-                                {{ $r->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <select id="adminRombelSelect" class="toolbar-filter-select" aria-label="Pilih Rombel">
+                    @foreach ($rombelList as $r)
+                        <option value="{{ $r->rombongan_belajar_id }}"
+                            {{ $activeRombel?->rombongan_belajar_id === $r->rombongan_belajar_id ? 'selected' : '' }}>
+                            {{ $r->nama }}
+                        </option>
+                    @endforeach
+                </select>
             @endif
         </div>
     </div>
@@ -545,10 +536,6 @@
         </div>
     </div>
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/kartu-pelajar.css') }}">
-@endpush
 
 @push('scripts')
     <script

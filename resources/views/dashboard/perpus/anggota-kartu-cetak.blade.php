@@ -9,8 +9,7 @@
 @section('print_text', 'Cetak Semua Kartu')
 
 @section('styles')
-    <link rel="stylesheet"
-        href="{{ asset('css/kartu-pelajar.css') }}?v={{ file_exists(public_path('css/kartu-pelajar.css')) ? filemtime(public_path('css/kartu-pelajar.css')) : time() }}">
+    @include('partials.kartu-pelajar-css')
     <link rel="stylesheet"
         href="{{ asset('css/perpus-kartu.css') }}?v={{ file_exists(public_path('css/perpus-kartu.css')) ? filemtime(public_path('css/perpus-kartu.css')) : time() }}">
 @endsection

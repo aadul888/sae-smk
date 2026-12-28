@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Master Data — Kalender Pendidikan — SAE')
+@section('title', 'Kalender Pendidikan — SAE')
 @section('dash_title', 'Kalender Pendidikan')
 
 @push('styles')
@@ -144,18 +144,16 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-calendar-days text-primary me-2"></i> Master Data — Kalender Pendidikan
+                Kalender Pendidikan
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin-bottom: 6px;">
-                Manajemen agenda akademik, hari libur, dan jadwal KBM (Luring, Daring, Libur) yang terintegrasi langsung
-                dengan sistem presensi
-                peserta didik, guru, serta tendik.
+                Agenda akademik, hari libur, dan jadwal KBM terintegrasi presensi.
             </p>
             <a href="{{ route('dashboard.jadwal-kbm.index') }}" class="badge"
                 style="background: rgba(99,102,241,0.12); color: var(--primary); text-decoration: none; border: 1px solid rgba(99,102,241,0.25); font-size: var(--text-sm, 0.8125rem); padding: 4px 10px; border-radius: var(--radius-sm, 6px); display: inline-flex; align-items: center; gap: 5px;"
                 title="Atur Skema Hari Sekolah di Master Jadwal KBM">
-                <i class="fas fa-sliders"></i> Skema:
-                {{ ($skemaHari ?? '5_hari') === '6_hari' ? '6 Hari Sekolah (Senin - Sabtu)' : '5 Hari Sekolah (Senin - Jumat)' }}
+                Skema:
+                {{ ($skemaHari ?? '5_hari') === '6_hari' ? '6 Hari' : '5 Hari' }}
             </a>
         </div>
         <div class="dash-banner-actions">

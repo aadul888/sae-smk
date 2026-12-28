@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * Rilis editor: kanvas SVG zoom/pan, latar overlay, mode edit layout
  * (drag/resize/rotate), 5 status visual, legenda interaktif, ekspor
- * PNG/PDF/Excel, dan impor dari gambar denah via Gemini Vision.
+ * PNG/PDF/Excel, dan impor dari gambar denah via AI Vision (TokenomixAI).
  *
  * Lihat .agents/docs/RENCANA_PETA_DENAH_SARPRAS.md
  */
@@ -424,7 +424,8 @@ class SarprasPetaController extends Controller
     }
 
     /**
-     * Impor dari gambar denah via Gemini Vision → JSON terstruktur (preview dulu).
+     * Impor dari gambar denah via AI Vision TokenomixAI (OpenAI-compatible)
+     * → JSON terstruktur (preview dulu).
      * Kembalikan baris yang terdeteksi agar admin periksa sebelum commit.
      */
     public function importVision(Request $request)
@@ -438,11 +439,11 @@ class SarprasPetaController extends Controller
             'gambar' => ['required', 'file', 'max:20480', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp'],
         ]);
 
-        $key = config('services.gemini.key');
+        $key = config('services.tokenomix.key');
         if (!$key) {
             return response()->json([
                 'ok'    => false,
-                'pesan' => 'Kunci GEMINI_API_KEY belum diisi di .env. Tambahkan kunci lalu coba lagi.',
+                'pesan' => 'Kunci TOKENOMIX_API_KEY belum diisi di environment. Tambahkan kunci lalu coba lagi.',
             ], 422);
         }
 
@@ -454,32 +455,41 @@ class SarprasPetaController extends Controller
             . 'Setiap objek: {"kode":"...","nama":"...","kategori":"...","zona":"...","status_visual":"baik|revit_2025|rusak_2026|siap_bangun|lahan_kosong"}. '
             . 'Gunakan kode pada gambar bila ada. Jangan menambah teks penjelasan, hanya JSON.';
 
-        $model = config('services.gemini.model', 'gemini-1.5-flash');
+        $baseUrl = rtrim((string) config('services.tokenomix.base_url', 'https://api.tokenomixai.com/v1'), '/');
+        $model = config('services.tokenomix.model');
 
         try {
             $resp = \Illuminate\Support\Facades\Http::timeout(60)
                 ->retry(2, 500)
-                ->post('https://generativelanguage.googleapis.com/v1beta/models/' . urlencode($model) . ':generateContent?key=' . urlencode($key), [
-                    'contents' => [[
-                        'parts' => [
-                            ['text' => $prompt],
-                            ['inline_data' => ['mime_type' => $mime, 'data' => $base64]],
+                ->withToken($key)
+                ->acceptJson()
+                ->post($baseUrl . '/chat/completions', [
+                    'model' => $model,
+                    'messages' => [[
+                        'role' => 'user',
+                        'content' => [
+                            ['type' => 'text', 'text' => $prompt],
+                            ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $mime . ';base64,' . $base64]],
                         ],
                     ]],
-                    'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0.1],
+                    'temperature' => 0.1,
                 ]);
 
             if (!$resp->successful()) {
-                return response()->json(['ok' => false, 'pesan' => 'Gemini menolak permintaan (HTTP ' . $resp->status() . ').'], 422);
+                return response()->json(['ok' => false, 'pesan' => 'TokenomixAI menolak permintaan (HTTP ' . $resp->status() . ').'], 422);
             }
 
-            $text = data_get($resp->json(), 'candidates.0.content.parts.0.text', '[]');
+            $text = (string) data_get($resp->json(), 'choices.0.message.content', '[]');
+            $text = trim($text);
+            if (preg_match('/^```(?:json)?\s*(.*?)\s*```$/s', $text, $m)) {
+                $text = $m[1];
+            }
             $parsed = json_decode($text, true);
             $rows = is_array($parsed) ? ($parsed['areas'] ?? $parsed) : [];
 
             return response()->json(['ok' => true, 'rows' => array_values(array_filter($rows, 'is_array'))]);
         } catch (\Throwable $e) {
-            return response()->json(['ok' => false, 'pesan' => 'Gagal menghubungi Gemini: ' . $e->getMessage()], 422);
+            return response()->json(['ok' => false, 'pesan' => 'Gagal menghubungi TokenomixAI: ' . $e->getMessage()], 422);
         }
     }
 

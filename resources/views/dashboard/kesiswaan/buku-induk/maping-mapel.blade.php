@@ -5,21 +5,15 @@
 
 @section('content')
     {{-- 1. Header Banner --}}
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div
-                style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(13,148,136,0.12); color: #0d9488; display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
-                <i class="fas fa-diagram-project"></i>
-            </div>
-            <div>
+    <div class="dash-banner">
+        <div>
+                <div>
                 <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Maping Mata Pelajaran
-                </h2>
+                        Maping Mata Pelajaran
+                    </h2>
                 <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    Tetapkan mata pelajaran <strong>per jurusan &amp; per semester</strong> — nama mapel generik
-                    (Dasar Dasar Keahlian / Konsentrasi Keahlian) tampil sebagai nama jurusan yang jelas.
-                </p>
+                        Atur mapel per jurusan dan semester.
+                    </p>
             </div>
         </div>
     </div>

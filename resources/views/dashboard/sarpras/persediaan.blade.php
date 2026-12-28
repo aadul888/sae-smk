@@ -1,25 +1,20 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Barang Habis Pakai & ATK — Sarpras SAE')
-@section('dash_title', 'Barang Habis Pakai & ATK')
+@section('title', 'Barang Habis Pakai — Sarpras SAE')
+@section('dash_title', 'Barang Habis Pakai')
 
 @section('content')
     <div class="dash-content-inner">
         {{-- 1. Header Banner & Action Button --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(245,158,11,0.12); color: var(--warning, #f59e0b); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="fas fa-boxes-packing"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Barang Habis Pakai &amp; ATK
+                        Barang Habis Pakai & ATK
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        Pengelolaan stok ATK, kertas, perlengkapan KBM, bahan kebersihan, dan kartu kendali mutasi.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Stok ATK, bahan KBM, dan kartu kendali mutasi.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">

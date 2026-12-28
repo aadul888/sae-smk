@@ -7,14 +7,14 @@
     <!-- Welcome / Header Banner -->
     <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-arrows-rotate text-primary me-2"></i> Update Sistem
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Update Sistem
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Deteksi dan instalasi otomatis pembaruan file kode, assets, dan migrasi skema database SAE.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Pembaruan file kode, aset, dan migrasi database.
             </p>
         </div>
-        <div class="dash-banner-actions">
+        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button type="button" id="btnPullRule" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
                 title="Uji Koneksi Pusat (sae-core)" aria-label="Uji Koneksi Pusat">
@@ -96,7 +96,7 @@
             <!-- Update Alert Banner -->
             <div id="updateBanner" class="update-banner-box"
                 style="padding: 16px; border-radius: var(--radius-lg, 12px); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: {{ $status['updates_available'] ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)' }}; border: 1px solid {{ $status['updates_available'] ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.3)' }};">
-                <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px;">
+                <div class="update-banner-content" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px;">
                     <div
                         style="width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{ $status['updates_available'] ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)' }}; color: {{ $status['updates_available'] ? '#f59e0b' : 'var(--success, #10b981)' }};">
                         <i class="fas {{ $status['updates_available'] ? 'fa-triangle-exclamation' : 'fa-check' }}"></i>
@@ -184,9 +184,9 @@
             box-sizing: border-box !important;
         }
 
-        .update-stat-grid .dash-stat-info {
+        .update-stat-grid .dash-stat-card .dash-stat-info {
             min-width: 0 !important;
-            overflow: hidden !important;
+            overflow: visible !important;
             flex: 1 1 auto !important;
             width: 100% !important;
         }
@@ -226,7 +226,14 @@
             overflow: hidden !important;
         }
 
-        /* 3. Responsive Breakpoints: Tablet (<= 991px) & Mobile (<= 768px) */
+        /* 3. Responsive Breakpoints: Laptop kecil (<= 1320px), Tablet (<= 991px) & Mobile (<= 768px) */
+        @media (max-width: 1320px) {
+            /* Cegah nilai tanggal & label statistik terpotong saat sidebar aktif */
+            .update-stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
         @media (max-width: 991px) {
             .update-stat-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -246,12 +253,21 @@
                 margin-bottom: 16px !important;
             }
 
+            /* Kartu tetap vertikal (ikon di atas teks). Flex-basis info harus auto
+               agar tidak menyusut menjadi 0 oleh aturan mobile global flex: 1 1 0. */
             .update-stat-grid .dash-stat-card {
                 padding: 12px !important;
                 gap: 8px !important;
                 flex-direction: column !important;
                 align-items: flex-start !important;
                 justify-content: flex-start !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+
+            .update-stat-grid .dash-stat-card .dash-stat-info {
+                flex: 0 1 auto !important;
+                width: 100% !important;
             }
 
             .update-stat-grid .dash-stat-icon {
@@ -264,6 +280,13 @@
             .update-stat-grid .dash-stat-value {
                 font-size: var(--text-md, 1rem) !important;
             }
+
+            /* Pada <=768px banner berubah kolom: cegah flex-basis 220px menjadi
+               ruang kosong vertikal di dalam kotak status. */
+            .update-banner-box .update-banner-content {
+                flex: 0 0 auto !important;
+                width: 100% !important;
+            }
         }
 
         @media (max-width: 576px) {
@@ -275,6 +298,7 @@
 
             .update-banner-box #btnRunUpdate {
                 width: 100% !important;
+                min-height: 44px !important;
                 justify-content: center !important;
             }
         }

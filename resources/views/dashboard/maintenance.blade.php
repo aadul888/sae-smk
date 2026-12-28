@@ -1,29 +1,24 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Arsip & Maintenance — SAE')
-@section('dash_title', 'Arsip & Maintenance')
+@section('title', 'Maintenance — SAE')
+@section('dash_title', 'Maintenance')
 
 @section('content')
     <!-- Header Banner -->
-    <div class="dash-banner"
-        style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(239, 68, 68, 0.05)); border: 1px solid rgba(99, 102, 241, 0.2);">
+    <div class="dash-banner">
         <div>
-            <h2 class="dash-banner-title" style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-server text-primary me-2"></i> Arsip Data Terpadu &amp; Maintenance Sistem
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Arsip Data &amp; Maintenance
             </h2>
-            <p class="dash-banner-subtitle" style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Fasilitas pencadangan database mandiri (dump SQL seluruh tabel) sebelum pergantian tahun ajaran serta pembersihan residu sistem.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Cadangan database SQL dan pembersihan residu sistem.
             </p>
         </div>
         <div class="dash-banner-actions">
             @if($syncAllowed)
-                <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); border: 1px solid rgba(16,185,129,0.3); padding: 8px 16px; font-size: var(--text-base, 0.875rem);">
-                    <i class="fas fa-unlock me-1"></i> Gerbang Feeder: Terbuka
-                </span>
+                <span class="badge badge-success">Gerbang Feeder: Terbuka</span>
             @else
-                <span class="badge" style="background: rgba(239,68,68,0.15); color: var(--danger, #ef4444); border: 1px solid rgba(239,68,68,0.3); padding: 8px 16px; font-size: var(--text-base, 0.875rem);">
-                    <i class="fas fa-lock me-1"></i> Gerbang Feeder: Terkunci (Perlu Arsip)
-                </span>
+                <span class="badge badge-danger">Gerbang Feeder: Terkunci</span>
             @endif
         </div>
     </div>

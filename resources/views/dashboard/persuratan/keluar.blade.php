@@ -25,20 +25,15 @@
         data-store-ket-url="{{ route('dashboard.persuratan.keterangan.store') }}">
 
         <!-- 1. Header Banner & Actions -->
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="{{ $currentTab === 'template' ? 'fas fa-wand-magic-sparkles' : ($currentTab === 'ekspedisi' ? 'fas fa-truck-fast' : 'fas fa-paper-plane') }}"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        {{ $bannerInfo['title'] }}
+                        Surat Keluar
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        {{ $bannerInfo['desc'] }}
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Agenda surat keluar, template, dan ekspedisi.
+                    </p>
                 </div>
             </div>
 

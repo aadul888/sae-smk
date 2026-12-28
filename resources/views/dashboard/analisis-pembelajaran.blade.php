@@ -13,11 +13,11 @@
 
     <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-calculator text-primary me-2"></i> Analisis Pembelajaran
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Analisis Pembelajaran
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base);">
-                Rencana pembagian jam mengajar per rombel. Mapel dan kelompok diatur manual di tab Referensi; struktur kurikulum dan jam per kelas di tabnya.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Beban jam mengajar, kelebihan/kekurangan guru, dan struktur kurikulum.
             </p>
         </div>
         <div class="dash-banner-actions">

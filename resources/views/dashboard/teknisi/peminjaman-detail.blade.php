@@ -14,8 +14,8 @@
     @endphp
 
     <x-sae.teknisi-header
-        banner-title="{{ $peminjaman->nomor_pinjam }}"
-        banner-desc="{{ $peminjaman->peminjam_nama }} — {{ $tipeList[$peminjaman->peminjam_tipe] ?? $peminjaman->peminjam_tipe }}"
+        banner-title="Detail Peminjaman"
+        banner-desc="{{ $peminjaman->nomor_pinjam }} • {{ $tipeList[$peminjaman->peminjam_tipe] ?? $peminjaman->peminjam_tipe }}"
         banner-icon="fas fa-hand-holding"
         banner-color="var(--info, #0ea5e9)"
         filter-route="{{ route('dashboard.teknisi.peminjaman.index') }}"

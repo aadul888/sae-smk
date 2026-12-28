@@ -7,15 +7,12 @@
     {{-- 1. Header Banner --}}
     <div class="dash-banner dash-banner--tight">
         <div class="dash-banner-head">
-            <div class="dash-banner-icon dash-banner-icon--primary">
-                <i class="fas fa-futbol"></i>
-            </div>
-            <div>
+        <div>
                 <h2 class="dash-banner-title">Ekstrakurikuler</h2>
                 <p class="dash-banner-desc">
                     {{ $isAdmin
-                        ? 'Daftar seluruh ekstrakurikuler yang diinput pembina. Admin dapat menambah data dan pembina luar sekolah secara manual.'
-                        : 'Kelola ekstrakurikuler yang Anda bina beserta anggotanya.' }}
+                        ? 'Kelola ekstrakurikuler, pembina, dan anggota sekolah.'
+                        : 'Kelola ekstrakurikuler yang Anda bina.' }}
                 </p>
             </div>
         </div>
@@ -174,7 +171,7 @@
                                 @endif
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-sm, 0.8125rem);" data-label="Jenis">
-                                <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">{{ $item->jenis }}</span>
+                                <span class="badge badge-info">{{ $item->jenis }}</span>
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-base, 0.875rem);" data-label="Pembina">
                                 @if ($item->pembina_nama)
@@ -192,7 +189,7 @@
                                 @if ($item->is_active)
                                     <span class="badge badge-success" style="font-size: var(--text-xs, 0.75rem); padding: 3px 10px;">Aktif</span>
                                 @else
-                                    <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 3px 10px;">Nonaktif</span>
+                                    <span class="badge badge-neutral">Nonaktif</span>
                                 @endif
                             </td>
                             <td style="padding: 14px 18px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);" data-label="Prasarana">

@@ -5,46 +5,31 @@
 
 @section('content')
     <!-- 1. Header Banner Baku SAE -->
-    <div class="dash-banner"
-        style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1px solid rgba(245, 158, 11, 0.25); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: var(--radius-xl, 16px); padding: 20px 24px;">
-        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;">
-            <div style="flex: 1; min-width: 0;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                    <a href="{{ route('dashboard.orang-tua') }}" class="btn btn-outline btn-sm"
-                        style="padding: 4px 10px; font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-sm, 6px);">
-                        <i class="fas fa-arrow-left me-1"></i> Dashboard
-                    </a>
-                    <span style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">Portal Orang Tua &bull;
-                        {{ $parentName }}</span>
-                </div>
-                <h2
-                    style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0; line-height: 1.25;">
-                    <i class="fas fa-ticket-alt text-warning me-1"></i> Perizinan &amp; Surat Sakit: <span
-                        style="color: var(--warning, #f59e0b);">{{ $pd->nama ?? 'Peserta Didik' }}</span>
-                </h2>
-                <div
-                    style="display: flex; align-items: center; gap: 12px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap;">
-                    <span><i class="fas fa-id-card text-primary me-1"></i> NISN:
-                        <strong>{{ $pd->nisn ?? '-' }}</strong></span>
-                    <span><i class="fas fa-door-open text-info me-1"></i> Kelas:
-                        <strong>{{ $pd->nama_rombel ?? 'Reguler' }}</strong></span>
-                    @if ($waliKelas)
-                        <span><i class="fas fa-chalkboard-user text-warning me-1"></i> Wali:
-                            <strong>{{ $waliKelas['nama'] }}</strong></span>
-                    @endif
-                </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Perizinan Siswa
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ $pd->nama ?? 'Peserta Didik' }} &bull; {{ $pd->nama_rombel ?? 'Reguler' }}
+            </p>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                <span class="badge badge-primary">NISN {{ $pd->nisn ?? '-' }}</span>
+                @if ($waliKelas)
+                    <span class="badge badge-outline">Wali: {{ $waliKelas['nama'] }}</span>
+                @endif
+                <span class="badge badge-outline">{{ $parentName }}</span>
             </div>
         </div>
-
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.orang-tua') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Beranda Orang Tua">
+                title="Beranda Orang Tua" aria-label="Beranda Orang Tua">
                 <i class="fas fa-house"></i>
             </a>
             <a href="{{ route('dashboard.orang-tua.kehadiran') }}" class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Kehadiran Siswa">
+                title="Kehadiran Siswa" aria-label="Kehadiran Siswa">
                 <i class="fas fa-calendar-check text-success"></i>
             </a>
         </div>

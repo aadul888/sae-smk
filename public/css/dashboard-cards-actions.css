@@ -1,0 +1,807 @@
+/* ==========================================================================
+   SAE Dashboard CSS — utilities, kartu jadwal, form responsif, action bar
+   Dipecah dari dashboard.css agar tiap berkas <= 1.000 baris. Urutan muat
+   WAJIB dipertahankan: lihat resources/views/partials/dashboard-css.blade.php.
+   ========================================================================== */
+
+/* ==========================================================================
+   Global Utilities & Mobile Datatable Stacking Extensions (SAE Standards)
+   ========================================================================== */
+.d-none-desktop {
+    display: none !important;
+}
+
+.pd-nama[data-biodata-id]:hover {
+    color: var(--primary) !important;
+    text-decoration: underline;
+}
+
+.pd-foto-thumb[data-biodata-id]:hover {
+    transform: scale(1.08);
+    border-color: var(--primary) !important;
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35) !important;
+}
+
+@media (max-width: 768px) {
+    .d-none-desktop {
+        display: inline-flex !important;
+    }
+
+    /* Modul Kesiswaan: Berkas Item di Mobile */
+    .table-pd tbody td.cell-pd-berkas-item {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 8px 0 !important;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.07) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: right !important;
+    }
+
+    .table-pd tbody td.cell-pd-berkas-item::before {
+        content: attr(data-label) !important;
+        font-weight: 600 !important;
+        font-size: var(--text-xs, 0.75rem) !important;
+        color: var(--text-muted) !important;
+        text-transform: uppercase !important;
+        text-align: left !important;
+    }
+
+    .table-pd tbody td.cell-pd-aksi {
+        order: 10 !important;
+        width: 100% !important;
+        border-top: 1px solid var(--border-color) !important;
+        padding-top: 12px !important;
+        margin-top: 4px !important;
+    }
+
+    .table-pd tbody td.cell-pd-aksi .table-actions {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .table-pd tbody td.cell-pd-aksi .btn-validasi-berkas-detail {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Modul Wali Kelas: Log Datatables Compact Stack */
+    .table-wali-log tbody tr {
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 10px 12px !important;
+        margin-bottom: 8px !important;
+        border-radius: var(--radius-lg, 12px) !important;
+        background: var(--card-bg, #131b2e) !important;
+        border: 1px solid var(--border-color) !important;
+        gap: 5px !important;
+    }
+
+    .table-wali-log tbody td {
+        padding: 0 !important;
+        border: none !important;
+        width: 100% !important;
+        text-align: left !important;
+        display: block !important;
+    }
+
+    .table-wali-log tbody td::before {
+        display: none !important;
+    }
+
+    .table-wali-log .cell-no {
+        display: none !important;
+    }
+
+    .table-wali-log .row-meta-top {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.08) !important;
+        padding-bottom: 5px !important;
+        margin-bottom: 2px !important;
+    }
+
+    .table-wali-log .row-siswa {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .table-wali-log .row-content {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .table-wali-log .row-desc {
+        font-size: var(--text-xs, 0.75rem) !important;
+        color: var(--text-muted) !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Admin Dashboard Activity Log Stacking */
+    .table-responsive-stack tbody td[data-label="Waktu"] {
+        white-space: nowrap !important;
+    }
+
+    .table-responsive-stack tbody td[data-label="Waktu"] > * {
+        white-space: nowrap !important;
+        text-align: right !important;
+    }
+
+    .table-responsive-stack tbody td[data-label="Aktivitas"] {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .table-responsive-stack tbody td[data-label="Aktivitas"] > * {
+        max-width: 100% !important;
+        text-align: left !important;
+        white-space: normal !important;
+    }
+
+    .table-responsive-stack tbody td[data-label="Aktivitas"] .aktivitas-outline {
+        white-space: normal !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* ==========================================================================
+   Jadwal Pelajaran & Mengajar Card Grid (Global SAE Standards)
+   ========================================================================== */
+.jadwal-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.jadwal-item-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl, 16px);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.jadwal-item-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.jadwal-item-card.is-berlangsung {
+    border-color: #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, var(--bg-card) 100%);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+}
+
+.jadwal-item-card.is-berlangsung::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #10b981;
+}
+
+@media (max-width: 640px) {
+    .jadwal-card-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .jadwal-item-card {
+        padding: 14px 16px;
+    }
+}
+
+/* ==========================================================================
+   FORM RESPONSIF GLOBAL
+   Form apa pun (modal / inline) yang memakai grid multi-kolom inline
+   (style="grid-template-columns: 1fr 1fr ...") otomatis jadi satu kolom
+   di layar kecil. Berlaku juga untuk `.modal-card` milik modul Teknisi.
+   ========================================================================== */
+@media (max-width: 768px) {
+    form div[style*="grid-template-columns"],
+    .modal-backdrop div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Tombol aksi form: penuh, mudah ditekan di HP */
+    .modal-backdrop form > div:last-child > .btn,
+    .modal-backdrop .modal-card form > div:last-child > .btn {
+        flex: 1 1 auto;
+        min-height: var(--control-height-md, 38px);
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   DATATABLE MODE KARTU RINGKAS (MOBILE)
+   Baris datatable di layar kecil hanya menampilkan teks utama. Sel detail
+   (termasuk kolom aksi) disembunyikan dan dibuka saat kartu diketuk.
+   Kelas `dt-card-*` dipasang oleh public/js/datatable-cards.js.
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Kartu: ringkas, satu blok, tanpa jarak antar sel. */
+    .table-responsive-stack tbody tr.dt-card,
+    .table-pd tbody tr.dt-card {
+        display: block !important;
+        position: relative !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: var(--radius-lg, 12px) !important;
+        background: var(--card-bg, #131b2e) !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12) !important;
+        padding: 0 !important;
+        margin-bottom: 8px !important;
+        overflow: hidden !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .table-responsive-stack tbody tr.dt-card.dt-card-open,
+    .table-pd tbody tr.dt-card.dt-card-open {
+        border-color: var(--primary) !important;
+    }
+
+    /* --- Teks utama (hero) --- */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero,
+    .table-pd tbody tr.dt-card > td.dt-card-hero {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 12px 14px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-bottom: 1px solid transparent !important;
+        text-align: left !important;
+        font-weight: 700 !important;
+        font-size: var(--text-base, 0.875rem) !important;
+        color: var(--text-color) !important;
+        min-height: 0 !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card.dt-card-open > td.dt-card-hero,
+    .table-pd tbody tr.dt-card.dt-card-open > td.dt-card-hero {
+        border-bottom-color: var(--border-color) !important;
+    }
+
+    /* Jangan tampilkan label pseudo pada teks utama. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero::before,
+    .table-pd tbody tr.dt-card > td.dt-card-hero::before {
+        display: none !important;
+    }
+
+    /* Konten teks utama tetap mengalir ke kiri, bukan ke kanan seperti sel detail. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero > *,
+    .table-pd tbody tr.dt-card > td.dt-card-hero > * {
+        max-width: 100% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 0 1 auto !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        font-weight: inherit !important;
+        color: inherit !important;
+        overflow: hidden !important;
+    }
+
+    /* Hanya elemen pertama yang memenuhi ruang; sisanya (kode/badge) tetap
+       rapat di kanan sebelum tombol buka-detail. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero > *:first-child,
+    .table-pd tbody tr.dt-card > td.dt-card-hero > *:first-child {
+        flex: 1 1 auto !important;
+    }
+
+    /* Judul/nama pada hero boleh terpotong satu baris agar kartu tetap ringkas. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero .pd-nama,
+    .table-pd tbody tr.dt-card > td.dt-card-hero .pd-nama {
+        font-size: var(--text-base, 0.875rem) !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero .pd-title-row,
+    .table-pd tbody tr.dt-card > td.dt-card-hero .pd-title-row {
+        flex-wrap: nowrap !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero .pd-main-wrapper,
+    .table-pd tbody tr.dt-card > td.dt-card-hero .pd-main-wrapper {
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+    }
+
+    /* Foto & badge sekunder disembunyikan agar baris utama benar-benar ringkas. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero .pd-foto-thumb,
+    .table-pd tbody tr.dt-card > td.dt-card-hero .pd-foto-thumb {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* --- Kolom centang: tetap tampil di kiri judul --- */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-check,
+    .table-pd tbody tr.dt-card > td.dt-card-check {
+        position: absolute !important;
+        /* Sejajar dengan baris teks utama, bukan di tengah tinggi kartu:
+           saat detail dibuka, checkbox tidak boleh berpindah ke area detail. */
+        top: 12px !important;
+        left: 12px !important;
+        width: 20px !important;
+        min-width: 20px !important;
+        max-width: 20px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: visible !important;
+        z-index: 2 !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-check::before,
+    .table-pd tbody tr.dt-card > td.dt-card-check::before {
+        display: none !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-check > *,
+    .table-pd tbody tr.dt-card > td.dt-card-check > * {
+        margin: 0 !important;
+        max-width: 20px !important;
+        width: 20px !important;
+        height: 20px !important;
+    }
+
+    /* Geser hero agar tidak tertimpa kolom centang. */
+    .table-responsive-stack tbody tr.dt-card.dt-card-has-check > td.dt-card-hero,
+    .table-pd tbody tr.dt-card.dt-card-has-check > td.dt-card-hero {
+        padding-left: 42px !important;
+    }
+
+    /* Baris teks utama bisa diketuk untuk membuka detail. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero.dt-card-hero--interactive,
+    .table-pd tbody tr.dt-card > td.dt-card-hero.dt-card-hero--interactive {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero:active,
+    .table-pd tbody tr.dt-card > td.dt-card-hero:active {
+        background: var(--bg-hover);
+    }
+
+    /* --- Sel detail: hanya tampil saat kartu terbuka --- */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-detail,
+    .table-pd tbody tr.dt-card > td.dt-card-detail {
+        display: none !important;
+    }
+
+    /* Kolom nomor urut tidak perlu di kartu. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-index,
+    .table-pd tbody tr.dt-card > td.dt-card-index {
+        display: none !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card.dt-card-open > td.dt-card-detail,
+    .table-pd tbody tr.dt-card.dt-card-open > td.dt-card-detail {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 8px 14px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.06) !important;
+        text-align: right !important;
+        font-size: var(--text-sm, 0.8125rem) !important;
+        color: var(--text-muted) !important;
+        box-sizing: border-box !important;
+    }
+
+    [data-theme="light"] .table-responsive-stack tbody tr.dt-card.dt-card-open > td.dt-card-detail,
+    [data-theme="light"] .table-pd tbody tr.dt-card.dt-card-open > td.dt-card-detail {
+        border-bottom-color: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* Baris detail terakhir tidak perlu garis bawah. */
+    .table-responsive-stack tbody tr.dt-card.dt-card-open > td.dt-card-detail:last-of-type,
+    .table-pd tbody tr.dt-card.dt-card-open > td.dt-card-detail:last-of-type {
+        border-bottom: none !important;
+    }
+
+    /* Kolom aksi jadi footer kartu. */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-detail.dt-card-actions,
+    .table-pd tbody tr.dt-card > td.dt-card-detail.dt-card-actions {
+        justify-content: flex-end !important;
+        background: var(--bg-hover) !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-detail.dt-card-actions::before,
+    .table-pd tbody tr.dt-card > td.dt-card-detail.dt-card-actions::before {
+        display: none !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-detail .table-actions,
+    .table-pd tbody tr.dt-card > td.dt-card-detail .table-actions {
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+    }
+
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-detail .btn-icon,
+    .table-pd tbody tr.dt-card > td.dt-card-detail .btn-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: var(--text-sm, 0.8125rem) !important;
+        border-radius: var(--radius-md, 8px) !important;
+    }
+
+    /* --- Tombol buka/tutup detail --- */
+    .table-responsive-stack tbody tr.dt-card > td.dt-card-hero > .dt-card-toggle,
+    .table-pd tbody tr.dt-card > td.dt-card-hero > .dt-card-toggle {
+        flex: 0 0 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        width: 30px !important;
+        height: 30px !important;
+        margin-left: auto !important;
+        overflow: visible !important;
+        /* `td.dt-card-hero > *` memaksa justify-content:flex-start untuk teks;
+           tombol ini harus tetap memusatkan ikon chevron di dalam kotaknya. */
+        justify-content: center !important;
+        align-items: center !important;
+        align-self: center !important;
+    }
+
+    .dt-card-toggle {
+        flex: 0 0 30px;
+        min-width: 30px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md, 8px);
+        border: 1px solid var(--border-color);
+        background: var(--bg-hover);
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: var(--text-sm, 0.8125rem);
+        line-height: 1;
+        padding: 0;
+        transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dt-card-toggle:hover {
+        color: var(--text-color);
+        border-color: var(--primary);
+    }
+
+    .dt-card-open > td.dt-card-hero .dt-card-toggle {
+        transform: rotate(180deg);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* Baris kosong tetap seperti semula. */
+    .table-responsive-stack tbody tr.dt-card > td[colspan],
+    .table-pd tbody tr.dt-card > td[colspan] {
+        position: static !important;
+        padding: 24px 12px !important;
+    }
+}
+
+/* ==========================================================================
+   ACTION BAR HEADER (PRINT / IMPORT / EXCEL / TAMBAH, DLL)
+   Di layar kecil action bar dipusatkan dan tombol berikon menjadi kotak
+   ikon 38x38 tanpa teks (teks pindah ke title + aria-label). Bila tombol
+   ikon lebih dari 4, action bar menjadi grid 4 kolom.
+   Kelas `banner-actions__*` dipasang oleh public/js/header-actions.js.
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Wadah: satu baris, terpusat. */
+    .dash-banner-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+    }
+
+    .dash-banner-actions > *,
+    .dash-banner-actions > div {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Tombol berikon: kotak seragam 38x38, tanpa teks. */
+    .dash-banner-actions > .btn.banner-actions__icon,
+    .dash-banner-actions > div > .btn.banner-actions__icon {
+        width: var(--control-height-md, 38px) !important;
+        height: var(--control-height-md, 38px) !important;
+        min-width: var(--control-height-md, 38px) !important;
+        min-height: var(--control-height-md, 38px) !important;
+        max-width: var(--control-height-md, 38px) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        flex: 0 0 var(--control-height-md, 38px) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: var(--radius-md, 8px) !important;
+        line-height: 1 !important;
+        text-align: center !important;
+    }
+
+    /* Sembunyikan label teks tombol ikon (title/aria tetap ada). */
+    .dash-banner-actions > .btn.banner-actions__icon > span,
+    .dash-banner-actions > div > .btn.banner-actions__icon > span {
+        display: none !important;
+    }
+
+    .dash-banner-actions > .btn.banner-actions__icon > i,
+    .dash-banner-actions > .btn.banner-actions__icon > svg,
+    .dash-banner-actions > div > .btn.banner-actions__icon > i,
+    .dash-banner-actions > div > .btn.banner-actions__icon > svg {
+        margin: 0 !important;
+        font-size: var(--text-md, 1rem) !important;
+        line-height: 1 !important;
+    }
+
+    /* Tombol teks murni: tetap pill teks, jangan jadi kotak kosong. */
+    .dash-banner-actions > .btn.banner-actions__text,
+    .dash-banner-actions > div > .btn.banner-actions__text {
+        width: auto !important;
+        height: var(--control-height-md, 38px) !important;
+        min-height: var(--control-height-md, 38px) !important;
+        padding: 0 14px !important;
+        flex: 0 1 auto !important;
+        font-size: var(--text-sm, 0.8125rem) !important;
+        white-space: nowrap;
+    }
+
+    /* Grid 4 kolom bila tombol ikon lebih dari 4 — flex wrap max-width 4 tombol agar tombol ganjil/sisa selalu di tengah */
+    .dash-banner-actions.banner-actions--grid4 {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        max-width: calc(4 * var(--control-height-md, 38px) + 3 * 8px) !important;
+        margin: 0 auto !important;
+    }
+
+    .dash-banner-actions.banner-actions--grid4 > .btn.banner-actions__icon,
+    .dash-banner-actions.banner-actions--grid4 > div,
+    .dash-banner-actions.banner-actions--grid4 > div > .btn.banner-actions__icon {
+        width: var(--control-height-md, 38px) !important;
+        height: var(--control-height-md, 38px) !important;
+        min-width: var(--control-height-md, 38px) !important;
+        max-width: var(--control-height-md, 38px) !important;
+        flex: 0 0 var(--control-height-md, 38px) !important;
+    }
+
+    /* Bila ada tombol teks di dalam bar bergrid, biarkan selebar baris dan di tengah. */
+    .dash-banner-actions.banner-actions--grid4 > .btn.banner-actions__text {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Wrapper inline (mis. dropdown cetak) tetap sejajar di tengah. */
+    .dash-banner-actions > div > .btn {
+        margin: 0 auto !important;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   MENU CEPAT 4x2 + TILE "LAINNYA"
+   Grid aksi cepat selalu 4 kolom (4x2 = 8 tile). Bila menu lebih dari 8,
+   tile ke-8 menjadi "Lainnya" yang membuka modal berisi sisa menu yang
+   dikelompokkan per kategori (Laporan & Arsip, Kinerja & Tupoksi, dst).
+   Kelas `quick-menu-*` dihasilkan oleh public/js/quick-menu.js.
+   ========================================================================== */
+.kepegawaian-quick-btn--more {
+    font-family: inherit;
+    cursor: pointer;
+    border-style: dashed;
+    border-color: var(--border-strong, var(--border-color));
+    color: var(--text-muted);
+}
+
+.kepegawaian-quick-btn--more:hover,
+.kepegawaian-quick-btn--more:focus-visible {
+    color: var(--text-color);
+    border-color: var(--quick-color, var(--primary));
+}
+
+.kepegawaian-quick-icon--more {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+}
+
+.kepegawaian-quick-btn--more:hover .kepegawaian-quick-icon--more {
+    background: var(--primary-soft, rgba(59, 130, 246, 0.15));
+    color: var(--primary, #3b82f6);
+}
+
+/* ---- Modal "Menu Lainnya" ---- */
+.quick-menu-backdrop .quick-menu-card {
+    position: relative;
+    max-width: 860px;
+    width: 95%;
+    max-height: 88vh;
+    padding: 0;
+    overflow: hidden;
+}
+
+.quick-menu-head {
+    display: flex;
+    align-items: center;
+    padding: 16px 18px;
+    /* ruang untuk tombol tutup di pojok kanan atas */
+    padding-right: 60px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-hover);
+    flex-shrink: 0;
+}
+
+.quick-menu-title {
+    margin: 0;
+    font-size: var(--text-lg, 1.125rem);
+    font-weight: 800;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-menu-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: var(--control-height-md, 38px);
+    height: var(--control-height-md, 38px);
+    min-width: var(--control-height-md, 38px);
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--radius-md, 8px);
+}
+
+.quick-menu-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.quick-menu-group-title {
+    margin: 0 0 10px 0;
+    font-size: var(--text-sm, 0.8125rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-menu-group-title i {
+    color: var(--primary, #3b82f6);
+}
+
+.quick-menu-group-count {
+    margin-left: auto;
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-pill, 999px);
+    padding: 1px 8px;
+    text-transform: none;
+}
+
+/* Grid di dalam modal: tetap 4 kolom, tile ringkas ikon di atas. */
+.quick-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quick-menu-grid .kepegawaian-quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 12px 6px;
+    text-align: center;
+    height: 100%;
+}
+
+@media (max-width: 768px) {
+    .quick-menu-backdrop .quick-menu-card {
+        width: 100%;
+        max-width: none;
+        max-height: 92vh;
+    }
+    .quick-menu-head {
+        padding: 14px 14px;
+        padding-right: 56px;
+    }
+    .quick-menu-body {
+        padding: 14px 14px 18px;
+        gap: 16px;
+    }
+    .quick-menu-grid {
+        gap: 8px;
+    }
+    .quick-menu-group-title {
+        font-size: var(--text-xs, 0.75rem);
+    }
+}
+
+

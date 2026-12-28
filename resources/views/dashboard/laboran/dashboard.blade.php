@@ -1,31 +1,28 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Laboratorium — SAE')
-@section('dash_title', 'Dashboard Laboratorium')
+@section('title', 'Dashboard Lab — SAE')
+@section('dash_title', 'Dashboard Lab')
 
 @section('content')
     @include('dashboard.laboran.partials.header-actions')
     <div class="dash-content-inner">
         {{-- 1. Banner Header --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-9);">
-            <div style="display: flex; align-items: center; gap: var(--space-7);">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(59,130,246,0.12); color: var(--primary, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); flex-shrink: 0;">
-                    <i class="fas fa-flask"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
-                    <h2 style="font-size: var(--text-xl); font-weight: var(--font-extrabold); color: var(--text-color); margin: 0;">
-                        Dashboard Laboratorium
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Dashboard Lab
                     </h2>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);">
-                        @if ($jurusan)
-                            <i class="fas fa-graduation-cap me-1"></i>
-                            {{ $jurusan->nama_jurusan }}{{ !empty($jurusan->singkatan) ? ' (' . $jurusan->singkatan . ')' : '' }}
-                        @else
-                            Tata kelola alat &amp; bahan praktik laboratorium / bengkel / lahan.
-                        @endif
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Pemantauan jadwal praktik, inventaris alat, bahan, dan laporan laboratorium.
+                    </p>
+                    @if ($jurusan)
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                            <span class="badge badge-primary">
+                                {{ $jurusan->nama_jurusan }}{{ !empty($jurusan->singkatan) ? ' (' . $jurusan->singkatan . ')' : '' }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

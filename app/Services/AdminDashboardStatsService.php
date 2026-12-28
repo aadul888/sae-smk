@@ -90,17 +90,8 @@ class AdminDashboardStatsService
             'app_version'         => $appVersion,
         ];
 
-        // 1. Status Update Sistem
-        $updateStatus = [
-            'updates_available' => false,
-            'behind_count' => 0,
-            'current_version' => $appVersion,
-            'changes' => [],
-        ];
-        try {
-            $updateService = new UpdateService();
-            $updateStatus = $updateService->checkUpdate();
-        } catch (\Throwable $e) {}
+        // 1. Status Update Sistem (cache 15 menit agar tidak git fetch tiap load)
+        $updateStatus = UpdateStatusCache::get();
 
         // 2. Data Visualisasi Charts Interaktif
         $datesPd = Table::exists('presensi_harian')

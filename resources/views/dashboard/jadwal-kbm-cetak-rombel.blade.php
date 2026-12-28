@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jadwal Pelajaran Kelas - {{ $sekolah->nama ?? 'Sekolah' }}</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
 </head>
 
 <body>
@@ -30,7 +29,7 @@
         @endif
 
         <button onclick="window.SAE_Print ? window.SAE_Print() : window.print()" class="btn-action btn-print">
-            <i class="fas fa-print"></i> Cetak Jadwal Kelas (Print / PDF)
+            <i class="fas fa-print"></i> Cetak Jadwal Kelas
         </button>
     </div>
 

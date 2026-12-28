@@ -1,21 +1,22 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Master Data — Pembelajaran — SAE')
-@section('dash_title', 'Pembelajaran & Mata Pelajaran')
+@section('title', 'Pembelajaran — SAE')
+@section('dash_title', 'Pembelajaran')
 
 @section('content')
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-book-bookmark text-primary me-2"></i> Master Data — Pembelajaran
+                Pembelajaran
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Struktur kurikulum, alokasi jam mengajar, dan penugasan guru pengampu per rombel dari Dapodik.
+                Struktur kurikulum, jam mengajar, dan guru pengampu dari Dapodik.
             </p>
         </div>
         <div class="dash-banner-actions">
-            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem);"
-                title="Tarik Data Dapodik">
+            <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
         </div>

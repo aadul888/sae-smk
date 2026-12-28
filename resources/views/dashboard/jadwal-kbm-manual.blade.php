@@ -6,65 +6,6 @@
 @push('styles')
     <link rel="stylesheet"
         href="{{ asset('css/jadwal-kbm-manual.css') }}?v={{ file_exists(public_path('css/jadwal-kbm-manual.css')) ? filemtime(public_path('css/jadwal-kbm-manual.css')) : time() }}">
-    <style>
-        .banner-action-buttons {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .jadwal-subnav-desktop {
-            background: var(--bg-card);
-            padding: 4px;
-            border-radius: var(--radius-lg, 12px);
-            border: 1px solid var(--border-color);
-            display: inline-flex;
-            gap: 4px;
-        }
-
-        @media (max-width: 768px) {
-            .dash-banner {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 12px !important;
-                text-align: center !important;
-            }
-
-            .dash-banner > div:first-child {
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: center !important;
-                text-align: center !important;
-            }
-
-            .dash-banner .banner-badge-row {
-                justify-content: center !important;
-                width: 100% !important;
-            }
-
-            .pemberlakuan-badge-wrap {
-                display: inline-flex !important;
-                flex-direction: row !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 8px !important;
-                flex-wrap: wrap !important;
-            }
-
-            .jadwal-subnav-desktop {
-                display: flex !important;
-                width: 100% !important;
-            }
-
-            .jadwal-subnav-desktop .periode-nav-tab {
-                flex: 1 !important;
-                text-align: center !important;
-                justify-content: center !important;
-                font-size: var(--text-sm, 0.8125rem) !important;
-                padding: 8px 8px !important;
-            }
-        }
-    </style>
 @endpush
 
 @section('content')
@@ -72,7 +13,7 @@
     <div class="dash-banner">
         <div style="flex: 1; min-width: 280px;">
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-calendar-plus text-primary me-2"></i> Input Jadwal KBM Manual
+                Jadwal Manual
                 @if ($activeRombel)
                     <span class="badge badge-primary"
                         style="font-size: var(--text-sm, 0.8125rem); margin-left: 6px; padding: 4px 10px; border-radius: var(--radius-sm, 6px);">
@@ -81,8 +22,7 @@
                 @endif
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin-bottom: 8px;">
-                Modul khusus Wali Kelas / Koordinator Kelas untuk menyusun jam dan mata pelajaran sesuai guru pengampu
-                secara terstruktur dan anti-bentrok.
+                Susun jam dan mata pelajaran per kelas secara terstruktur dan anti-bentrok.
             </p>
             <div class="banner-badge-row" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <!-- Pemberlakuan Jadwal Aktif oleh Admin (Eksklusif: Otomatis vs Manual) -->
@@ -91,37 +31,37 @@
                         @if ($isManualAktif)
                             <span class="badge"
                                 style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); border: 1px solid rgba(16,185,129,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-check-circle"></i> Jadwal Manual Diberlakukan (Aktif)
+                                <i class="fas fa-check-circle"></i> Manual Aktif
                             </span>
                             <button type="button" class="btn btn-outline btn-toggle-pemberlakuan" data-mode="manual"
                                 data-status="draft" data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
                                 onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
                                 title="Alihkan ke Status Draft (Sembunyikan dari Guru/Siswa)"
-                                style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: rgba(245,158,11,0.4); color: var(--warning, #f59e0b); cursor: pointer;">
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: rgba(245,158,11,0.4); color: var(--warning, #f59e0b); cursor: pointer;">
                                 <i class="fas fa-pause"></i>
                             </button>
                         @elseif ($isOtomatisAktif)
                             <span class="badge"
                                 style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-clock"></i> Status Draft (Jadwal Otomatis Aktif)
+                                <i class="fas fa-clock"></i> Draft
                             </span>
                             <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
                                 data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
                                 onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
                                 title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa (Menonaktifkan Jadwal Otomatis)"
-                                style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
                                 <i class="fas fa-play"></i>
                             </button>
                         @else
                             <span class="badge"
                                 style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-clock"></i> Status Draft (Dalam Penyusunan)
+                                <i class="fas fa-clock"></i> Draft
                             </span>
                             <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
                                 data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
                                 onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
                                 title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa"
-                                style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
+                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
                                 <i class="fas fa-play"></i>
                             </button>
                         @endif
@@ -226,8 +166,7 @@
                             Khusus</span>
                     @else
                         <span class="badge"
-                            style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); font-size: var(--text-xs, 0.75rem); padding: 2px 8px; border-radius: var(--radius-md, 8px);">Hari
-                            Efektif KBM</span>
+                            style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); font-size: var(--text-xs, 0.75rem); padding: 2px 8px; border-radius: var(--radius-md, 8px);">HEB</span>
                     @endif
                 </div>
                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
@@ -246,8 +185,9 @@
         </div>
         <div>
             <a href="{{ route('dashboard.kalender-pendidikan.index') }}" class="btn btn-outline"
-                style="padding: 7px 14px; font-size: var(--text-sm, 0.8125rem);">
-                <i class="fas fa-calendar-alt me-1"></i> Buka Kalender Pendidikan
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                title="Kalender Pendidikan" aria-label="Kalender Pendidikan">
+                <i class="fas fa-calendar-alt"></i>
             </a>
         </div>
     </div>
@@ -324,17 +264,17 @@
             <div class="jadwal-subnav-desktop">
                 @if ($role === 'guru' || $isAdmin)
                     <a href="{{ route('dashboard.jadwal-pelajaran.index', ['view' => 'guru']) }}" class="periode-nav-tab">
-                        <i class="fas fa-calendar-days me-1"></i> Jadwal Mengajar Saya
+                        <i class="fas fa-calendar-days me-1"></i> Jadwal Mengajar
                     </a>
                 @endif
                 @if ($isAdmin || \App\Models\RolePermission::canAccess(session('user'), 'menu_jadwal_kbm', 'read'))
                     <a href="{{ route('dashboard.jadwal-kbm.index') }}" class="periode-nav-tab">
-                        <i class="fas fa-wand-magic-sparkles me-1"></i> Generate Jadwal (Otomatis)
+                        <i class="fas fa-wand-magic-sparkles me-1"></i> Generate Otomatis
                     </a>
                 @endif
                 <a href="{{ route('dashboard.jadwal-kbm.manual.index', $activeRombel ? ['rombel_id' => $activeRombel->rombongan_belajar_id] : []) }}"
                     class="periode-nav-tab active">
-                    <i class="fas fa-pen-to-square me-1"></i> Jadwal Manual (Per Kelas)
+                    <i class="fas fa-pen-to-square me-1"></i> Jadwal Manual
                 </a>
             </div>
         </div>
@@ -364,7 +304,7 @@
         <div class="manual-mobile-switcher">
             <div class="manual-tab-bar">
                 <button type="button" class="manual-tab-btn active" data-tab="matriks">
-                    <i class="fas fa-table-cells me-1"></i> Matriks Jadwal
+                    <i class="fas fa-table-cells me-1"></i> Matriks
                 </button>
                 <button type="button" class="manual-tab-btn" data-tab="mapel">
                     <i class="fas fa-chalkboard-user me-1"></i> Guru &amp; Mapel ({{ $pembelajaranData->count() }})
@@ -396,12 +336,12 @@
                     <a href="{{ route('dashboard.jadwal-kbm.manual.index', ['rombel_id' => $activeRombel->rombongan_belajar_id, 'sumber' => 'dapodik']) }}"
                         class="btn {{ ($sumberPembelajaran ?? 'dapodik') === 'dapodik' ? 'btn-primary' : 'btn-outline' }}"
                         style="padding: 6px 12px; font-size: var(--text-sm);">
-                        <i class="fas fa-cloud-arrow-down me-1"></i> Dapodik
+                        Dapodik
                     </a>
                     <a href="{{ route('dashboard.jadwal-kbm.manual.index', ['rombel_id' => $activeRombel->rombongan_belajar_id, 'sumber' => 'analisis']) }}"
                         class="btn {{ ($sumberPembelajaran ?? 'dapodik') === 'analisis' ? 'btn-primary' : 'btn-outline' }}"
                         style="padding: 6px 12px; font-size: var(--text-sm);">
-                        <i class="fas fa-calculator me-1"></i> Analisis
+                        Analisis
                     </a>
                 </div>
 
@@ -451,15 +391,14 @@
                                     </span>
                                 </div>
 
-                                <button type="button" class="btn btn-sm btn-jadwalkan-mapel"
+                                <button type="button" class="btn btn-sm btn-jadwalkan-mapel" title="{{ $isLengkap ? 'Target JP sudah terpenuhi (tetap bisa dijadwalkan jika perlu)' : 'Jadwalkan mapel ini ke slot kosong' }}" aria-label="Jadwalkan"
+                                    style="width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-xs, 0.75rem); border-radius: var(--radius-sm, 6px); {{ $isLengkap ? 'border: 1px solid var(--border-color); color: var(--text-muted); background: transparent;' : 'background: var(--primary); color: #fff; border: none;' }}"
                                     data-pembelajaran-id="{{ $p->pembelajaran_id }}"
                                     data-mapel-id="{{ $p->mata_pelajaran_id }}"
                                     data-nama-mapel="{{ $p->nama_mata_pelajaran }}" data-ptk-id="{{ $p->ptk_id }}"
                                     data-nama-guru="{{ $p->nama_guru }}" data-target-jp="{{ $p->target_jp }}"
-                                    data-remaining-jp="{{ $p->remaining_jp }}"
-                                    style="padding: 4px 10px; font-size: var(--text-xs, 0.75rem); font-weight: 700; border-radius: var(--radius-sm, 6px); {{ $isLengkap ? 'border: 1px solid var(--border-color); color: var(--text-muted); background: transparent;' : 'background: var(--primary); color: #fff; border: none;' }}"
-                                    title="{{ $isLengkap ? 'Target JP sudah terpenuhi (tetap bisa dijadwalkan jika perlu)' : 'Jadwalkan mapel ini ke slot kosong' }}">
-                                    <i class="fas fa-plus me-1"></i> Jadwalkan
+                                    data-remaining-jp="{{ $p->remaining_jp }}">
+                                    <i class="fas fa-plus"></i>
                                 </button>
                             </div>
                         </div>
@@ -512,10 +451,10 @@
                 <div class="mobile-matriks-switcher">
                     <div class="matriks-view-mode-bar">
                         <button type="button" class="matriks-mode-btn active" data-mode="harian">
-                            <i class="fas fa-calendar-day me-1"></i> Mode Harian
+                            <i class="fas fa-calendar-day me-1"></i> Harian
                         </button>
                         <button type="button" class="matriks-mode-btn" data-mode="tabel">
-                            <i class="fas fa-table-cells me-1"></i> Mode Tabel (Geser)
+                            <i class="fas fa-table-cells me-1"></i> Tabel
                         </button>
                     </div>
                 </div>
@@ -647,7 +586,8 @@
                                                         </span>
                                                     @else
                                                         <button type="button"
-                                                            class="btn btn-sm btn-outline btn-edit-slot"
+                                                            class="btn btn-sm btn-outline btn-edit-slot" title="Edit Slot" aria-label="Edit Slot"
+                                                            style="width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px);"
                                                             data-id="{{ $schedule->id }}"
                                                             data-pembelajaran-id="{{ $schedule->pembelajaran_id }}"
                                                             data-mapel-id="{{ $schedule->mata_pelajaran_id }}"
@@ -656,18 +596,17 @@
                                                             data-jam-mulai="{{ $schedule->jam_ke_mulai }}"
                                                             data-jam-selesai="{{ $schedule->jam_ke_selesai }}"
                                                             data-ruangan="{{ $schedule->ruangan }}"
-                                                            data-keterangan="{{ $schedule->keterangan }}"
-                                                            style="padding: 6px 14px; font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-sm, 6px);">
-                                                            <i class="fas fa-pen me-1"></i> Edit
+                                                            data-keterangan="{{ $schedule->keterangan }}">
+                                                            <i class="fas fa-pen"></i>
                                                         </button>
                                                         <button type="button"
-                                                            class="btn btn-sm btn-outline btn-hapus-slot"
+                                                            class="btn btn-sm btn-outline btn-hapus-slot" title="Hapus Slot" aria-label="Hapus Slot"
+                                                            style="width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); color: var(--danger, #ef4444); border-color: rgba(239,68,68,0.3);"
                                                             data-id="{{ $schedule->id }}"
                                                             data-nama-mapel="{{ $schedule->nama_mata_pelajaran }}"
                                                             data-hari="{{ $schedule->hari }}"
-                                                            data-jam="Jam ke-{{ $schedule->jam_ke_mulai }} s/d {{ $schedule->jam_ke_selesai }}"
-                                                            style="padding: 6px 14px; font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-sm, 6px); color: var(--danger, #ef4444); border-color: rgba(239,68,68,0.3);">
-                                                            <i class="fas fa-trash me-1"></i> Hapus
+                                                            data-jam="Jam ke-{{ $schedule->jam_ke_mulai }} s/d {{ $schedule->jam_ke_selesai }}">
+                                                            <i class="fas fa-trash"></i>
                                                         </button>
                                                     @endif
                                                 </div>
@@ -993,8 +932,6 @@
                                                         data-jam-ke="{{ $jamKe }}"
                                                         title="Klik untuk mengisi mata pelajaran pada hari {{ $h }} Jam Ke-{{ $jamKe }}"
                                                         style="width: 100%; height: calc(100% - 2px); min-height: 54px; background: rgba(99,102,241,0.02); border: 1px dashed rgba(99,102,241,0.22); border-radius: var(--radius-md, 8px); color: var(--text-muted); font-size: var(--text-xs, 0.75rem); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; transition: all 0.15s ease;">
-                                                        <i class="fas fa-plus text-primary"
-                                                            style="font-size: var(--text-xs, 0.75rem); opacity: 0.75;"></i>
                                                         <span
                                                             style="font-size: var(--text-2xs, 0.6875rem); font-weight: 600; color: var(--text-muted);">+
                                                             Isi JP {{ $jamKe }}</span>

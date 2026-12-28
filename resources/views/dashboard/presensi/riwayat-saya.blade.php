@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Riwayat Presensi Saya — SAE')
-@section('dash_title', 'Riwayat Presensi Peserta Didik')
+@section('dash_title', 'Riwayat Presensi')
 
 @push('styles')
     <link rel="stylesheet"
@@ -13,17 +13,16 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-id-card-clip text-primary me-2"></i> Portal Presensi Peserta Didik
+                Presensi Peserta Didik
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Pantau catatan kehadiran harian, waktu ketepatan masuk/pulang, foto verifikasi snapshot, serta pengajuan
-                e-izin secara mandiri.
+                Kehadiran harian, snapshot, dan pengajuan e-Izin.
             </p>
         </div>
         <div class="dash-banner-actions">
             <button type="button" class="btn btn-primary" id="btnBukaModalIzin"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                title="Ajukan Surat Izin / Sakit">
+                title="Ajukan Surat Izin / Sakit" aria-label="Ajukan Surat Izin / Sakit">
                 <i class="fas fa-file-signature"></i>
             </button>
         </div>

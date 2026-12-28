@@ -12,8 +12,8 @@
     @endphp
 
     <x-sae.teknisi-header
-        banner-title="Ceklist Persiapan Kegiatan Rapat"
-        banner-desc="Bukti fisik Indikator #4 — ceklist kesiapan ruang (Ruang & Gedung) dan sarana/fasilitas (Inventaris & Aset) sebelum rapat. Otomatis masuk Jurnal Pelaksanaan Tugas."
+        banner-title="Kesiapan Rapat"
+        banner-desc="Ceklist ruang dan sarana sebelum kegiatan rapat."
         banner-icon="fas fa-clipboard-check"
         banner-color="var(--warning, #f59e0b)"
         :create-route="route('dashboard.teknisi.sarana-rapat.store')"

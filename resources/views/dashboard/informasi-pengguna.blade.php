@@ -1,26 +1,24 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pusat Pengumuman & Informasi — SAE')
-@section('dash_title', 'Pusat Pengumuman & Informasi')
+@section('title', 'Pengumuman & Info — SAE')
+@section('dash_title', 'Pengumuman & Info')
 
 @section('content')
     <!-- Banner Header -->
     <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-bullhorn text-primary me-2"></i> Pusat Pengumuman &amp; Informasi
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Pengumuman &amp; Informasi
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                Pemberitahuan resmi sekolah, agenda akademik, dan pengumuman sistem untuk
-                <strong
-                    style="color: var(--primary); text-transform: capitalize;">{{ str_replace('_', ' ', $role) }}</strong>.
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Pemberitahuan resmi sekolah, agenda, dan pengumuman sistem.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             @if ($canManage)
                 <a href="{{ route('dashboard.pengumuman.index') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Kelola Pengumuman">
+                    title="Kelola Pengumuman" aria-label="Kelola Pengumuman">
                     <i class="fas fa-sliders text-muted"></i>
                 </a>
             @endif
@@ -29,7 +27,7 @@
                 @csrf
                 <button type="submit" class="btn btn-primary" id="btnMarkAllRead"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
-                    title="Tandai Semua Pengumuman Sudah Dibaca" {{ $unreadCount === 0 ? 'disabled' : '' }}>
+                    title="Tandai Semua Pengumuman Sudah Dibaca" aria-label="Tandai Semua Pengumuman Sudah Dibaca" {{ $unreadCount === 0 ? 'disabled' : '' }}>
                     <i class="fas fa-check-double"></i>
                 </button>
             </form>

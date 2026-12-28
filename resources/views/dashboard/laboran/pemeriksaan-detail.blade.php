@@ -7,22 +7,17 @@
     @include('dashboard.laboran.partials.header-actions')
     <div class="dash-content-inner">
         {{-- 1. Banner Header --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-9);">
-            <div style="display: flex; align-items: center; gap: var(--space-7);">
-                <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); flex-shrink: 0;">
-                    <i class="fas fa-list-check"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl); font-weight: var(--font-extrabold); color: var(--text-color); margin: 0;">
                         Ceklist Pemeriksaan
                     </h2>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);">
-                        <span style="font-family: var(--font-family-mono); font-weight: var(--font-bold); color: var(--primary);">{{ $pemeriksaan->nomor_pemeriksaan }}</span>
-                        &bull; {{ \Carbon\Carbon::parse($pemeriksaan->tanggal_pemeriksaan)->translatedFormat('d F Y') }}
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        {{ $pemeriksaan->nomor_pemeriksaan }} &bull;
+                        {{ \Carbon\Carbon::parse($pemeriksaan->tanggal_pemeriksaan)->translatedFormat('d F Y') }}
                         &bull; {{ $jenisList[$pemeriksaan->jenis] ?? $pemeriksaan->jenis }}
-                        @if ($jurusan) &bull; {{ $jurusan->nama_jurusan }} @endif
-                    </div>
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

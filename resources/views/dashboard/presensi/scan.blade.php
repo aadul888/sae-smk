@@ -18,8 +18,7 @@
     <script src="{{ asset('js/theme-init.js') }}?v={{ @filemtime(public_path('js/theme-init.js')) ?: '1' }}"></script>
     <link rel="stylesheet"
         href="{{ asset('css/sae.css') }}?v={{ file_exists(public_path('css/sae.css')) ? filemtime(public_path('css/sae.css')) : time() }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}?v={{ file_exists(public_path('css/dashboard.css')) ? filemtime(public_path('css/dashboard.css')) : time() }}">
+    @include('partials.dashboard-css')
     <link rel="stylesheet"
         href="{{ asset('css/presensi.css') }}?v={{ file_exists(public_path('css/presensi.css')) ? filemtime(public_path('css/presensi.css')) : time() }}">
     <!-- SweetAlert2 (bundle CSS+JS): wajib di head sebelum sae.js agar shim tidak aktif -->

@@ -16,25 +16,14 @@
     <div class="pip-siswa-page">
 
     <!-- Header Banner -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-        <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-            <div
-                style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas fa-hand-holding-dollar"></i>
-            </div>
-            <div style="min-width: 0;">
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Riwayat PIP &amp; Laporan Penggunaan Dana
-                </h2>
-                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    {{ $pd->nama ?? 'Peserta Didik' }} &bull; NISN {{ $pd->nisn ?: '-' }} &bull;
-                    {{ $pd->nama_rombel ?: 'Tanpa Kelas' }}
-                    @if ($isOrangTua)
-                        &bull; Akses Orang Tua/Wali
-                    @endif
-                </div>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Riwayat PIP
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                {{ $pd->nama ?? 'Peserta Didik' }} &bull; NISN {{ $pd->nisn ?: '-' }} &bull; {{ $pd->nama_rombel ?: 'Tanpa Kelas' }}
+            </p>
         </div>
     </div>
 

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Data — Peserta Didik Aktif — SAE')
+@section('title', 'Peserta Didik Aktif — SAE')
 @section('dash_title', 'Peserta Didik Aktif')
 
 @section('content')
@@ -47,13 +47,13 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-user-graduate text-primary me-2"></i> {{ !empty($isGuruScope) ? 'Daftar Peserta Didik Kelas Ajar' : 'Manajemen Data — Peserta Didik Aktif' }}
+                {{ !empty($isGuruScope) ? 'Peserta Didik Kelas Ajar' : 'Peserta Didik Aktif' }}
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
                 @if (!empty($isGuruScope))
-                    Daftar peserta didik pada kelas yang Anda ajar. Data bersumber dari tabel <strong>Peserta Didik</strong> (Dapodik).
+                    Daftar peserta didik pada kelas yang Anda ajar (Dapodik).
                 @else
-                    Direktori data peserta didik aktif bersumber langsung dari tabel <strong>Peserta Didik</strong> (Dapodik).
+                    Direktori peserta didik aktif dari data Dapodik.
                 @endif
             </p>
         </div>
@@ -68,7 +68,7 @@
             @if (empty($isGuruScope) && \App\Models\RolePermission::canAccess($user ?? session('user'), 'menu_dapodik'))
                 <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Tarik Data Dapodik">
+                    title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                     <i class="fas fa-cloud-arrow-down"></i>
                 </a>
             @endif
@@ -929,10 +929,6 @@
     @include('kartu-pelajar.modal-preview')
     @include('kartu-pelajar.modal-cetak-rombel')
     @include('dashboard.peserta-didik-aktif-modal-cetak')
-
-    @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/kartu-pelajar.css') }}">
-    @endpush
 
     @push('scripts')
         <script src="{{ asset('js/peserta-didik-aktif.js') }}?v={{ filemtime(public_path('js/peserta-didik-aktif.js')) }}">

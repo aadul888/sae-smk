@@ -13,8 +13,8 @@
     @endphp
 
     <x-sae.teknisi-header
-        banner-title="Administrasi & Jadwal Pembagian Area Tugas Kebersihan"
-        banner-desc="Bukti fisik Indikator #1 — jadwal area tugas kebersihan & pengolahan sampah serta penerimaan laporan siswa tidak disiplin dari Tim Keamanan."
+        banner-title="Jadwal Area Tugas"
+        banner-desc="Jadwal kebersihan, pengolahan sampah, dan laporan siswa."
         banner-icon="fas fa-clipboard-list"
         banner-color="var(--primary, #3b82f6)"
         :create-route="route('dashboard.teknisi.area-tugas.store')"

@@ -42,9 +42,12 @@ return [
         'redirect_uri' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
     ],
 
-    'gemini' => [
-        'key'   => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+    // TokenomixAI — gateway kompatibel OpenAI Chat Completions
+    // (dipakai fitur impor denah via gambar pada Peta Sekolah).
+    'tokenomix' => [
+        'base_url' => 'https://api.tokenomixai.com/v1',
+        'key'      => env('TOKENOMIX_API_KEY'),
+        'model'    => 'deepseek-v4.1-flash-1214',
     ],
 
 ];

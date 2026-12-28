@@ -20,7 +20,7 @@
 
     <x-sae.teknisi-header
         banner-title="Jurnal Pelaksanaan Tugas"
-        banner-desc="Konfirmasi rencana Jadwal Area Tugas: sudah / belum dikerjakan. Baris hari ini terisi otomatis dari jadwal aktif."
+        banner-desc="Konfirmasi rencana area tugas yang sudah dikerjakan."
         banner-icon="fas fa-list-check"
         banner-color="var(--primary, #3b82f6)"
         :filter-route="route('dashboard.teknisi.pelaksanaan-harian.index')"

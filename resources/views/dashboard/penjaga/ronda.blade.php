@@ -5,21 +5,15 @@
 @section('content')
     <div class="content-wrapper">
         <!-- 1. Header Banner & Actions -->
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(59,130,246,0.12); color: var(--primary, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="fas fa-moon"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Buku Jaga Malam &amp; Ronda Penjaga Sekolah
+                        Jaga Malam & Ronda
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        Pencatatan kontrol keliling malam hari, pengecekan kunci pintu/jendela, lampu penerangan, dan
-                        keamanan aset.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Kontrol keliling malam, kunci, lampu, dan aset.
+                    </p>
                 </div>
             </div>
 
@@ -258,7 +252,13 @@
             @if ($list->hasPages())
                 <div class="datatable-footer">
                     @include('partials.datatable-pagination', ['paginator' => $list])
-                    style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 99999 !important; justify-content: center; align-items: center;">
+                </div>
+            @endif
+        </div>
+
+        {{-- Modal Form Ronda --}}
+        <div id="modalRonda"
+            style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 99999 !important; justify-content: center; align-items: center;">
                     <div class="card"
                         style="width: 100%; max-width: 550px; margin: 20px; max-height: 90vh; overflow-y: auto;">
                         <div

@@ -8,23 +8,23 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-calendar-check text-primary me-2"></i> Riwayat Presensi Harian
+                Riwayat Presensi Harian
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Catatan kehadiran, ketepatan waktu, bukti snapshot terminal, dan cetak laporan resmi.
+                Kehadiran, ketepatan waktu, snapshot, dan cetak laporan.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard.peserta-didik.presensi.cetak', request()->all()) }}" target="_blank"
                 class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Cetak Rekapitulasi Presensi Resmi">
+                title="Cetak Rekapitulasi Presensi Resmi" aria-label="Cetak Rekapitulasi Presensi Resmi">
                 <i class="fas fa-print"></i>
             </a>
             @if ($canCreate)
                 <a href="{{ route('dashboard.peserta-didik.izin.index') }}" class="btn btn-primary"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Ajukan Surat Izin / Sakit">
+                    title="Ajukan Surat Izin / Sakit" aria-label="Ajukan Surat Izin / Sakit">
                     <i class="fas fa-envelope-open-text"></i>
                 </a>
             @endif

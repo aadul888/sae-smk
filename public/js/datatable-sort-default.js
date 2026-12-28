@@ -42,6 +42,23 @@
         "#tableDataContainer thead th, #tableMonitoringContainer thead th, " +
         ".datatable-card-wrapper thead th, .dash-table-card thead th";
 
+    function markAccessible(th) {
+        th.setAttribute("tabindex", th.hasAttribute("tabindex") ? th.getAttribute("tabindex") : "0");
+        th.setAttribute("role", "button");
+        if (!th.hasAttribute("aria-sort")) th.setAttribute("aria-sort", "none");
+        if (!th.hasAttribute("aria-label") && !th.getAttribute("title")) {
+            var label = normText(th);
+            if (label) th.setAttribute("title", "Urutkan berdasarkan " + label);
+        }
+    }
+
+    function syncAriaSort(table, active) {
+        if (!table) return;
+        table.querySelectorAll("th.sortable-th[aria-sort]").forEach(function (th) {
+            th.setAttribute("aria-sort", th === active ? (th.getAttribute("data-sae-dir") === "asc" ? "ascending" : "descending") : "none");
+        });
+    }
+
     function enhance(root) {
         (root || document).querySelectorAll(HEAD_SELECTOR).forEach(function (th) {
             if (th.classList.contains("sortable-th")) return; // sudah ditangani modul
@@ -68,6 +85,7 @@
 
             th.classList.add("sortable-th");
             th.setAttribute("data-sae-col", String(idx));
+            markAccessible(th);
             if (!th.querySelector(".sort-icon")) {
                 var icon = document.createElement("span");
                 icon.className = "sort-icon";
@@ -119,6 +137,8 @@
             return dir === "asc" ? cmp : -cmp;
         });
 
+        syncAriaSort(table, th);
+
         var frag = document.createDocumentFragment();
         decorated.forEach(function (d) {
             frag.appendChild(d.row);
@@ -132,6 +152,14 @@
         if (emptyRow) tbody.appendChild(emptyRow);
     }
 
+    document.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var th = e.target.closest && e.target.closest("th.sortable-th[data-sae-col]");
+        if (!th) return;
+        e.preventDefault();
+        sortTable(th);
+    });
+
     // Fallback handler: hanya untuk header auto (tanpa data-sort milik modul).
     document.addEventListener("click", function (e) {
         var th = e.target.closest("th.sortable-th[data-sae-col]");
@@ -140,14 +168,29 @@
         sortTable(th);
     });
 
+    // Header sortable milik modul (punya data-sort sendiri) tetap perlu
+    // atribut aksesibilitas agar bisa dioperasikan dengan keyboard.
+    function enhanceModuleHeaders(root) {
+        (root || document).querySelectorAll("th.sortable-th").forEach(function (th) {
+            if (th.hasAttribute("data-sae-col")) return;
+            if (th.closest(".modal-backdrop")) return;
+            markAccessible(th);
+            if (!th.hasAttribute("aria-sort")) {
+                th.setAttribute("aria-sort", th.classList.contains("sorted") ? (th.classList.contains("sorted-asc") ? "ascending" : "descending") : "none");
+            }
+        });
+    }
+
     // Tandai setelah seluruh skrip modul terpasang (hindari rebutan binding langsung).
     window.addEventListener("load", function () {
         enhance(document);
+        enhanceModuleHeaders(document);
     });
 
     // Tandai ulang setiap tabel di-refresh via window.refreshLiveTable().
     window.addEventListener("sae:tableRefreshed", function () {
         enhance(document);
+        enhanceModuleHeaders(document);
     });
 
     // Hook utilitas (dipakai ulang modul lain / uji cepat).

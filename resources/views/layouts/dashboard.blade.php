@@ -57,10 +57,8 @@
         href="{{ asset('css/components.css') }}?v={{ file_exists(public_path('css/components.css')) ? filemtime(public_path('css/components.css')) : time() }}">
     <link rel="stylesheet"
         href="{{ asset('css/sae.css') }}?v={{ file_exists(public_path('css/sae.css')) ? filemtime(public_path('css/sae.css')) : time() }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}?v={{ file_exists(public_path('css/dashboard.css')) ? filemtime(public_path('css/dashboard.css')) : time() }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/kartu-pelajar.css') }}?v={{ file_exists(public_path('css/kartu-pelajar.css')) ? filemtime(public_path('css/kartu-pelajar.css')) : time() }}">
+    @include('partials.dashboard-css')
+    @include('partials.kartu-pelajar-css')
     @stack('styles')
 
     <!-- Local Chart.js -->
@@ -68,6 +66,12 @@
 </head>
 
 <body>
+    <a href="#main" class="sae-sr-only sae-skip-link"
+        style="position:absolute; left:8px; top:8px; z-index:var(--z-toast,1100); background:var(--primary,#2563eb); color:#fff; padding:10px 16px; border-radius:var(--radius-md,8px); font-weight:600; text-decoration:none;"
+        onfocus="this.style.position='fixed'; this.style.width='auto'; this.style.height='auto'; this.style.clip='auto';"
+        onblur="this.style.position='absolute'; this.style.width='1px'; this.style.height='1px'; this.style.clip='rect(0,0,0,0)';">
+        Lewati ke konten utama
+    </a>
     <div class="dashboard-wrapper">
         <!-- Sidebar Khusus Dashboard -->
         @include('partials.dash-sidebar')
@@ -97,7 +101,7 @@
             @endif
 
             <!-- Body View -->
-            <main class="dash-body">
+            <main class="dash-body" id="main" tabindex="-1">
                 @include('partials.flash-messages')
                 @include('partials.form-error-focus')
 
@@ -164,6 +168,12 @@
         </script>
         <script
             src="{{ asset('js/update-badge.js') }}?v={{ file_exists(public_path('js/update-badge.js')) ? filemtime(public_path('js/update-badge.js')) : time() }}">
+        </script>
+        <script
+            src="{{ asset('js/table-scroll-hint.js') }}?v={{ file_exists(public_path('js/table-scroll-hint.js')) ? filemtime(public_path('js/table-scroll-hint.js')) : time() }}">
+        </script>
+        <script
+            src="{{ asset('js/mobile-ui.js') }}?v={{ file_exists(public_path('js/mobile-ui.js')) ? filemtime(public_path('js/mobile-ui.js')) : time() }}">
         </script>
         @stack('scripts')
 </body>

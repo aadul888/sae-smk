@@ -5,21 +5,14 @@
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: var(--space-6);">
-            <div
-                style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(59, 130, 246, 0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl); flex-shrink: 0;">
-                <i class="fas fa-certificate"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl); font-weight: 800; color: var(--text-main); margin: 0 0 2px 0;">
-                    Sertifikat Akreditasi Sekolah
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm); margin: 0;">
-                    Unggah berkas sertifikat akreditasi dan publikasikan agar alumni dapat mengunduhnya kembali.
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Sertifikat Akreditasi
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Unggah dan publikasikan sertifikat akreditasi untuk alumni.
+            </p>
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
@@ -128,7 +121,7 @@
                 <input type="text" id="liveSearch" placeholder="Cari judul, nomor, lembaga..." value="{{ $q }}"
                     autocomplete="off">
                 <button type="button" id="clearSearch" class="clear-search {{ $q !== '' ? 'visible' : '' }}"
-                    title="Hapus pencarian">
+                    title="Hapus pencarian" aria-label="Hapus pencarian">
                     <i class="fas fa-times"></i>
                 </button>
             </div>

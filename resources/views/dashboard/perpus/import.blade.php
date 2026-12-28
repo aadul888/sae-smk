@@ -4,16 +4,15 @@
 
 @section('content')
     <div class="dash-content-inner">
-        <div class="dash-banner" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+        <div class="dash-banner">
             <div style="display:flex;align-items:center;gap:14px;">
-                <div style="width:48px;height:48px;border-radius:var(--radius-lg,12px);background:rgba(6,182,212,0.12);color:var(--accent,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:var(--text-2xl,1.5rem);flex-shrink:0;">
-                    <i class="fas fa-file-import"></i>
-                </div>
                 <div>
-                    <h2 style="font-size:var(--text-xl,1.25rem);font-weight:800;color:var(--text-color);margin:0;">Import Katalog &amp; Input Cepat Barcode</h2>
-                    <div style="font-size:var(--text-sm,0.8125rem);color:var(--text-muted);margin-top:2px;">
-                        Impor massal dari Excel/CSV, atau catat buku baru satuan via scan barcode/QR kamera.
-                    </div>
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Impor Katalog
+                    </h2>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Impor massal Excel/CSV atau input barcode.
+                    </p>
                 </div>
             </div>
         </div>

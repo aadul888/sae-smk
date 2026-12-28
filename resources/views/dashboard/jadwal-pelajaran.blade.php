@@ -5,13 +5,12 @@
 
 @section('content')
     <!-- 1. Header Banner -->
-    <div class="dash-banner" style="margin-bottom: 20px;">
+    <div class="dash-banner">
         <div>
-            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-calendar-days text-primary me-2"></i>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
                 {{ $isViewingGuru ? 'Jadwal Mengajar Guru' : ($isViewingSiswa ? 'Jadwal Pelajaran Kelas' : 'Jadwal Pelajaran & Mengajar') }}
             </h2>
-            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
                 @if ($isViewingSiswa && $studentRombel)
                     Kelas: <strong style="color: var(--text-color);">{{ $studentRombel->nama }}</strong>
                     @if (!empty($studentRombel->ptk_id_str))
@@ -35,7 +34,7 @@
             @if ($isGuru || $isViewingGuru)
                 <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Presensi Mengajar Guru">
+                    title="Presensi Mengajar Guru" aria-label="Presensi Mengajar Guru">
                     <i class="fas fa-calendar-check text-primary"></i>
                 </a>
             @endif
@@ -190,12 +189,12 @@
                             style="display: inline-flex; border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); overflow: hidden; height: 38px;">
                             <button type="button" id="btnJadwalViewTable" class="btn btn-primary"
                                 style="height: 100%; border: none; border-radius: 0; padding: 0 12px; font-size: var(--text-sm, 0.8125rem); display: inline-flex; align-items: center; gap: 6px;"
-                                title="Tampilan Tabel Datatable">
+                                title="Tampilan Tabel Datatable" aria-label="Tampilan Tabel Datatable">
                                 <i class="fas fa-table-list"></i> <span class="d-none-mobile">Tabel</span>
                             </button>
                             <button type="button" id="btnJadwalViewGrid" class="btn btn-outline"
                                 style="height: 100%; border: none; border-radius: 0; padding: 0 12px; font-size: var(--text-sm, 0.8125rem); display: inline-flex; align-items: center; gap: 6px;"
-                                title="Tampilan Kartu Grid">
+                                title="Tampilan Kartu Grid" aria-label="Tampilan Kartu Grid">
                                 <i class="fas fa-grip"></i> <span class="d-none-mobile">Kartu</span>
                             </button>
                         </div>
@@ -207,7 +206,7 @@
                         <input type="text" name="q" id="searchJadwalInput"
                             placeholder="Cari mapel, kelas, ruangan..." value="{{ request('q') }}" autocomplete="off">
                         <button type="button" class="clear-search {{ request('q') ? 'visible' : '' }}"
-                            id="clearSearchJadwalBtn" title="Hapus pencarian">
+                            id="clearSearchJadwalBtn" title="Hapus pencarian" aria-label="Hapus pencarian">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -355,7 +354,7 @@
                                     <div class="cell-col-right" style="align-items: center; display: inline-flex; gap: 6px; justify-content: center;">
                                         @if (!empty($item->can_manage))
                                             <button type="button" class="btn-icon btn-jadwal-edit"
-                                                title="Edit Slot Jadwal"
+                                                title="Edit Slot Jadwal" aria-label="Edit Slot Jadwal"
                                                 data-id="{{ $item->id }}"
                                                 data-pembelajaran-id="{{ $item->pembelajaran_id }}"
                                                 data-rombel-id="{{ $item->rombongan_belajar_id }}"
@@ -370,7 +369,7 @@
                                                 <i class="fas fa-pen"></i>
                                             </button>
                                             <button type="button" class="btn-icon btn-jadwal-hapus"
-                                                title="Hapus Slot Jadwal"
+                                                title="Hapus Slot Jadwal" aria-label="Hapus Slot Jadwal"
                                                 data-id="{{ $item->id }}"
                                                 data-nama-mapel="{{ $item->nama_mata_pelajaran }}"
                                                 data-hari="{{ $item->hari }}"
@@ -507,7 +506,7 @@
                         @if (!empty($item->can_manage) || $isGuru)
                             <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px; display: flex; justify-content: flex-end; align-items: center; gap: 6px;">
                                 @if (!empty($item->can_manage))
-                                    <button type="button" class="btn-icon btn-jadwal-edit" title="Edit Slot Jadwal"
+                                    <button type="button" class="btn-icon btn-jadwal-edit" title="Edit Slot Jadwal" aria-label="Edit Slot Jadwal"
                                         data-id="{{ $item->id }}"
                                         data-pembelajaran-id="{{ $item->pembelajaran_id }}"
                                         data-rombel-id="{{ $item->rombongan_belajar_id }}"
@@ -521,7 +520,7 @@
                                         style="width: 32px; height: 32px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--primary); display: inline-flex; align-items: center; justify-content: center;">
                                         <i class="fas fa-pen"></i>
                                     </button>
-                                    <button type="button" class="btn-icon btn-jadwal-hapus" title="Hapus Slot Jadwal"
+                                    <button type="button" class="btn-icon btn-jadwal-hapus" title="Hapus Slot Jadwal" aria-label="Hapus Slot Jadwal"
                                         data-id="{{ $item->id }}"
                                         data-nama-mapel="{{ $item->nama_mata_pelajaran }}"
                                         data-hari="{{ $item->hari }}"

@@ -66,49 +66,37 @@
 
     @if ($pd)
         <!-- 1. Header Banner Profil Siswa -->
-        <div class="dash-banner"
-            style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%); border: 1px solid rgba(99, 102, 241, 0.25); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-radius: var(--radius-xl, 16px); padding: 20px 24px;">
-            <div style="display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0;">
+        <div class="dash-banner">
+            <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
                 @if ($photoUrl)
                     <div
-                        style="flex-shrink: 0; width: 78px; height: 98px; display: flex; align-items: center; justify-content: center; background: transparent; border-radius: var(--radius-lg, 12px); overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.18);">
+                        style="flex-shrink: 0; width: 52px; height: 68px; border-radius: var(--radius-md, 8px); overflow: hidden;">
                         <img src="{{ $photoUrl }}" alt="{{ $pd->nama }}"
                             style="width: 100%; height: 100%; object-fit: cover;"
                             onerror="this.style.display='none'; this.parentElement.style.display='none';">
                     </div>
                 @else
                     <div
-                        style="flex-shrink: 0; width: 68px; height: 68px; border-radius: var(--radius-xl, 16px); background: rgba(99,102,241,0.15); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-3xl, 1.875rem);">
-                        <i class="fas fa-folder-open"></i>
+                        style="flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.15); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); font-weight: 800;">
+                        {{ mb_substr($pd->nama ?? 'S', 0, 1) }}
                     </div>
                 @endif
 
                 <div style="flex: 1; min-width: 0;">
-                    <div style="font-size: var(--text-sm, 0.8125rem); font-weight: 600; color: var(--text-muted); margin-bottom: 2px;">
-                        Validasi Berkas Persyaratan &amp; Dokumen Siswa
-                    </div>
-                    <h2
-                        style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0; line-height: 1.25;">
-                        {{ $pd->nama }}
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Berkas Peserta Didik
                     </h2>
-                    <div
-                        style="display: flex; align-items: center; gap: 12px; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); flex-wrap: wrap; margin-bottom: 8px;">
-                        <span><i class="fas fa-id-card text-primary me-1"></i> NISN:
-                            <strong>{{ $pd->nisn ?: '-' }}</strong></span>
-                        <span><i class="fas fa-fingerprint text-info me-1"></i> NIK:
-                            <strong>{{ $pd->nik ?: '-' }}</strong></span>
-                        <span><i class="fas fa-school text-warning me-1"></i> Rombel:
-                            <strong>{{ $pd->nama_rombel ?: '-' }}</strong></span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <div
-                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--primary);">
-                            <i class="fas fa-file-pdf"></i> Format Wajib: Dokumen PDF Tunggal
-                        </div>
-                        <div
-                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--success, #10b981);">
-                            <i class="fas fa-shield-halved"></i> Validasi Resmi Tim Kesiswaan
-                        </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Kelola administrasi, validasi, dan cetak berkas peserta didik.
+                    </p>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        {{ $pd->nama }} &bull; {{ $pd->nama_rombel ?: '-' }}
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                        <span class="badge badge-primary">NISN {{ $pd->nisn ?: '-' }}</span>
+                        <span class="badge badge-outline">NIK {{ $pd->nik ?: '-' }}</span>
+                        <span class="badge badge-primary">PDF Tunggal</span>
+                        <span class="badge badge-success">Validasi Kesiswaan</span>
                     </div>
                 </div>
             </div>
@@ -116,14 +104,14 @@
             <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <a href="{{ route('dashboard.identitas.index') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Identitas Lengkap Peserta Didik">
+                    title="Identitas Lengkap Peserta Didik" aria-label="Identitas Lengkap Peserta Didik">
                     <i class="fas fa-id-card-clip text-primary"></i>
                 </a>
                 @if (in_array($userRole, ['admin', 'tendik'], true))
                     <a href="{{ route('dashboard.kesiswaan.peserta-didik.index', ['tab' => 'berkas']) }}"
                         class="btn btn-primary"
                         style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                        title="Pengelolaan Berkas Kesiswaan">
+                        title="Pengelolaan Berkas Kesiswaan" aria-label="Pengelolaan Berkas Kesiswaan">
                         <i class="fas fa-clipboard-check"></i>
                     </a>
                 @endif

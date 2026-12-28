@@ -13,8 +13,8 @@
     @endphp
 
     <x-sae.teknisi-header
-        banner-title="Peminjaman Sarpras (Teknisi)"
-        banner-desc="Peminjaman ruang/bangunan & inventaris aset Sarpras. Terpisah dari peminjaman jurusan; data mengikuti penanggung jawab ruang."
+        banner-title="Peminjaman Sarpras"
+        banner-desc="Peminjaman ruang dan inventaris aset oleh unit kerja."
         banner-icon="fas fa-hand-holding"
         banner-color="var(--info, #0ea5e9)"
         :create-route="route('dashboard.teknisi.peminjaman.store')"

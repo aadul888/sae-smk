@@ -29,7 +29,7 @@ class UpdateService
      * padahal CLI menemukannya. Fungsi ini mencari keduanya di lokasi umum lalu
      * menambahkannya ke PATH proses saat ini. Aman dipanggil berulang.
      */
-    protected function ensureGitInPath(): void
+    protected function ensureGitInPath(bool $needComposer = true): void
     {
         $dirs = [];
         if (DIRECTORY_SEPARATOR === '\\') {
@@ -55,12 +55,12 @@ class UpdateService
             $this->prependPathForBinary('git', $dirs);
         }
 
-        // Composer: cek `composer --version`; bila tak dikenali, cari & tambahkan.
-        // Dulu probe hanya mencocokkan kata "composer" sehingga keluaran error
-        // "'composer' is not recognized" ikut dianggap ada.
-        $compProbe = trim((string) @shell_exec('composer --version 2>&1'));
-        if ($this->isShellCommandError($compProbe) || stripos($compProbe, 'composer') === false) {
-            $this->prependPathForBinary('composer', $dirs);
+        // Composer hanya diperlukan saat update dependensi, bukan saat cek status.
+        if ($needComposer) {
+            $compProbe = trim((string) @shell_exec('composer --version 2>&1'));
+            if ($this->isShellCommandError($compProbe) || stripos($compProbe, 'composer') === false) {
+                $this->prependPathForBinary('composer', $dirs);
+            }
         }
     }
 
@@ -105,7 +105,7 @@ class UpdateService
         // Non-interaktif: cegah git menunggu input kredensial. putenv() berfungsi
         // di Linux maupun Windows; prefiks "VAR=x cmd" hanya valid di shell POSIX.
         @putenv('GIT_TERMINAL_PROMPT=0');
-        $this->ensureGitInPath();
+        $this->ensureGitInPath(false);
 
         $setting = Table::exists('settings') ? DB::table('settings')->where('id', 1)->first() : null;
         // Versi = konstanta kode; settings.app_version hanya mirror (ditulis saat update via updater).

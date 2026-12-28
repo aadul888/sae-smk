@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Presensi & Jurnal Ekskul — ' . $ekskul->nama_ekskul . ' — SAE')
-@section('dash_title', 'Presensi & Jurnal Ekstrakurikuler')
+@section('dash_title', 'Presensi Ekskul')
 
 @section('content')
     {{-- 1. Header Banner --}}

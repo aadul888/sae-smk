@@ -7,19 +7,15 @@
     @include('dashboard.laboran.partials.header-actions')
     <div class="dash-content-inner">
         {{-- Banner (Tupoksi #7) --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-9);">
-            <div style="display: flex; align-items: center; gap: var(--space-7);">
-                <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(139,92,246,0.12); color: var(--purple, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); flex-shrink: 0;">
-                    <i class="fas fa-box-archive"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
-                    <h2 style="font-size: var(--text-xl); font-weight: var(--font-extrabold); color: var(--text-color); margin: 0;">
-                        Arsip Dokumen Laboratorium
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Arsip Dokumen Lab
                     </h2>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);">
-                        Bukti fisik Tupoksi #7 — ordner digital BA kerusakan, kartu peminjaman, &amp; dokumen lain.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Dokumen BA kerusakan, peminjaman, dan arsip lab.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

@@ -1,0 +1,771 @@
+/* ==========================================================================
+   Template: cetak-disposisi.blade.php
+   ========================================================================== */
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #111827;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            padding: 24px;
+        }
+
+        .cetak-page {
+            background: #fff;
+            margin: 0 auto 28px auto;
+            padding: 24px 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-md, 8px);
+            position: relative;
+            overflow: hidden;
+            max-width: 850px;
+        }
+
+        /* Watermark Logo SAE */
+        .watermark-sae {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .watermark-sae img {
+            width: 100%;
+            height: auto;
+            filter: grayscale(100%);
+        }
+
+        /* Kop Surat Sekolah Resmi */
+        .kop-container {
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .kop-image {
+            width: 100%;
+            max-height: none !important; height: auto !important;
+            object-fit: contain;
+            display: block;
+            border-bottom: none !important;
+            padding-bottom: 8px;
+        }
+
+        .kop-fallback {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: none !important;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .kop-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .kop-text-wrap {
+            flex: 1;
+        }
+
+        .kop-title {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #111827;
+        }
+
+        .kop-subtitle {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            line-height: 1.35;
+        }
+
+        /* Header Dokumen Bersih */
+        .doc-header {
+            text-align: center;
+            margin-bottom: 18px;
+            border: none;
+            padding-bottom: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-header .doc-title-main {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1e3a8a;
+            margin: 0 0 2px 0;
+        }
+
+        .doc-header .doc-subtitle {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        /* Table Box Disposisi */
+        .table-disp {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm, 0.8125rem);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .table-disp th,
+        .table-disp td {
+            border: 1px solid #9ca3af;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+
+        .table-disp th {
+            background-color: #f3f4f6;
+            font-weight: 700;
+            color: #111827;
+            width: 160px;
+        }
+
+        /* Checkbox list instruksi */
+        .instruksi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: var(--text-sm, 0.8125rem);
+        }
+
+        .instruksi-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .box-check {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #111827;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs, 0.75rem);
+            font-weight: bold;
+        }
+
+        /* Signatures Area */
+        .signature-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            font-size: var(--text-sm, 0.8125rem);
+            page-break-inside: avoid;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sig-box {
+            text-align: center;
+            width: 240px;
+        }
+
+        .sig-title {
+            color: #4b5563;
+            line-height: 1.35;
+            margin-bottom: 60px;
+        }
+
+        .sig-name {
+            font-weight: 700;
+            text-decoration: underline;
+            color: #111827;
+        }
+
+        .sig-nip {
+            font-size: var(--text-xs, 0.75rem);
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        /* Footer Verifikasi Dokumen Digital */
+        .doc-footer {
+            margin-top: 24px;
+            padding-top: 10px;
+            border-top: 1px dashed #d1d5db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-xs, 0.75rem);
+            color: #6b7280;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Floating bar */
+        /* standardized toolbar */
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            border-radius: var(--radius-2xl, 20px);
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-print {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-print:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-back {
+            background: #4b5563;
+            color: #fff;
+        }
+
+        .btn-back:hover {
+            background: #374151;
+        }
+
+        .orientation-switch {
+            display: inline-flex;
+            align-items: center;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-2xl, 20px);
+            padding: 2px;
+        }
+
+        .btn-orientasi {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            color: #4b5563;
+            border-radius: var(--radius-2xl, 20px);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-orientasi:hover {
+            color: #111827;
+        }
+
+        .btn-orientasi.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3);
+        }
+
+        
+
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+            }
+
+            .cetak-page {
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin-bottom: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .no-print-bar {
+                display: none !important;
+            }
+        }
+
+/* ==========================================================================
+   Template: cetak-spt.blade.php
+   ========================================================================== */
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        body {
+            font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #1f2937;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .page-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 1.5cm;
+            margin: 0 auto;
+            background: #ffffff;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .kop-surat {
+            border-bottom: 2px solid #000000 !important;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .kop-surat img {
+            width: 100%;
+            max-height: none !important; height: auto !important;
+            object-fit: contain;
+        }
+        .kop-fallback h2 {
+            margin: 0;
+            font-size: 13pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #111827;
+        }
+        .kop-fallback h1 {
+            margin: 4px 0;
+            font-size: 17pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #1e3a8a;
+        }
+        .kop-fallback p {
+            margin: 0;
+            font-size: 9.5pt;
+            color: #4b5563;
+        }
+        .doc-title {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .doc-title h3 {
+            margin: 0;
+            font-size: 13pt;
+            text-decoration: underline;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #111827;
+        }
+        .doc-title .doc-num {
+            margin: 4px 0 0 0;
+            font-size: 10.5pt;
+            color: #374151;
+        }
+        .content-body {
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+        table.table-gtk {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 20px 0;
+        }
+        table.table-gtk th, table.table-gtk td {
+            border: 1px solid #374151;
+            padding: 8px 10px;
+            font-size: 10pt;
+        }
+        table.table-gtk th {
+            background-color: #f3f4f6;
+            font-weight: 700;
+            text-align: center;
+        }
+        .ttd-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .ttd-box {
+            width: 250px;
+            text-align: center;
+        }
+        .no-print {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 999;
+        }
+        .btn-print {
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            border-radius: var(--radius-md, 8px);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .page-container {
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+                min-height: auto;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+/* ==========================================================================
+   Template: cetak-surat-keterangan.blade.php
+   ========================================================================== */
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #111827;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            padding: 24px;
+        }
+
+        .cetak-page {
+            background: #fff;
+            margin: 0 auto 28px auto;
+            padding: 24px 35px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-md, 8px);
+            position: relative;
+            overflow: hidden;
+            max-width: 850px;
+        }
+
+        /* Watermark Logo SAE */
+        .watermark-sae {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .watermark-sae img {
+            width: 100%;
+            height: auto;
+            filter: grayscale(100%);
+        }
+
+        /* Kop Surat Sekolah Resmi */
+        .kop-container {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .kop-image {
+            width: 100%;
+            max-height: none !important; height: auto !important;
+            object-fit: contain;
+            display: block;
+            border-bottom: none !important;
+            padding-bottom: 8px;
+        }
+
+        .kop-fallback {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: none !important;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .kop-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .kop-text-wrap {
+            flex: 1;
+        }
+
+        .kop-title {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #111827;
+        }
+
+        .kop-subtitle {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            line-height: 1.35;
+        }
+
+        /* Header Judul Surat Resmi */
+        .doc-header {
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-header .doc-title-main {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #111827;
+            text-decoration: underline;
+            margin: 0 0 2px 0;
+        }
+
+        .doc-header .doc-subtitle {
+            font-size: var(--text-base, 0.875rem);
+            color: #374151;
+            font-weight: 600;
+        }
+
+        /* Isi Naskah Surat */
+        .surat-body {
+            font-size: var(--text-base, 0.875rem);
+            line-height: 1.6;
+            margin-bottom: 24px;
+            text-align: justify;
+            position: relative;
+            z-index: 1;
+        }
+
+        .surat-body p {
+            margin-bottom: 12px;
+            text-indent: 28px;
+        }
+
+        /* Tabel Biodata Siswa */
+        .table-bio {
+            width: 100%;
+            margin: 12px 0 16px 20px;
+            font-size: var(--text-base, 0.875rem);
+            border-collapse: collapse;
+        }
+
+        .table-bio td {
+            padding: 4px 6px;
+            vertical-align: top;
+        }
+
+        .table-bio td.label {
+            width: 180px;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        .table-bio td.colon {
+            width: 12px;
+        }
+
+        .table-bio td.val {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Signatures Area */
+        .signature-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+            font-size: var(--text-base, 0.875rem);
+            page-break-inside: avoid;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sig-box {
+            text-align: center;
+            width: 260px;
+        }
+
+        .sig-date {
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .sig-title {
+            color: #111827;
+            font-weight: 700;
+            margin-bottom: 65px;
+        }
+
+        .sig-name {
+            font-weight: 800;
+            text-decoration: underline;
+            color: #111827;
+        }
+
+        .sig-nip {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            margin-top: 2px;
+        }
+
+        /* Footer Verifikasi Dokumen Digital */
+        .doc-footer {
+            margin-top: 30px;
+            padding-top: 12px;
+            border-top: 1px dashed #d1d5db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-xs, 0.75rem);
+            color: #6b7280;
+            position: relative;
+            z-index: 1;
+        }
+
+        .qr-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qr-badge img {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #d1d5db;
+            padding: 2px;
+            background: #fff;
+            border-radius: var(--radius-xs, 4px);
+        }
+
+        /* Floating bar */
+        /* standardized toolbar */
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            border-radius: var(--radius-2xl, 20px);
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-print {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-print:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-back {
+            background: #4b5563;
+            color: #fff;
+        }
+
+        .btn-back:hover {
+            background: #374151;
+        }
+
+        .orientation-switch {
+            display: inline-flex;
+            align-items: center;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-2xl, 20px);
+            padding: 2px;
+        }
+
+        .btn-orientasi {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            color: #4b5563;
+            border-radius: var(--radius-2xl, 20px);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-orientasi:hover {
+            color: #111827;
+        }
+
+        .btn-orientasi.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3);
+        }
+
+        
+
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+            }
+
+            .cetak-page {
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin-bottom: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .no-print-bar {
+                display: none !important;
+            }
+        }
+

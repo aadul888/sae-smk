@@ -10,21 +10,15 @@
         data-active-tab="{{ $tab ?? 'referensi' }}">
 
         <!-- 1. Header Banner & Navigasi Cepat -->
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="fas fa-sliders"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Pengaturan Persuratan &amp; Referensi Indeks
+                        Pengaturan Persuratan
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        Kelola master referensi indeks klasifikasi nomor surat dan konfigurasi penyimpanan arsip harddisk
-                        (HDD).
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Referensi indeks klasifikasi dan penyimpanan arsip.
+                    </p>
                 </div>
             </div>
 

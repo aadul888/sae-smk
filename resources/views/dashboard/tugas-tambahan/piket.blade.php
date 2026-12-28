@@ -1,46 +1,35 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Guru Piket — SAE')
-@section('dash_title', 'Dashboard Guru Piket')
+@section('title', 'Guru Piket — SAE')
+@section('dash_title', 'Guru Piket')
 
 @section('content')
     <!-- Banner Header Piket -->
-    <div class="dash-banner" style="margin-bottom: 24px; padding: 22px 26px; border-radius: var(--radius-xl, 16px); background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1px solid rgba(139, 92, 246, 0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-            <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 280px;">
-                <div style="width: 52px; height: 52px; border-radius: var(--radius-xl, 16px); background: rgba(139, 92, 246, 0.2); color: var(--purple, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.2);">
-                    <i class="fas fa-clipboard-user"></i>
-                </div>
-                <div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
-                        <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; font-weight: 700; background: var(--purple, #8b5cf6); border-color: var(--purple, #8b5cf6);">
-                            GURU PIKET AKTIF
-                        </span>
-                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">
-                            {{ date('l, d F Y') }}
-                        </span>
-                    </div>
-                    <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0;">
-                        Portal Operasional Guru Piket
-                    </h2>
-                    <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0; line-height: 1.5;">
-                        Monitoring ketertiban KBM harian, verifikasi izin keluar-masuk siswa, pencatatan presensi guru mengajar, dan pengisian jurnal piket.
-                    </p>
-                </div>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">Guru Piket</span>
+                <span class="badge badge-outline">{{ date('l, d F Y') }}</span>
             </div>
+            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                Guru Piket
+            </h2>
+            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+                Monitoring KBM dan izin siswa harian.
+            </p>
+        </div>
 
-            <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <a href="{{ route('dashboard.guru') }}" class="btn btn-outline"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Dashboard Pokok Guru" aria-label="Dashboard Pokok Guru">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-                <a href="{{ route('dashboard.piket.izin.index') }}" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--purple, #8b5cf6); border-color: var(--purple, #8b5cf6); text-decoration: none;"
-                    title="Buat Surat Izin Siswa" aria-label="Buat Surat Izin Siswa">
-                    <i class="fas fa-ticket-alt"></i>
-                </a>
-            </div>
+        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ route('dashboard.guru') }}" class="btn btn-outline"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                title="Dashboard Pokok Guru" aria-label="Dashboard Pokok Guru">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <a href="{{ route('dashboard.piket.izin.index') }}" class="btn btn-primary"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--purple, #8b5cf6); border-color: var(--purple, #8b5cf6); text-decoration: none;"
+                title="Buat Surat Izin Siswa" aria-label="Buat Surat Izin Siswa">
+                <i class="fas fa-ticket-alt"></i>
+            </a>
         </div>
     </div>
 
@@ -80,7 +69,7 @@
     <!-- Jadwal KBM Hari Ini -->
     <div class="card" style="padding: 20px 24px; border-radius: var(--radius-lg, 12px); margin-bottom: 24px;">
         <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0 0 14px 0;">
-            <i class="fas fa-calendar-day text-primary me-2"></i> Jadwal KBM Terjadwal
+            Jadwal KBM Terjadwal
         </h3>
         <div class="table-responsive-stack">
             <table class="table" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">

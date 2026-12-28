@@ -37,20 +37,15 @@
 @section('content')
     <div class="content-wrapper">
         <!-- 1. Header Banner & Actions Standar SAE -->
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(239,68,68,0.12); color: var(--danger, #ef4444); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="fas fa-triangle-exclamation"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                        Pencatatan Pelanggaran Siswa Pos Keamanan
+                        Pelanggaran Siswa
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        Pencatatan pelanggaran disiplin dan tata tertib siswa di gerbang &amp; patroli &bull; Terhubung realtime ke Kesiswaan.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Catatan pelanggaran di gerbang dan patroli.
+                    </p>
                 </div>
             </div>
 

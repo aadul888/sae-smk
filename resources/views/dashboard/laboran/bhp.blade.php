@@ -7,20 +7,15 @@
     @include('dashboard.laboran.partials.header-actions')
     <div class="dash-content-inner">
         {{-- 1. Header Banner & Action Button --}}
-        <div class="dash-banner"
-            style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div
-                    style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.12); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                    <i class="fas fa-vial"></i>
-                </div>
+        <div class="dash-banner">
+            <div>
                 <div>
                     <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
                         Bahan Habis Pakai
                     </h2>
-                    <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                        Pengelolaan bahan habis pakai praktik: stok, pemakaian, dan kontrol kedaluwarsa.
-                    </div>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Stok, pemakaian, dan masa kedaluwarsa bahan praktik.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

@@ -318,7 +318,6 @@
     </div>
 
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/kartu-pelajar.css') }}">
         <link rel="stylesheet"
             href="{{ asset('css/validasi-berkas.css') }}?v={{ file_exists(public_path('css/validasi-berkas.css')) ? filemtime(public_path('css/validasi-berkas.css')) : time() }}">
     @endpush

@@ -1,34 +1,28 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Persuratan & Arsip Digital — SAE (Sistem Aplikasi Edukasi)')
-@section('dash_title', 'Persuratan & Arsip Digital')
+@section('title', 'Persuratan — SAE (Sistem Aplikasi Edukasi)')
+@section('dash_title', 'Persuratan')
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div
-                style="width: 48px; height: 48px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0;">
-                <i class="fas fa-envelope-open-text"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Persuratan &amp; Arsip Digital
-                </h2>
-            </div>
+        <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Persuratan
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Agenda surat masuk, surat keluar, dan arsip digital.
+            </p>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             @if ($canCreate)
-                <button type="button" class="btn btn-outline"
-                    style="padding: 8px 14px; font-size: var(--text-base, 0.875rem); border-radius: var(--radius-md, 8px);" id="btnOpenKetModal"
-                    title="Terbitkan Surat Keterangan Siswa">
+                <button type="button" class="btn btn-outline" style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);" id="btnOpenKetModal"
+                    title="Terbitkan Surat Keterangan Siswa" aria-label="Terbitkan Surat Keterangan Siswa">
                     <i class="fas fa-file-signature text-primary"></i>
                 </button>
-                <button type="button" class="btn btn-primary"
-                    style="padding: 8px 14px; font-size: var(--text-base, 0.875rem); border-radius: var(--radius-md, 8px);" id="btnOpenCreateModal"
-                    title="Catat Surat Baru">
+                <button type="button" class="btn btn-primary" style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);" id="btnOpenCreateModal"
+                    title="Catat Surat Baru" aria-label="Catat Surat Baru">
                     <i class="fas fa-plus"></i>
                 </button>
             @endif

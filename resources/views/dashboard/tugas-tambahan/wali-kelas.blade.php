@@ -1,44 +1,30 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Wali Kelas ' . ($rombel->nama ?? '') . ' — SAE')
-@section('dash_title', 'Dashboard Wali Kelas')
+@section('title', 'Wali Kelas ' . ($rombel->nama ?? '') . ' — SAE')
+@section('dash_title', 'Wali Kelas')
 
 @section('content')
     <!-- 1. Banner Header Wali Kelas -->
-    <div class="dash-banner"
-        style="margin-bottom: 20px; padding: 16px 20px; border-radius: var(--radius-xl, 16px); background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%); border: 1px solid rgba(99, 102, 241, 0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-            <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px;">
-                <div
-                    style="width: 44px; height: 44px; border-radius: var(--radius-lg, 12px); background: rgba(99, 102, 241, 0.2); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);">
-                    <i class="fas fa-chalkboard-user"></i>
-                </div>
-                <div style="flex: 1; min-width: 0;">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
-                        <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 2px 8px; font-weight: 700;">
-                            WALI KELAS AKTIF
-                        </span>
-                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 2px 8px;">
-                            TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                        </span>
-                    </div>
-                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0 0 2px 0;">
-                        {{ $rombel->nama ?? 'Kelas Perwalian' }}
-                    </h2>
-                    <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0; line-height: 1.4;">
-                        Kelola administrasi, rekap presensi, biodata peserta didik, serta pantau kedisiplinan siswa di kelas
-                        Anda secara langsung.
-                    </p>
-                </div>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">Wali Kelas</span>
+                <span class="badge badge-outline">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
             </div>
+            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                {{ $rombel->nama ?? 'Kelas Perwalian' }}
+            </h2>
+            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+                Administrasi kelas, presensi, dan kedisiplinan siswa.
+            </p>
+        </div>
 
-            <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <a href="{{ route('dashboard.wali-kelas.presensi.index') }}" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Input Presensi Kelas" aria-label="Input Presensi Kelas">
-                    <i class="fas fa-calendar-check"></i>
-                </a>
-            </div>
+        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ route('dashboard.wali-kelas.presensi.index') }}" class="btn btn-primary"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                title="Input Presensi Kelas" aria-label="Input Presensi Kelas">
+                <i class="fas fa-calendar-check"></i>
+            </a>
         </div>
     </div>
 
@@ -156,18 +142,16 @@
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
             <div>
                 <h3
-                    style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-chart-line text-primary"></i> Analitik &amp; Visualisasi Kedisiplinan Kelas
+                    style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Analitik Kelas
                 </h3>
                 <p style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin: 3px 0 0 0;">
-                    Monitoring interaktif tren kehadiran harian, komposisi status hari ini, rasio gender, dan ketepatan
-                    waktu siswa.
+                    Tren kehadiran, status hari ini, gender, dan ketepatan waktu.
                 </p>
             </div>
             <div
                 style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); border-radius: var(--radius-2xl, 20px); font-size: var(--text-xs, 0.75rem); font-weight: 700; color: var(--success, #10b981);">
-                <i class="fas fa-circle-dot" style="font-size: var(--text-2xs, 0.6875rem); color: var(--success, #10b981);"></i> Monitoring Real-Time
-                {{ $rombel->nama ?? '' }}
+                Monitoring Real-Time {{ $rombel->nama ?? '' }}
             </div>
         </div>
 
@@ -179,9 +163,8 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <h4
-                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-chart-area text-success"></i> Tren Kehadiran Siswa (Kombinasi Garis &amp;
-                            Batang)
+                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0;">
+                            Tren Kehadiran 7 Hari
                         </h4>
                         <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">Tren kehadiran mingguan kelas</span>
                     </div>
@@ -200,8 +183,8 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <h4
-                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-chart-pie text-accent"></i> Komposisi Status Kehadiran Hari Ini
+                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0;">
+                            Status Kehadiran Hari Ini
                         </h4>
                         <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">Total {{ $totalSiswa }} Siswa
                             Terdaftar</span>
@@ -225,8 +208,8 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <h4
-                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-people-arrows text-primary"></i> Komposisi Gender Siswa Kelas
+                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0;">
+                            Komposisi Gender
                         </h4>
                         <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">Distribusi Laki-laki vs
                             Perempuan</span>
@@ -247,8 +230,8 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <div>
                         <h4
-                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-business-time text-warning"></i> Evaluasi Ketepatan Waktu &amp; Disiplin
+                            style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color); margin: 0;">
+                            Ketepatan Waktu Masuk
                         </h4>
                         <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">Pola jam masuk gerbang sekolah</span>
                     </div>
@@ -272,15 +255,15 @@
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
             <div>
                 <h3
-                    style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-clock-rotate-left text-primary"></i> Log Aktivitas Peserta Didik Perwalian
+                    style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Log Aktivitas Siswa
                 </h3>
                 <span style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    Rekam jejak login akun siswa, pengajuan e-Izin, unggah berkas PDF, dan usulan data.
+                    Login, e-Izin, unggah berkas, dan usulan data.
                 </span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="badge badge-outline" id="countAktivitasFilter" style="font-size: var(--text-xs, 0.75rem);">
+                <span class="badge badge-outline" id="countAktivitasFilter">
                     {{ $logAktivitas->count() }} Aktivitas
                 </span>
             </div>
@@ -294,8 +277,7 @@
                     style="font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); margin: 0;">
                     Kategori:
                 </label>
-                <select id="filterKategoriAktivitas" class="form-select form-select-sm"
-                    style="font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-md, 8px); min-width: 160px; height: 32px;">
+                <select id="filterKategoriAktivitas" class="toolbar-filter-select" style="min-width: 160px;">
                     <option value="">Semua Aktivitas</option>
                     <option value="login">Autentikasi Login (Web/App)</option>
                     <option value="izin">e-Izin &amp; Surat Sakit</option>
@@ -405,8 +387,6 @@
                     @empty
                         <tr id="emptyAktivitasRow">
                             <td colspan="6" style="padding: 26px; text-align: center; color: var(--text-muted);">
-                                <i class="fas fa-clock-rotate-left mb-2"
-                                    style="font-size: var(--text-2xl, 1.5rem); opacity: 0.4; display: block;"></i>
                                 <div style="font-size: var(--text-sm, 0.8125rem);">Belum ada rekaman aktivitas peserta didik untuk rombel
                                     ini.</div>
                             </td>
@@ -426,20 +406,21 @@
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
             <div>
                 <h3
-                    style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-calendar-check text-success"></i> Log Khusus Presensi Harian Siswa Perwalian
+                    style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                    Log Presensi Harian
                 </h3>
                 <span style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    Rincian presensi kehadiran kelas, jam masuk, jam pulang, ketepatan waktu, dan metode tap gerbang.
+                    Presensi, jam masuk-pulang, dan metode tap gerbang.
                 </span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span class="badge badge-outline" id="countPresensiFilter" style="font-size: var(--text-xs, 0.75rem);">
+                <span class="badge badge-outline" id="countPresensiFilter">
                     {{ $logPresensi->count() }} Presensi
                 </span>
                 <a href="{{ route('dashboard.wali-kelas.presensi.index') }}" class="btn btn-primary"
-                    style="padding: 5px 12px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; border-radius: var(--radius-md, 8px);">
-                    <i class="fas fa-pen-to-square me-1"></i> Input Presensi
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Input Presensi" aria-label="Input Presensi">
+                    <i class="fas fa-pen-to-square"></i>
                 </a>
             </div>
         </div>
@@ -452,8 +433,7 @@
                     style="font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-muted); margin: 0;">
                     Status:
                 </label>
-                <select id="filterStatusPresensi" class="form-select form-select-sm"
-                    style="font-size: var(--text-sm, 0.8125rem); border-radius: var(--radius-md, 8px); min-width: 150px; height: 32px;">
+                <select id="filterStatusPresensi" class="toolbar-filter-select" style="min-width: 150px;">
                     <option value="">Semua Status</option>
                     <option value="H">Hadir Tepat Waktu</option>
                     <option value="T">Terlambat Masuk</option>
@@ -504,29 +484,29 @@
                         @php
                             $stBadge = match ($lp->status) {
                                 'H'
-                                    => '<span class="badge badge-success" style="font-size: var(--text-xs, 0.75rem);"><i class="fas fa-circle-check me-1"></i> Hadir</span>',
+                                    => '<span class="badge badge-success"><i class="fas fa-circle-check"></i> Hadir</span>',
                                 'T'
-                                    => '<span class="badge badge-warning" style="font-size: var(--text-xs, 0.75rem);"><i class="fas fa-clock me-1"></i> Terlambat</span>',
+                                    => '<span class="badge badge-warning"><i class="fas fa-clock"></i> Terlambat</span>',
                                 'S'
-                                    => '<span class="badge" style="background: rgba(139,92,246,0.15); color: var(--purple, #8b5cf6); font-size: var(--text-xs, 0.75rem);"><i class="fas fa-notes-medical me-1"></i> Sakit</span>',
+                                    => '<span class="badge badge-purple"><i class="fas fa-notes-medical"></i> Sakit</span>',
                                 'I'
-                                    => '<span class="badge" style="background: rgba(59,130,246,0.15); color: var(--primary, #3b82f6); font-size: var(--text-xs, 0.75rem);"><i class="fas fa-file-signature me-1"></i> Izin</span>',
+                                    => '<span class="badge badge-primary"><i class="fas fa-file-signature"></i> Izin</span>',
                                 'A'
-                                    => '<span class="badge badge-danger" style="font-size: var(--text-xs, 0.75rem);"><i class="fas fa-circle-xmark me-1"></i> Alpha</span>',
-                                default => '<span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);">' .
+                                    => '<span class="badge badge-danger"><i class="fas fa-circle-xmark"></i> Alpha</span>',
+                                default => '<span class="badge badge-outline">' .
                                     ($lp->status ?: 'Belum') .
                                     '</span>',
                             };
                             $metodeBadge = match ($lp->metode_masuk) {
                                 'rfid'
-                                    => '<span class="badge" style="background: rgba(99,102,241,0.12); color: var(--primary); font-size: var(--text-xs, 0.75rem);"><i class="fas fa-id-card me-1"></i> RFID</span>',
+                                    => '<span class="badge badge-primary"><i class="fas fa-id-card"></i> RFID</span>',
                                 'kiosk'
-                                    => '<span class="badge" style="background: rgba(6,182,212,0.12); color: var(--accent); font-size: var(--text-xs, 0.75rem);"><i class="fas fa-tablet-screen-button me-1"></i> Kiosk</span>',
+                                    => '<span class="badge badge-info"><i class="fas fa-tablet-screen-button"></i> Kiosk</span>',
                                 'face'
-                                    => '<span class="badge" style="background: rgba(16,185,129,0.12); color: var(--success, #10b981); font-size: var(--text-xs, 0.75rem);"><i class="fas fa-face-smile me-1"></i> Face</span>',
+                                    => '<span class="badge badge-success"><i class="fas fa-face-smile"></i> Face</span>',
                                 'manual'
-                                    => '<span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);"><i class="fas fa-chalkboard-user me-1"></i> Manual</span>',
-                                default => '<span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem);">' .
+                                    => '<span class="badge badge-outline"><i class="fas fa-chalkboard-user"></i> Manual</span>',
+                                default => '<span class="badge badge-outline">' .
                                     ($lp->metode_masuk ?: '-') .
                                     '</span>',
                             };
@@ -618,8 +598,6 @@
                     @empty
                         <tr id="emptyPresensiRow">
                             <td colspan="7" style="padding: 26px; text-align: center; color: var(--text-muted);">
-                                <i class="fas fa-calendar-xmark mb-2"
-                                    style="font-size: var(--text-2xl, 1.5rem); opacity: 0.4; display: block;"></i>
                                 <div style="font-size: var(--text-sm, 0.8125rem);">Belum ada catatan log presensi harian untuk siswa di kelas
                                     ini.</div>
                             </td>

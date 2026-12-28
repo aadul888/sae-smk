@@ -1,30 +1,29 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Master Data — Kompetensi Keahlian — SAE')
+@section('title', 'Kompetensi Keahlian — SAE')
 @section('dash_title', 'Kompetensi Keahlian')
 
 @section('content')
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas {{ ($tab ?? 'dapodik') === 'referensi' ? 'fa-book-bookmark' : 'fa-laptop-code' }} text-primary me-2"></i> Master Data — {{ ($tab ?? 'dapodik') === 'referensi' ? 'Referensi Jurusan Nasional' : 'Kompetensi Keahlian' }}
+                {{ ($tab ?? 'dapodik') === 'referensi' ? 'Referensi Jurusan' : 'Kompetensi Keahlian' }}
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
                 @if (($tab ?? 'dapodik') === 'referensi')
-                    Daftar rujukan nasional <strong>Spektrum Keahlian SMK/MAK (Kurikulum Merdeka)</strong> mencakup Bidang Keahlian, Program Keahlian, dan Konsentrasi Keahlian.
+                    Rujukan nasional <strong>Spektrum Keahlian SMK/MAK</strong> (Kurikulum Merdeka).
                 @else
-                    Data kompetensi keahlian / jurusan disinkronkan otomatis dari tabel <strong>Rombongan Belajar</strong> (Dapodik).
+                    Data kompetensi keahlian dari <strong>Rombongan Belajar</strong> Dapodik.
                 @endif
             </p>
         </div>
         <div class="dash-banner-actions">
             @if (($tab ?? 'dapodik') === 'referensi')
-                <div class="badge badge-primary" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem); font-weight: 700;">
-                    <i class="fas fa-certificate me-1"></i> Kurikulum Merdeka
-                </div>
+                <span class="badge badge-primary">Kurikulum Merdeka</span>
             @else
-                <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline" style="padding: 8px 14px; font-size: var(--text-base, 0.875rem);"
-                    title="Tarik Data Rombel">
+                <a href="{{ route('dashboard.dapodik') }}" class="btn btn-outline"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem);"
+                        title="Tarik Data Rombel" aria-label="Tarik Data Rombel">
                     <i class="fas fa-cloud-arrow-down"></i>
                 </a>
             @endif

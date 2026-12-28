@@ -5,22 +5,17 @@
 
 @section('content')
     <!-- 1. Header Banner & Actions -->
-    <div class="dash-banner" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: var(--space-6);">
-            <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: rgba(59, 130, 246, 0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl); flex-shrink: 0;">
-                <i class="fas fa-utensils"></i>
-            </div>
-            <div>
-                <h2 style="font-size: var(--text-xl); font-weight: 800; color: var(--text-main); margin: 0 0 2px 0;">
-                    Data Kebutuhan MBG
-                </h2>
-                <p style="color: var(--text-muted); font-size: var(--text-sm); margin: 0;">
-                    Penarikan data penerima manfaat Makan Bergizi Gratis (MBG) sesuai template resmi 6-Sheet.
-                </p>
-            </div>
+    <div class="dash-banner">
+        <div>
+            <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                Data Kebutuhan MBG
+            </h2>
+            <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                Data penerima Makan Bergizi Gratis sesuai template 6-sheet.
+            </p>
         </div>
 
-        <div class="dash-banner-actions" style="display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap;">
+        <div class="dash-banner-actions">
             <a href="{{ route('dashboard.kebutuhan-mbg.index', ['tab' => $tab]) }}"
                 class="btn btn-outline"
                 style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md);"
@@ -156,7 +151,7 @@
                 <div class="live-search-wrap">
                     <i class="fas fa-search search-icon"></i>
                     <input type="text" id="liveSearch" placeholder="Cari nama, NIK, NISN..." value="{{ $q ?? '' }}" autocomplete="off" data-tab="{{ $tab }}">
-                    <button type="button" id="clearSearch" class="clear-search {{ !empty($q) ? 'visible' : '' }}" title="Hapus pencarian">
+                    <button type="button" id="clearSearch" class="clear-search {{ !empty($q) ? 'visible' : '' }}" title="Hapus pencarian" aria-label="Hapus pencarian">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -165,7 +160,7 @@
                     <a href="{{ route('dashboard.kebutuhan-mbg.export') }}"
                         class="btn btn-primary"
                         style="padding: 7px 14px; font-size: var(--text-sm); border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: var(--space-4);"
-                        title="Unduh format resmi Excel MBG">
+                        title="Unduh format resmi Excel MBG" aria-label="Unduh format resmi Excel MBG">
                         <i class="fas fa-file-excel"></i>
                         <span>Tarik Excel MBG</span>
                     </a>
@@ -175,7 +170,7 @@
     </div>
 
     <!-- 6. Datatable Sesuai Format 8 Kolom MBG -->
-    <div class="card table-responsive-stack" id="tableDataContainer" style="padding: 0; margin-bottom: var(--space-10);">
+    <div class="card table-responsive-stack" id="tableDataContainer" style="padding: 0; margin-bottom: var(--space-10); overflow-x: auto;">
         <table class="table table-pd" style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
             <thead>
                 <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color);">

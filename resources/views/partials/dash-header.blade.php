@@ -1,15 +1,10 @@
 <header class="dash-header">
-    {{-- Global Backdrop Blur for Header Dropdowns --}}
-    <div class="dash-dropdown-backdrop" id="dashDropdownBackdrop"></div>
+    <h1 class="sae-sr-only">@yield('dash_title', 'Dashboard')</h1>
 
     <div class="dash-header-left">
         <button type="button" class="dash-toggle-btn" id="dashToggleBtn" aria-label="Toggle Sidebar" title="Kecilkan/Perbesar Sidebar">
             <i class="fas fa-bars-staggered"></i>
         </button>
-        <div class="dash-breadcrumb">
-            <i class="fas fa-layer-group text-primary"></i>
-            <span>@yield('dash_title', 'Dashboard')</span>
-        </div>
     </div>
 
     <div class="dash-header-right">
@@ -315,3 +310,9 @@
         </div>
     </div>
 </header>
+
+{{-- Global Backdrop Blur for Header Dropdowns.
+     WAJIB di luar <header class="dash-header">: header memakai backdrop-filter
+     yang menjadi containing block bagi position:fixed, sehingga backdrop
+     bergeser 270px ke kanan dan memicu scroll horizontal halaman di desktop. --}}
+<div class="dash-dropdown-backdrop" id="dashDropdownBackdrop"></div>

@@ -8,8 +8,7 @@
     <link rel="icon" type="image/png"
         href="{{ asset('img/logo-icon.png') }}?v={{ @filemtime(public_path('img/logo-icon.png')) ?: '1' }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/cetak.css') }}?v={{ file_exists(public_path('css/cetak.css')) ? filemtime(public_path('css/cetak.css')) : time() }}">
+    @include('partials.cetak-css')
 </head>
 
 <body>
@@ -19,7 +18,7 @@
             <i class="fas fa-arrow-left"></i> Kembali
         </a>
         <button onclick="window.SAE_Print ? window.SAE_Print() : window.print()" class="btn-action btn-print">
-            <i class="fas fa-print"></i> Cetak Register (Print / PDF)
+            <i class="fas fa-print"></i> Cetak Register
         </button>
     </div>
 

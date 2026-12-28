@@ -1,0 +1,957 @@
+/* ==========================================================================
+   Template: cetak-slip-izin.blade.php
+   ========================================================================== */
+
+        body {
+            font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+            color: #111;
+            margin: 0;
+            padding: 15px;
+            font-size: 13px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px double #000;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+        .header h3 {
+            margin: 2px 0;
+            font-size: 14px;
+        }
+        .header p {
+            margin: 0;
+            font-size: 11px;
+            color: #444;
+        }
+        .title-box {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .title-box h4 {
+            margin: 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+        .ticket-no {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        .content-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .content-table td {
+            padding: 4px 6px;
+            vertical-align: top;
+        }
+        .content-table td.label {
+            width: 140px;
+            font-weight: bold;
+        }
+        .content-table td.sep {
+            width: 10px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--radius-xs, 4px);
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #333;
+        }
+        .signature-table {
+            width: 100%;
+            margin-top: 25px;
+            text-align: center;
+        }
+        .signature-table td {
+            width: 33.33%;
+            vertical-align: top;
+        }
+        .sign-space {
+            height: 50px;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+
+/* ==========================================================================
+   Template: cetak-bulanan.blade.php
+   ========================================================================== */
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+            color: #111827;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            padding: 20px;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        /* Floating Action Bar (Hidden when Printing) */
+        .print-toolbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 20px;
+            border-radius: var(--radius-2xl, 20px);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .print-toolbar span {
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .print-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 7px 16px;
+            border-radius: var(--radius-2xl, 20px);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .print-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: var(--radius-2xl, 20px);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Paper Document Styling */
+        .cetak-paper {
+            background: #ffffff;
+            max-width: 297mm;
+            min-height: 210mm;
+            margin: 50px auto 30px auto;
+            padding: 1.5cm;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-xs, 4px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Watermark Logo SAE */
+        .watermark-sae {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.035;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .watermark-sae img {
+            width: 100%;
+            height: auto;
+            filter: grayscale(100%);
+        }
+
+        /* Kop Surat Sekolah */
+        .kop-container {
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .kop-image {
+            width: 100%;
+            max-height: none !important; height: auto !important;
+            object-fit: contain;
+            display: block;
+        }
+
+        .kop-fallback {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: none !important;
+            padding-bottom: 8px;
+            text-align: center;
+        }
+
+        .kop-logo {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .kop-text-wrap {
+            flex: 1;
+        }
+
+        .kop-title {
+            font-size: 13pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #111827;
+        }
+
+        .kop-subtitle {
+            font-size: 8.5pt;
+            color: #4b5563;
+            line-height: 1.35;
+        }
+
+        /* Header Dokumen */
+        .doc-header {
+            text-align: center;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-title-main {
+            font-size: 12pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #1e3a8a;
+            margin-bottom: 2px;
+        }
+
+        .doc-subtitle {
+            font-size: 9pt;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        /* Meta Info Grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-sm, 6px);
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 9pt;
+            position: relative;
+            z-index: 1;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 7.5pt;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .meta-val {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Stat Pills */
+        .stat-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-pill {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-xs, 4px);
+            padding: 5px 8px;
+            text-align: center;
+        }
+
+        .stat-pill .p-label {
+            font-size: 7pt;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .stat-pill .p-val {
+            font-size: 10pt;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #94a3b8;
+            padding: 4px 5px;
+            vertical-align: middle;
+        }
+
+        .data-table th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .data-table td.center {
+            text-align: center;
+        }
+
+        .data-table td.right {
+            text-align: right;
+        }
+
+        .data-table tfoot td {
+            background-color: #e2e8f0;
+            font-weight: bold;
+        }
+
+        /* Status Badges */
+        .badge-h {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .badge-t {
+            color: #b45309;
+            font-weight: 700;
+        }
+
+        .badge-i {
+            color: #0284c7;
+            font-weight: 700;
+        }
+
+        .badge-s {
+            color: #7e22ce;
+            font-weight: 700;
+        }
+
+        .badge-d {
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .badge-a {
+            color: #b91c1c;
+            font-weight: 800;
+        }
+
+        .badge-pct {
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+
+        /* Signature Section */
+        .sig-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            page-break-inside: avoid;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sig-box {
+            width: 250px;
+            text-align: center;
+            font-size: 9pt;
+        }
+
+        .sig-space {
+            height: 55px;
+        }
+
+        .sig-name {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .sig-nip {
+            font-size: 8pt;
+            color: #4b5563;
+        }
+
+        /* Print Settings */
+        
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+
+            .print-toolbar {
+                display: none !important;
+            }
+
+            .cetak-paper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                border-radius: 0 !important;
+            }
+
+            .data-table th {
+                background-color: #e2e8f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .data-table tbody tr:nth-child(even) {
+                background-color: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .data-table tfoot td {
+                background-color: #cbd5e1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+/* ==========================================================================
+   Template: cetak-laporan.blade.php
+   ========================================================================== */
+* {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+            color: #111827;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            padding: 24px;
+        }
+
+        /* Container Lembar Dokumen A4 (Identik dengan Jadwal KBM) */
+        .cetak-page {
+            background: #fff;
+            margin: 0 auto 28px auto;
+            padding: 1.5cm;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-md, 8px);
+            position: relative;
+            overflow: hidden;
+            max-width: 850px;
+        }
+
+        /* Watermark Logo SAE (Identik dengan Jadwal KBM) */
+        .watermark-sae {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .watermark-sae img {
+            width: 100%;
+            height: auto;
+            filter: grayscale(100%);
+        }
+
+        /* Kop Surat Sekolah Resmi */
+        .kop-container {
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .kop-image {
+            width: 100%;
+            max-height: none !important; height: auto !important;
+            object-fit: contain;
+            display: block;
+            border-bottom: none !important;
+            padding-bottom: 8px;
+        }
+
+        .kop-fallback {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: none !important;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .kop-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .kop-text-wrap {
+            flex: 1;
+        }
+
+        .kop-title {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #111827;
+        }
+
+        .kop-subtitle {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            line-height: 1.35;
+        }
+
+        /* Header Judul Dokumen (Identik dengan Jadwal KBM) */
+        .doc-header {
+            text-align: center;
+            margin-bottom: 18px;
+            border: none !important;
+            padding-bottom: 0 !important;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-header .school-name {
+            font-size: var(--text-xl, 1.25rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #111827;
+        }
+
+        .doc-header .doc-title-main {
+            font-size: var(--text-lg, 1.125rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1e3a8a;
+            margin: 3px 0 2px 0;
+        }
+
+        .doc-header .doc-subtitle {
+            font-size: var(--text-sm, 0.8125rem);
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        /* Info Box Identitas Pegawai (Identik dengan Info Box Jadwal KBM) */
+        .info-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm, 6px);
+            margin-bottom: 16px;
+            font-size: var(--text-sm, 0.8125rem);
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-item {
+            margin-bottom: 4px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6b7280;
+            display: inline-block;
+            width: 130px;
+        }
+
+        .info-val {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Stats Box Ringkasan Kinerja (Selaras dengan Jadwal KBM) */
+        .stats-box {
+            display: flex;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            border-radius: var(--radius-sm, 6px);
+            margin-bottom: 16px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 6px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-item .val {
+            font-size: var(--text-lg, 1.125rem);
+            font-weight: 800;
+            color: #1e3a8a;
+            display: block;
+        }
+
+        .stat-item .lbl {
+            font-size: var(--text-xs, 0.75rem);
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #6b7280;
+            letter-spacing: 0.4px;
+        }
+
+        /* Section Subheading */
+        .section-subhead {
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #1e3a8a;
+            margin: 16px 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Tabel Data (Identik dengan .table-rombel / .table-guru di Jadwal KBM) */
+        .table-data {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm, 0.8125rem);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .table-data th,
+        .table-data td {
+            border: 1px solid #9ca3af;
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+
+        .table-data th {
+            background-color: #f3f4f6;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            font-size: var(--text-xs, 0.75rem);
+            text-transform: uppercase;
+        }
+
+        .table-data tr:nth-child(even) td {
+            background-color: #fafbfc;
+        }
+
+        .table-data .col-no {
+            width: 32px;
+            text-align: center;
+        }
+
+        .table-data .col-tgl {
+            width: 85px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .table-data .col-jam {
+            width: 85px;
+            text-align: center;
+            white-space: nowrap;
+            font-family: monospace;
+            font-size: var(--text-sm, 0.8125rem);
+        }
+
+        .table-data .col-output {
+            width: 95px;
+            text-align: center;
+        }
+
+        .table-data .col-durasi {
+            width: 65px;
+            text-align: center;
+            font-family: monospace;
+            font-weight: 600;
+        }
+
+        .table-data .col-status {
+            width: 80px;
+            text-align: center;
+        }
+
+        /* Status Badges (Sesuai palette warna Jadwal KBM) */
+        .badge-kbm {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--radius-xs, 4px);
+            font-size: var(--text-xs, 0.75rem);
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .badge-selesai {
+            background-color: #f0fdf4;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .badge-proses {
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-tertunda {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        /* Signatures (Identik dengan .signature-container di Jadwal KBM) */
+        .signature-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            font-size: var(--text-sm, 0.8125rem);
+            page-break-inside: avoid;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sig-box {
+            text-align: center;
+            width: 230px;
+        }
+
+        .sig-title {
+            color: #4b5563;
+            line-height: 1.35;
+            margin-bottom: 55px;
+        }
+
+        .sig-name {
+            font-weight: 700;
+            text-decoration: underline;
+            color: #111827;
+        }
+
+        .sig-nip {
+            font-size: var(--text-xs, 0.75rem);
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        /* Footer Verifikasi Dokumen Digital */
+        .doc-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px dashed #d1d5db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-xs, 0.75rem);
+            color: #6b7280;
+            position: relative;
+            z-index: 1;
+        }
+
+        .qr-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qr-badge img {
+            width: 44px;
+            height: 44px;
+            border: 1px solid #d1d5db;
+            padding: 2px;
+            background: #fff;
+            border-radius: var(--radius-xs, 4px);
+        }
+
+        /* Floating bar (Identik dengan Jadwal KBM) */
+        /* standardized toolbar */
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            border-radius: var(--radius-2xl, 20px);
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-print {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-print:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-back {
+            background: #4b5563;
+            color: #fff;
+        }
+
+        .btn-back:hover {
+            background: #374151;
+        }
+
+        /* Orientation switch pills */
+        .orientation-switch {
+            display: inline-flex;
+            align-items: center;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-2xl, 20px);
+            padding: 2px;
+        }
+
+        .btn-orientasi {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            font-size: var(--text-sm, 0.8125rem);
+            font-weight: 700;
+            color: #4b5563;
+            border-radius: var(--radius-2xl, 20px);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-orientasi:hover {
+            color: #111827;
+        }
+
+        .btn-orientasi.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3);
+        }
+
+        /* Media Print (Identik dengan Jadwal KBM) */
+        
+
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+            }
+
+            .cetak-page {
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin-bottom: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .no-print-bar {
+                display: none !important;
+            }
+        }
+

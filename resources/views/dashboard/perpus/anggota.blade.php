@@ -4,16 +4,15 @@
 
 @section('content')
     <div class="dash-content-inner">
-        <div class="dash-banner" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+        <div class="dash-banner">
             <div style="display:flex;align-items:center;gap:14px;">
-                <div style="width:48px;height:48px;border-radius:var(--radius-lg,12px);background:rgba(139,92,246,0.12);color:var(--purple,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:var(--text-2xl,1.5rem);flex-shrink:0;">
-                    <i class="fas fa-id-card"></i>
-                </div>
                 <div>
-                    <h2 style="font-size:var(--text-xl,1.25rem);font-weight:800;color:var(--text-color);margin:0;">Registrasi Anggota &amp; Kartu Digital</h2>
-                    <div style="font-size:var(--text-sm,0.8125rem);color:var(--text-muted);margin-top:2px;">
-                        Kelola anggota perpustakaan (siswa, GTK, umum) beserta kartu anggota digital ber-QR.
-                    </div>
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Anggota Perpustakaan
+                    </h2>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Kelola anggota dan kartu anggota digital ber-QR.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">

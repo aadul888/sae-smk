@@ -1,0 +1,1053 @@
+/* ==========================================================================
+   SAE Dashboard CSS — lapisan "minimal & padat"
+   Dimuat TERAKHIR setelah dashboard-mobile-hardening.css. Tujuan:
+   - menyederhanakan tampilan (flat, tanpa glow/gradien berat);
+   - memadatkan kartu, banner, header, dan sidebar;
+   - mencegah teks/ikon melebar keluar layout di semua ukuran layar;
+   - menjaga target sentuh & pola tabel mobile yang sudah ada.
+   Semua ukuran font/radius memakai token di tokens.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Dasar: keterbacaan, pembungkusan teks, dan kepadatan halaman
+   -------------------------------------------------------------------------- */
+@media (min-width: 769px) {
+    .dash-header {
+        padding: 0 20px;
+    }
+
+    .dash-body {
+        padding: 20px 24px 32px;
+    }
+
+    .dash-main {
+        margin-left: 248px;
+    }
+
+    .dash-sidebar {
+        width: 248px;
+    }
+}
+
+.dash-body h1,
+.dash-body h2,
+.dash-body h3,
+.dash-body h4,
+.dash-body h5,
+.dash-body h6,
+.dash-body .card,
+.dash-body .dash-banner {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+.dash-body .card {
+    padding: 16px;
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: none;
+}
+
+.dash-body .card:hover {
+    box-shadow: none;
+}
+
+.dash-body table.table th,
+.dash-body table.table td {
+    padding: 10px 12px;
+}
+
+.dash-body .datatable-toolbar,
+.dash-body .dt-toolbar {
+    padding: 10px 14px !important;
+}
+
+.dash-body .dash-admin-main-grid {
+    gap: 16px !important;
+    margin-top: 16px !important;
+}
+
+/* Tombol: teks panjang boleh membungkus, efek angkat berlebihan dihapus */
+.dashboard-wrapper .btn {
+    border-radius: var(--radius-md, 8px);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-wrapper .btn:hover {
+    transform: none;
+}
+
+.dashboard-wrapper .btn-primary {
+    background: var(--primary) !important;
+    box-shadow: none !important;
+}
+
+.dashboard-wrapper .btn-primary:hover {
+    background: var(--primary-hover) !important;
+    box-shadow: none !important;
+    transform: none;
+}
+
+.dash-body .btn:not(.btn-icon):not(.banner-actions__icon) {
+    max-width: 100%;
+}
+
+.dash-body .btn > i,
+.dash-body .btn > svg {
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Header atas: bar aksi ringan. Judul & seksi halaman ada di banner,
+      header hanya memuat identitas singkat + tombol aksi (donasi, notifikasi,
+      avatar).
+   -------------------------------------------------------------------------- */
+.dash-header-left {
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.dash-header-right {
+    gap: 6px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.dash-header .dash-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill, 999px);
+    box-shadow: none;
+}
+
+.dash-header .dash-icon-btn:hover {
+    transform: none;
+}
+
+.dash-user-btn {
+    padding: 0;
+}
+
+.dash-header-avatar,
+.dash-user-btn .dash-user-avatar {
+    width: 38px;
+    height: 38px;
+    border-width: 1.5px;
+    box-shadow: none;
+}
+
+.dash-header-avatar-placeholder,
+.dash-user-btn .dash-user-avatar-placeholder {
+    width: 38px;
+    height: 38px;
+    border-width: 1.5px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Sidebar: tanpa foto (foto hanya di header), ikon peran + menu padat
+   -------------------------------------------------------------------------- */
+.dash-sidebar {
+    width: 248px;
+}
+
+.dash-sidebar-header {
+    height: 64px;
+    padding: 0 16px;
+}
+
+.dash-sidebar-header .brand img {
+    height: 32px;
+    max-width: 128px;
+}
+
+.dash-sidebar-user {
+    padding: 10px 16px;
+    gap: 10px;
+    background: transparent;
+}
+
+.dash-sidebar-user-avatar,
+.dash-sidebar-user .dash-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md, 8px);
+    font-size: var(--text-base, 0.875rem);
+    box-shadow: none;
+    background: rgba(99, 102, 241, 0.14);
+    color: var(--primary);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+}
+
+.dash-sidebar-avatar-img {
+    display: none !important;
+}
+
+.dash-sidebar-user .dash-user-name {
+    display: block;
+    text-decoration: none;
+    color: var(--text-color);
+}
+
+.dash-sidebar-user .dash-user-name:hover {
+    color: var(--primary);
+}
+
+.dash-sidebar-user .dash-user-name {
+    font-size: var(--text-sm, 0.8125rem);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dash-user-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    min-width: 0;
+}
+
+.dash-user-role {
+    font-size: var(--text-2xs, 0.6875rem);
+    padding: 1px 6px;
+    margin-top: 0;
+    letter-spacing: 0.04em;
+}
+
+.dash-user-duty {
+    font-size: var(--text-2xs, 0.6875rem);
+    padding: 1px 5px;
+    border-radius: var(--radius-xs, 4px);
+    text-transform: none;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-sidebar-nav {
+    padding: 8px 8px 16px;
+    gap: 1px;
+}
+
+.nav-section-label {
+    padding: 10px 8px 4px;
+    font-size: var(--text-2xs, 0.6875rem);
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+}
+
+.dash-nav-link,
+.dash-nav-toggle {
+    padding: 7px 10px;
+    gap: 10px;
+    border-radius: var(--radius-md, 8px);
+    font-size: var(--text-sm, 0.8125rem);
+    line-height: 1.3;
+}
+
+.dash-nav-link .nav-label,
+.dash-nav-toggle .nav-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-nav-link.active {
+    background: var(--primary-solid, var(--primary));
+    box-shadow: none;
+}
+
+.dash-sidebar-footer {
+    padding: 10px 10px;
+}
+
+/* Mode sidebar mini: ikon peran tetap tampil, info disembunyikan */
+@media (min-width: 1025px) {
+    html.sidebar-mini .dash-sidebar {
+        width: 72px;
+    }
+
+    html.sidebar-mini .dash-main {
+        margin-left: 72px;
+    }
+
+    html.sidebar-mini .dash-sidebar-user {
+        padding: 10px 6px;
+    }
+
+    html.sidebar-mini .dash-sidebar-user-avatar {
+        width: 34px;
+        height: 34px;
+        margin: 0 auto;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Banner halaman: kartu datar, tanpa foto, kontras terbalik dari tema
+      (mode gelap = terang, mode terang = gelap) via token --banner-*.
+   -------------------------------------------------------------------------- */
+.dash-banner:not(.superadmin-banner) {
+    background: var(--banner-bg, #ffffff) !important;
+    border: 1px solid var(--banner-border, rgba(15, 23, 42, 0.1)) !important;
+    color: var(--banner-text, #0f172a);
+    border-radius: var(--radius-lg, 12px) !important;
+    padding: 16px 20px !important;
+    margin-bottom: 16px !important;
+    gap: 12px !important;
+    box-shadow: none !important;
+}
+
+.dash-banner-foto {
+    display: none !important;
+}
+
+.dash-banner:not(.superadmin-banner) h2,
+.dash-banner:not(.superadmin-banner) .dash-banner-title,
+.dash-banner:not(.superadmin-banner) h3 {
+    color: var(--banner-text, #0f172a) !important;
+}
+
+.dash-banner:not(.superadmin-banner) p,
+.dash-banner:not(.superadmin-banner) .dash-banner-desc,
+.dash-banner:not(.superadmin-banner) .dash-banner-user,
+.dash-banner:not(.superadmin-banner) .dash-banner-subtitle {
+    color: var(--banner-muted, #475569) !important;
+}
+
+.dash-banner:not(.superadmin-banner) a:not(.btn) {
+    color: var(--banner-link, #1d4ed8) !important;
+}
+
+.dash-banner:not(.superadmin-banner) :is(select, input, textarea) {
+    background: var(--banner-field-bg, rgba(15, 23, 42, 0.06)) !important;
+    color: var(--banner-text, #0f172a) !important;
+    border-color: var(--banner-border, rgba(15, 23, 42, 0.1)) !important;
+}
+
+.dash-banner:not(.superadmin-banner) .badge-outline {
+    color: var(--banner-muted, #475569) !important;
+    border-color: var(--banner-border, rgba(15, 23, 42, 0.1)) !important;
+}
+
+.dash-banner:not(.superadmin-banner) .badge-primary { color: var(--banner-primary, #1d4ed8) !important; }
+.dash-banner:not(.superadmin-banner) .badge-success,
+.dash-banner:not(.superadmin-banner) .badge[style*="--success"] { color: var(--banner-success, #047857) !important; }
+.dash-banner:not(.superadmin-banner) .badge-danger { color: var(--banner-danger, #dc2626) !important; }
+.dash-banner:not(.superadmin-banner) .badge-warning { color: var(--banner-warning, #b45309) !important; }
+.dash-banner:not(.superadmin-banner) .badge-info { color: var(--banner-info, #0e7490) !important; }
+.dash-banner:not(.superadmin-banner) .badge-accent { color: var(--banner-accent, #0e7490) !important; }
+.dash-banner:not(.superadmin-banner) .badge-purple { color: var(--banner-purple, #6d28d9) !important; }
+.dash-banner:not(.superadmin-banner) .badge-secondary,
+.dash-banner:not(.superadmin-banner) .badge-neutral {
+    color: var(--banner-muted, #475569) !important;
+}
+
+/* Banner sambutan: sapaan kecil di atas nama yang besar & tegas. */
+.dash-banner-greeting {
+    display: block;
+    font-size: var(--text-sm, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    color: var(--banner-muted, #475569) !important;
+    margin-bottom: 2px;
+}
+
+.dash-banner h2.dash-banner-name,
+.dash-banner .dash-banner-name {
+    font-size: var(--text-2xl, 1.5rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em;
+    line-height: 1.2 !important;
+    color: var(--banner-text, #0f172a) !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.dash-banner h2,
+.dash-banner .dash-banner-title {
+    font-size: var(--text-xl, 1.25rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    margin-bottom: 4px !important;
+}
+
+.dash-banner h2 > span {
+    font-size: var(--text-xs, 0.75rem) !important;
+    font-weight: 500 !important;
+    color: var(--banner-muted, #475569);
+    margin-bottom: 1px !important;
+}
+
+.dash-banner-name .dash-banner-meta,
+.dash-banner h2 .dash-banner-meta {
+    font-size: var(--text-sm, 0.8125rem) !important;
+    font-weight: 500 !important;
+    color: var(--banner-muted, #475569) !important;
+    letter-spacing: 0;
+}
+
+.dash-banner p,
+.dash-banner .dash-banner-desc,
+.dash-banner .dash-banner-subtitle {
+    font-size: var(--text-sm, 0.8125rem) !important;
+    line-height: 1.45 !important;
+}
+
+.dash-banner > div {
+    min-width: 0;
+}
+
+.dash-banner strong {
+    font-size: var(--text-sm, 0.8125rem);
+}
+
+.dash-banner .badge {
+    font-size: var(--text-2xs, 0.6875rem) !important;
+    padding: 2px 6px !important;
+    line-height: 1.3;
+}
+
+.dash-banner-actions {
+    gap: 8px !important;
+    flex-shrink: 0;
+}
+
+/* Tombol aksi dipindah keluar banner (lihat header-actions.js) ke baris aksi
+   sendiri di bawah kartu statistik & navigasi/dropdown halaman. */
+.dash-banner-actions--relocated {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Kartu statistik: 6 kartu sejajar di desktop, padat di ponsel
+   -------------------------------------------------------------------------- */
+.dash-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 18px !important;
+}
+
+.dash-stat-card {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    border-radius: var(--radius-lg, 12px) !important;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease;
+}
+
+.dash-stat-card:hover {
+    transform: none;
+    border-color: var(--border-glow, var(--border-color));
+}
+
+.dash-stat-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: var(--radius-md, 8px) !important;
+    font-size: var(--text-lg, 1.125rem) !important;
+}
+
+.dash-stat-value {
+    font-size: var(--text-xl, 1.25rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+}
+
+.dash-stat-label {
+    font-size: var(--text-xs, 0.75rem) !important;
+    font-weight: 500 !important;
+    margin-top: 1px !important;
+    line-height: 1.3 !important;
+}
+
+.dash-stat-sub {
+    font-size: var(--text-2xs, 0.6875rem) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Navigasi bawah: pill mengambang (gaya referensi) — latar pill
+      diatur di dashboard-mobile-nav.css; di sini hanya memastikan
+      aksen aktif tidak memakai glow berlebih.
+   -------------------------------------------------------------------------- */
+.prominent-btn {
+    box-shadow: none;
+}
+
+.mobile-nav-item.item-prominent:hover .prominent-btn,
+.mobile-nav-item.item-prominent.active .prominent-btn {
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Ponsel: header, breadcrumb, banner, kartu statistik ringkas
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .dash-header {
+        padding-left: max(12px, env(safe-area-inset-left, 0px));
+        padding-right: max(12px, env(safe-area-inset-right, 0px));
+    }
+
+    .dash-header-right {
+        gap: 6px;
+    }
+
+    .dash-banner {
+        padding: 14px !important;
+        gap: 10px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .dash-banner:has(> .dash-banner-actions) {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+    }
+
+    .dash-banner:has(> .dash-banner-actions) > div:first-child {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        align-items: flex-start !important;
+    }
+
+    /* Judul banner wajib punya lebar minimum. Tanpa ini, aturan
+       `.dash-banner-actions { width: 100% }` (dashboard-cards-actions.css)
+       ditambah `flex: 1 1 auto; width: 0` membuat blok judul menyusut ke 0px
+       sehingga judul pecah satu huruf per baris (mis. Jadwal Praktik &
+       Jadwal KBM). */
+    .dash-banner:has(> .dash-banner-actions) > div:first-child {
+        width: auto !important;
+        flex: 1 1 140px !important;
+    }
+
+    .dash-banner > div:first-child,
+    .dash-banner > div:first-child > div {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .dash-banner:has(> .dash-banner-actions) > div:first-child h2,
+    .dash-banner:has(> .dash-banner-actions) > div:first-child > div > h2 {
+        display: block;
+        width: 100%;
+        white-space: normal;
+    }
+
+    /* Banner "Mode Superadmin" (pemantauan dashboard guru): tumpuk rapi
+       agar label & dropdown tidak terhimpit/keluar layar. */
+    .dash-banner.superadmin-banner {
+        flex-direction: column !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+
+    .dash-banner.superadmin-banner > div {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+    }
+
+    .dash-banner.superadmin-banner > div > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .dash-banner.superadmin-banner form {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+    }
+
+    .dash-banner.superadmin-banner label {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .dash-banner.superadmin-banner select {
+        flex: 1 1 160px;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+
+    .dash-banner h2,
+    .dash-banner .dash-banner-title {
+        font-size: var(--text-lg, 1.125rem) !important;
+    }
+
+    /* Baris meta banner (sekolah/NPSN/role atau mapel/NIP): boleh membungkus
+       agar teks panjang tidak keluar dari tepi layar. */
+    .dash-body .dash-banner > div > div > div[style*="display: flex"],
+    .dash-body .dash-banner > div > div[style*="display: flex"],
+    .dash-body .dash-banner .dash-banner-foto + div > div[style*="display: flex"] {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        scrollbar-width: auto;
+        row-gap: 4px !important;
+        margin-bottom: 6px !important;
+        max-width: 100%;
+    }
+
+    .dash-body .dash-banner > div > div > div[style*="display: flex"] > *,
+    .dash-body .dash-banner > div > div[style*="display: flex"] > *,
+    .dash-body .dash-banner .dash-banner-foto + div > div[style*="display: flex"] > * {
+        flex-shrink: 0;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .dash-banner strong {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .dash-banner:has(> .dash-banner-actions) strong {
+        font-size: var(--text-sm, 0.8125rem);
+    }
+
+    .dash-banner-actions {
+        width: auto !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+        flex-wrap: nowrap !important;
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        margin-left: auto;
+        gap: 6px !important;
+    }
+
+    .dash-banner-actions > *,
+    .dash-banner-actions > div,
+    .dash-banner-actions > div > .btn {
+        flex: 0 0 auto !important;
+        width: auto !important;
+    }
+
+    .dash-banner-actions .btn {
+        width: auto !important;
+        padding: 0 !important;
+    }
+
+    .dash-banner-actions .btn.banner-actions__text,
+    .dash-banner-actions .btn:not(.banner-actions__icon) {
+        padding: 8px 12px !important;
+    }
+
+    .dash-body .card {
+        padding: 14px;
+    }
+
+    .dash-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-auto-rows: 1fr !important;
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .dash-stat-card {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 10px 10px !important;
+        gap: 8px !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .dash-stat-icon {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: var(--text-base, 0.875rem) !important;
+        border-radius: var(--radius-sm, 6px) !important;
+        flex-shrink: 0 !important;
+    }
+
+    .dash-body .dash-stat-card .dash-stat-info {
+        width: auto !important;
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+    }
+
+    .dash-stat-value {
+        font-size: var(--text-lg, 1.125rem) !important;
+    }
+
+    .dash-stat-label {
+        font-size: var(--text-2xs, 0.6875rem) !important;
+        line-height: 1.25 !important;
+    }
+
+    .dash-stat-sub {
+        font-size: var(--text-2xs, 0.6875rem) !important;
+        line-height: 1.2 !important;
+        opacity: 0.75;
+    }
+
+    .dash-body .btn:not(.btn-icon):not(.banner-actions__icon) {
+        white-space: normal !important;
+        line-height: 1.25;
+    }
+
+    .dash-body .card {
+        box-shadow: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   8. Redesign Sesi 61 — kepadatan kartu, badge ringkas berwarna, judul/tab
+      tanpa ikon ganda, dan pencegahan teks tumpang tindih.
+      Aturan: ikon saja untuk tombol aksi; teks tanpa ikon untuk judul/tab/CTA.
+   -------------------------------------------------------------------------- */
+
+/* 8a. Kartu lebih padat (kartu tabel ber-padding 0 tidak diubah) */
+.dash-body .card:not(.datatable-card-wrapper):not(.table-responsive-stack):not([style*="padding: 0"]):not([style*="padding:0"]) {
+    padding: 14px !important;
+}
+
+/* 8b. Badge: ringkas, seragam, warna lengkap; teks panjang dipotong rapi */
+.dash-body .badge {
+    font-size: var(--text-2xs, 0.6875rem) !important;
+    padding: 2px 6px !important;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border-radius: var(--radius-sm, 6px);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    gap: 3px;
+}
+
+.dash-body .badge > i {
+    font-size: var(--text-2xs, 0.6875rem);
+    flex-shrink: 0;
+}
+
+/* Badge tanpa varian warna (atau tanpa warna inline) diberi warna netral. */
+.dash-body .badge:not(.badge-success):not(.badge-primary):not(.badge-accent):not(.badge-warning):not(.badge-danger):not(.badge-info):not(.badge-outline):not(.badge-purple):not(.badge-secondary):not(.badge-neutral):not(.pekan-status--draft):not(.pekan-status--aktif):not(.pekan-status--libur):not(.pekan-status--ujian):not([style*="background"]) {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+}
+
+.dash-body .badge-neutral {
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-muted);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+/* 8c. Judul banner, judul kartu, dan tab: satu elemen = satu media (tanpa
+       ikon di samping teks). Tombol aksi tetap icon-only di dokumen standar. */
+.dash-banner h2 > i:first-child,
+.dash-banner h3 > i:first-child,
+.dash-banner .dash-banner-title > i:first-child,
+.dash-banner-icon {
+    display: none !important;
+}
+
+.dash-body .tab-btn > i:first-child,
+.dash-body .periode-nav-tab > i:first-child,
+.dash-body .dash-tabs-nav .btn > i:first-child,
+.dash-body .dash-segmented-tabs .btn > i:first-child,
+.dash-body .dash-tab-nav .btn > i:first-child,
+.dash-body .dash-tab-btn > i:first-child,
+.dash-body .manual-tab-btn > i:first-child,
+.dash-body .matriks-mode-btn > i:first-child,
+.dash-body .nav-tabs .nav-link > i:first-child,
+.dash-body .nav-pills .nav-link > i:first-child,
+.dash-body .card h3 > i:first-child,
+.dash-body .card h4 > i:first-child,
+.dash-body .form-label > i:first-child,
+.dash-body .custom-dropdown-trigger-label > i:first-child {
+    display: none !important;
+}
+
+.dash-body .tab-btn,
+.dash-body .dash-tabs-nav .btn,
+.dash-body .dash-tab-nav .btn {
+    gap: 4px;
+}
+
+/* 8d. Banner, toolbar, dan sel tabel lebih rapat */
+.dash-banner {
+    padding: 12px 16px !important;
+    margin-bottom: 12px !important;
+    gap: 10px !important;
+}
+
+.dash-body .datatable-toolbar,
+.dash-body .dt-toolbar {
+    padding: 8px 12px !important;
+}
+
+.dash-body table.table th,
+.dash-body table.table td {
+    padding: 8px 10px;
+}
+
+/* Tombol ikon header banner tetap 38x38 di semua lebar (termasuk ponsel). */
+.dash-banner-actions .btn[style*="width: 38px"],
+.dash-banner-actions .btn.banner-actions__icon,
+.dash-banner-actions .btn-icon-square {
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    flex: 0 0 38px !important;
+}
+
+/* 8e. Anti tumpang tindih: elemen fleksibel boleh menyusut & membungkus */
+.dash-body .card,
+.dash-body .dash-banner,
+.dash-body .dash-stat-card,
+.dash-body .dash-banner > *,
+.dash-body .dash-banner > div > *,
+.dash-body .dash-stat-info,
+.dash-body .card > div > * {
+    min-width: 0;
+}
+
+.dash-body .badge,
+.dash-body .dash-banner h2,
+.dash-body .dash-banner h3,
+.dash-body .card h3,
+.dash-body .card h4 {
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   MOBILE POLISH (mobile-first pass, <= 768px)
+   Loaded last: every rule here wins the cascade on phones without touching
+   desktop. Covers header tap targets, sidebar nav density, compact tables,
+   residual cell buttons, banner safety, long currency values, and grid guards.
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. Header: tombol ikon minimal 44px agar nyaman disentuh. */
+    .dash-header .dash-toggle-btn,
+    .dash-header .dash-icon-btn,
+    .dash-header .theme-toggle-btn,
+    .dash-header .dash-user-btn,
+    .dash-header .dash-user-btn .dash-user-avatar,
+    .dash-header .dash-user-btn .dash-user-avatar-placeholder {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .dash-header .dash-header-right {
+        gap: 4px;
+    }
+
+    .dash-header .dash-header-left {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    /* 2. Sidebar: target sentuh 44px untuk menu, submenu, dan toggle grup. */
+    .dash-sidebar .dash-nav-link,
+    .dash-sidebar .dash-nav-toggle {
+        min-height: 44px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .dash-sidebar .dash-nav-sublink {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+
+    .dash-sidebar .dash-sidebar-brand-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* 3. Tombol ikon kecil di isi halaman (hapus modul, catatan residu). */
+    .dash-main .dash-body .btn-icon.btn-remove-module,
+    .dash-main .dash-body .residu-catatan-btn {
+        min-width: 44px !important;
+        min-height: 44px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dash-main .dash-body .residu-cell-btn {
+        min-width: 44px !important;
+        min-height: 44px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dash-main .dash-body .residu-row-check {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        min-height: 22px;
+        accent-color: var(--primary);
+    }
+
+    /* Switch CRUD (hak akses): perluas area sentuh tanpa mengubah visual. */
+    .dash-main .dash-body .switch-container::before {
+        content: "";
+        position: absolute;
+        inset: -12px;
+    }
+
+    /* 4. Tombol "Isi" cepat pada matriks jadwal (sel tabel padat). */
+    .dash-main .dash-body .btn-quick-slot {
+        min-width: 44px !important;
+        min-height: 52px !important;
+    }
+
+    /* 5. Grid dua kolom / minmax > lebar layar: paksa satu kolom. */
+    .dash-main .dash-body [style*="minmax("] {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    /* 7. Nilai statistik panjang (Rupiah) tidak boleh terpotong elipsis. */
+    .dash-main .dash-body .dash-stat-value {
+        font-size: var(--text-lg, 1.125rem) !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+        line-height: 1.2;
+    }
+
+    /* 7b. Stat card tetap 2 kolom di ponsel (6 kartu jadi 3 baris, bukan 6). */
+    .dash-main .dash-body .dash-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* Ikon + angka tetap satu baris rapat agar kartu tidak tinggi. */
+    .dash-main .dash-body .dash-stat-card {
+        align-items: center !important;
+    }
+
+    /* 8. Banner: judul tidak pernah menyusut ke nol lebar. */
+    .dash-banner > div:first-child {
+        min-width: 0;
+        width: auto;
+        flex: 1 1 100%;
+    }
+
+    .dash-banner h2,
+    .dash-banner h3,
+    .dash-banner .dash-banner-title {
+        width: auto;
+        max-width: 100%;
+        min-width: 0;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* 9. Tabs mobile: satu baris geser, tidak membungkus jadi tumpukan. */
+    .dash-main .dash-body .dash-tab-nav,
+    .dash-main .dash-body .dash-tabs-nav,
+    .dash-main .dash-body .dash-segmented-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+
+    .dash-main .dash-body .dash-tab-nav::-webkit-scrollbar,
+    .dash-main .dash-body .dash-tabs-nav::-webkit-scrollbar,
+    .dash-main .dash-body .dash-segmented-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dash-main .dash-body .dash-tab-nav > *,
+    .dash-main .dash-body .dash-tabs-nav > *,
+    .dash-main .dash-body .dash-segmented-tabs > * {
+        flex: 0 0 auto;
+    }
+
+    /* 10. Stat card: angka tetap muat di kartu 2 kolom. */
+    .dash-stat-card {
+        min-width: 0;
+    }
+
+    .dash-stat-info {
+        min-width: 0;
+    }
+
+    /* 11. Filter bar presensi: tumpuk rapi satu kolom. */
+    .dash-main .dash-body #formFilterMonitoring > div {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+
+    .dash-main .dash-body #formFilterMonitoring > div > div {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .dash-main .dash-body #formFilterMonitoring select,
+    .dash-main .dash-body #formFilterMonitoring .live-search-wrap {
+        flex: 1 1 100%;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+/* 12. Sisa target sentuh kecil di isi halaman (pil filter PIP, ikon
+       formulir, tautan ikon laboran, checkbox residu). */
+@media (max-width: 768px) {
+    .dash-main .dash-body .btn-rekap-tingkat-filter,
+    .dash-main .dash-body .btn-rekap-filter,
+    .dash-main .dash-body .btn-badge-toggle,
+    .dash-main .dash-body .btn-icon-soft,
+    .dash-main .dash-body .btn-icon {
+        min-height: 44px !important;
+        min-width: 44px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dash-main .dash-body .residu-row-check {
+        width: 24px !important;
+        height: 24px !important;
+        min-width: 24px !important;
+        min-height: 24px !important;
+    }
+
+    /* Baris aksi yang dipindah ke bawah kartu/tab: kotak 44px (file ini
+       dimuat terakhir, jadi harus mengalahkan kunci 38px di atas). */
+    .dash-main .dash-body .dash-banner-actions--relocated > .btn.banner-actions__icon,
+    .dash-main .dash-body .dash-banner-actions--relocated > div > .btn.banner-actions__icon {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        max-width: 44px !important;
+        flex: 0 0 44px !important;
+    }
+}

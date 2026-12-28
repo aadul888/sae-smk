@@ -2,22 +2,21 @@
         <div
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
-                <h3 style="margin: 0; font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color);">Antrean Request
-                    Cetak Kartu</h3>
+                <h3 style="margin: 0; font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color);">Antrean Request</h3>
                 <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted); margin-top: 2px;">
-                    Catat permintaan cetak baru / penggantian kartu. Status "Selesai" otomatis menandai kartu sudah
-                    dicetak.
+                    Permintaan cetak baru atau penggantian kartu.
                 </div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="btn btn-outline" onclick="openModalScanRfidSelesai()"
-                    style="padding: 8px 16px; border-radius: var(--radius-md, 8px); font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-color: var(--success, #059669); color: var(--success, #059669); background: var(--card-bg);"
-                    title="Pilih Siswa &amp; Tap Kartu RFID Fisik untuk Verifikasi Selesai &amp; Registrasi Presensi">
-                    <i class="fas fa-satellite-dish"></i> Tap RFID Selesai Cetak
+                    style="width: 38px; height: 38px; padding: 0; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; justify-content: center; border-color: var(--success, #059669); color: var(--success, #059669); background: var(--card-bg);"
+                    title="Tap RFID Selesai Cetak" aria-label="Tap RFID Selesai Cetak">
+                    <i class="fas fa-satellite-dish"></i>
                 </button>
                 <button type="button" class="btn btn-primary" onclick="openTambahRequest()"
-                    style="padding: 8px 16px; border-radius: var(--radius-md, 8px); font-size: var(--text-base, 0.875rem); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-plus-circle"></i> Tambah Request
+                    style="width: 38px; height: 38px; padding: 0; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; justify-content: center;"
+                    title="Tambah Request" aria-label="Tambah Request">
+                    <i class="fas fa-plus-circle"></i>
                 </button>
             </div>
         </div>
@@ -102,25 +101,28 @@
                         </span>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="executeCetakSelectedRequests()"
-                            style="border-color: var(--accent, #0284c7); color: var(--accent, #0284c7); background: #ffffff; font-weight: 700; padding: 5px 12px; font-size: var(--text-sm, 0.8125rem);"
-                            title="Buka Lembar Cetak Masal Khusus Antrean Terpilih">
-                            <i class="fas fa-print me-1"></i> Cetak Antrean Terpilih
+                        <button type="button" class="btn btn-outline" onclick="executeCetakSelectedRequests()"
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7); background: #ffffff;"
+                            title="Cetak Antrean Terpilih" aria-label="Cetak Antrean Terpilih">
+                            <i class="fas fa-print"></i>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm"
+                        <button type="button" class="btn btn-outline"
                             onclick="executeBulkRequestAction('set_diproses')"
-                            style="border-color: var(--primary-hover, #2563eb); color: var(--primary-hover, #2563eb); font-weight: 600; padding: 5px 12px; font-size: var(--text-sm, 0.8125rem);">
-                            <i class="fas fa-gears me-1"></i> Set Diproses
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); border-color: var(--primary-hover, #2563eb); color: var(--primary-hover, #2563eb);"
+                            title="Set Diproses" aria-label="Set Diproses">
+                            <i class="fas fa-gears"></i>
                         </button>
-                        <button type="button" class="btn btn-primary btn-sm"
+                        <button type="button" class="btn btn-primary"
                             onclick="executeBulkRequestAction('set_selesai')"
-                            style="background: var(--success, #10b981); border-color: var(--success, #10b981); font-weight: 700; padding: 5px 12px; font-size: var(--text-sm, 0.8125rem);">
-                            <i class="fas fa-circle-check me-1"></i> Set Selesai (Cetak)
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); background: var(--success, #10b981); border-color: var(--success, #10b981);"
+                            title="Set Selesai (Cetak)" aria-label="Set Selesai (Cetak)">
+                            <i class="fas fa-circle-check"></i>
                         </button>
-                        <button type="button" class="btn btn-outline btn-sm"
+                        <button type="button" class="btn btn-outline"
                             onclick="executeBulkRequestAction('set_ditolak')"
-                            style="border-color: var(--danger, #ef4444); color: var(--danger, #ef4444); font-weight: 600; padding: 5px 12px; font-size: var(--text-sm, 0.8125rem);">
-                            <i class="fas fa-ban me-1"></i> Tolak
+                            style="width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px); border-color: var(--danger, #ef4444); color: var(--danger, #ef4444);"
+                            title="Tolak" aria-label="Tolak">
+                            <i class="fas fa-ban"></i>
                         </button>
                         <button type="button" class="btn btn-outline btn-sm"
                             onclick="executeBulkRequestAction('delete')"
@@ -228,11 +230,11 @@
                                 </td>
                                 <td data-label="Kelas">
                                     @if (!empty($rq->nama_rombel))
-                                        <span class="badge badge-outline copyable kp-req-rombel"
+                                        <span class="badge badge-info copyable kp-req-rombel"
                                             data-copy="{{ $rq->nama_rombel }}" data-label="Rombel"
                                             title="Klik untuk menyalin rombel">{{ $rq->nama_rombel }}</span>
                                     @else
-                                        <span class="badge badge-outline">-</span>
+                                        <span class="badge badge-neutral">-</span>
                                     @endif
                                 </td>
                                 <td data-label="Tanggal">
@@ -245,7 +247,7 @@
                                 </td>
                                 <td data-label="Jenis">
                                     <div class="kp-req-stack">
-                                        <span class="badge badge-outline"
+                                        <span class="badge badge-primary"
                                             style="font-size: var(--text-xs, 0.75rem); padding: 2px 8px;">
                                             {{ \App\Models\KartuPelajarRequest::JENIS[$rq->jenis_request] ?? $rq->jenis_request }}
                                         </span>
@@ -259,7 +261,7 @@
                                 </td>
                                 <td data-label="Pembayaran">
                                     <div class="kp-req-stack">
-                                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 2px 8px;">
+                                        <span class="badge badge-accent" style="font-size: var(--text-xs, 0.75rem); padding: 2px 8px;">
                                             {{ \App\Models\KartuPelajarRequest::METODE_PEMBAYARAN[$rq->metode_pembayaran_aktif] ?? strtoupper($rq->metode_pembayaran_aktif ?: 'Belum diisi') }}
                                         </span>
                                         <span class="kp-req-muted">
@@ -272,7 +274,7 @@
                                     $verifPay = $rq->status_verifikasi_pembayaran ?? 'belum_upload';
                                     $verifPayBadge =
                                         [
-                                            'belum_upload' => 'badge-outline',
+                                            'belum_upload' => 'badge-neutral',
                                             'menunggu' => 'badge-warning',
                                             'disetujui' => 'badge-success',
                                             'ditolak' => 'badge-danger',
@@ -280,7 +282,7 @@
                                     $verifFoto = $rq->foto_usulan_status ?? 'tidak_ada';
                                     $verifFotoBadge =
                                         [
-                                            'tidak_ada' => 'badge-outline',
+                                            'tidak_ada' => 'badge-neutral',
                                             'menunggu' => 'badge-warning',
                                             'disetujui' => 'badge-success',
                                             'ditolak' => 'badge-danger',
@@ -316,8 +318,9 @@
                                                         data-catatan="{{ $rq->catatan_verifikasi }}"
                                                         data-metode="{{ \App\Models\KartuPelajarRequest::METODE_PEMBAYARAN[$rq->metode_pembayaran_aktif] ?? strtoupper($rq->metode_pembayaran_aktif ?: 'Belum diisi') }}"
                                                         data-metode-detail="{{ $rq->metode_detail }}"
-                                                        title="Review bukti pembayaran di modal">
-                                                        <i class="fas fa-paperclip me-1"></i> Review Bukti
+                                                        style="width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm, 6px);"
+                                                        title="Review Bukti" aria-label="Review Bukti">
+                                                        <i class="fas fa-paperclip"></i>
                                                     </button>
                                                 </div>
                                             @endif

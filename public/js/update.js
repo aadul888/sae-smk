@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnCheck.addEventListener("click", async () => {        checkIcon.classList.add("fa-spin");
         appendLog("Memeriksa update sistem...", "#94a3b8");
         try {
-            const res = await fetch("/dashboard/update/check");
+            const res = await fetch("/dashboard/update/check?fresh=1");
             const data = await res.json();
             if (data.status === "success") {
                 const s = data.data;

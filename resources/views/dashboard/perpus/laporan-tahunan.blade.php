@@ -4,16 +4,15 @@
 
 @section('content')
     <div class="dash-content-inner">
-        <div class="dash-banner" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+        <div class="dash-banner">
             <div style="display:flex;align-items:center;gap:14px;">
-                <div style="width:48px;height:48px;border-radius:var(--radius-lg,12px);background:rgba(236,72,153,0.12);color:#ec4899;display:flex;align-items:center;justify-content:center;font-size:var(--text-2xl,1.5rem);flex-shrink:0;">
-                    <i class="fas fa-chart-column"></i>
-                </div>
                 <div>
-                    <h2 style="font-size:var(--text-xl,1.25rem);font-weight:800;color:var(--text-color);margin:0;">Laporan Per Tahun Ajaran</h2>
-                    <div style="font-size:var(--text-sm,0.8125rem);color:var(--text-muted);margin-top:2px;">
-                        Rekap bulanan (Juli–Juni) dengan grafik — siap cetak ukuran A3.
-                    </div>
+                    <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
+                        Laporan Tahunan
+                    </h2>
+                    <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Rekap bulanan Juli–Juni dengan grafik, siap cetak.
+                    </p>
                 </div>
             </div>
             <div class="dash-banner-actions">

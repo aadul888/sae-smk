@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Data — Peserta Didik Tidak Aktif — SAE')
-@section('dash_title', 'Peserta Didik Tidak Aktif')
+@section('title', 'Peserta Didik Nonaktif — SAE')
+@section('dash_title', 'Peserta Didik Nonaktif')
 
 @section('content')
     @php
@@ -27,12 +27,10 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-user-graduate text-primary me-2"></i> Manajemen Data — Peserta Didik Tidak Aktif &amp;
-                Alumni
+                Peserta Didik Nonaktif
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Direktori data peserta didik yang telah lulus (alumni) maupun mutasi/keluar beserta riwayat akademik dan
-                arsip foto.
+                Data alumni, mutasi, dan keluar beserta arsipnya.
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -114,7 +112,7 @@
     <!-- Tab Navigasi Sub-Modul Peserta Didik (Di Bawah Summary Cards) -->
     @include('partials.manajemen-data-tabs', ['tabs' => $pdTabs])
 
-    <!-- Unified Datatable Peserta Didik Tidak Aktif (Toolbar + Table + Pagination dalam 1 Card Terpadu) -->
+    <!-- Unified Datatable Peserta Didik Nonaktif (Toolbar + Table + Pagination dalam 1 Card Terpadu) -->
     <div class="card datatable-card-wrapper" id="tableDataContainer">
         <!-- 1. Toolbar Header (Entries, Filters & Live Search) -->
         <div class="datatable-toolbar">
@@ -368,7 +366,7 @@
         @endif
     </div>
 
-    {{-- Modal Biodata Peserta Didik Tidak Aktif / Alumni --}}
+    {{-- Modal Biodata Peserta Didik Nonaktif / Alumni --}}
     <div id="biodataModal" class="modal-backdrop"
         style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999 !important; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
         <div class="card"

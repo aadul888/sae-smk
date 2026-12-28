@@ -58,10 +58,10 @@
     <div class="dash-banner">
         <div>
             <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin-bottom: 4px;">
-                <i class="fas fa-address-card text-primary me-2"></i> Kartu Pelajar Digital
+                Kartu Pelajar Digital
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
-                {{ $siswa->nama ?? '-' }} &bull; NISN {{ $siswa->nisn ?: '-' }} &bull; {{ $siswa->nama_rombel ?: '-' }}
+                {{ $siswa->nama ?? '-' }} &bull; {{ $siswa->nama_rombel ?: '-' }}
             </p>
         </div>
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">

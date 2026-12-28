@@ -1,46 +1,35 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Kepala TAS / KTU — SAE')
-@section('dash_title', 'Dashboard Kepala TAS')
+@section('title', 'Kepala TAS — SAE')
+@section('dash_title', 'Kepala TAS')
 
 @section('content')
     <!-- Banner Header Kepala TAS -->
-    <div class="dash-banner" style="margin-bottom: 24px; padding: 22px 26px; border-radius: var(--radius-xl, 16px); background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1px solid rgba(16, 185, 129, 0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-            <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 280px;">
-                <div style="width: 52px; height: 52px; border-radius: var(--radius-xl, 16px); background: rgba(16, 185, 129, 0.2); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl, 1.5rem); flex-shrink: 0; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);">
-                    <i class="fas fa-landmark"></i>
-                </div>
-                <div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
-                        <span class="badge badge-primary" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px; font-weight: 700; background: var(--success, #10b981); border-color: var(--success, #10b981);">
-                            KOORDINATOR TATA USAHA (KEPALA TAS)
-                        </span>
-                        <span class="badge badge-outline" style="font-size: var(--text-xs, 0.75rem); padding: 3px 8px;">
-                            TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}
-                        </span>
-                    </div>
-                    <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0;">
-                        Portal Kepengawasan Administrasi Sekolah
-                    </h2>
-                    <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0; line-height: 1.5;">
-                        Pusat kendali, supervisi kinerja staf tata usaha, rekap aktivitas kepegawaian, disposisi persuratan, dan inventaris sarana prasarana.
-                    </p>
-                </div>
+    <div class="dash-banner">
+        <div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                <span class="badge badge-primary">Kepala TAS</span>
+                <span class="badge badge-outline">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
             </div>
+            <h2 style="font-size: var(--text-2xl, 1.5rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+                Kepala TAS
+            </h2>
+            <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem); margin: 0;">
+                Supervisi staf tata usaha, persuratan, dan sarpras.
+            </p>
+        </div>
 
-            <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <a href="{{ route('dashboard.tendik') }}" class="btn btn-outline"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Dashboard Pokok Tendik" aria-label="Dashboard Pokok Tendik">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-                <a href="{{ route('dashboard.tendik.laporan.index') }}" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--success, #10b981); border-color: var(--success, #10b981); text-decoration: none;"
-                    title="Rekap Kinerja Tendik" aria-label="Rekap Kinerja Tendik">
-                    <i class="fas fa-file-signature"></i>
-                </a>
-            </div>
+        <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <a href="{{ route('dashboard.tendik') }}" class="btn btn-outline"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                title="Dashboard Pokok Tendik" aria-label="Dashboard Pokok Tendik">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <a href="{{ route('dashboard.tendik.laporan.index') }}" class="btn btn-primary"
+                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); background: var(--success, #10b981); border-color: var(--success, #10b981); text-decoration: none;"
+                title="Rekap Kinerja Tendik" aria-label="Rekap Kinerja Tendik">
+                <i class="fas fa-file-signature"></i>
+            </a>
         </div>
     </div>
 
@@ -79,8 +68,8 @@
 
     <!-- Akses Bidang di Bawah Koordinasi TAS -->
     <div style="margin-bottom: 16px;">
-        <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0 0 6px 0;">
-            <i class="fas fa-sitemap text-primary me-2"></i> Unit Kerja di Bawah Tata Usaha
+        <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 800; color: var(--text-color); margin: 0 0 4px 0;">
+            Unit Kerja Tata Usaha
         </h3>
         <p style="color: var(--text-muted); font-size: var(--text-sm, 0.8125rem); margin: 0;">
             Akses langsung ke setiap divisi operasional tendik sekolah.
