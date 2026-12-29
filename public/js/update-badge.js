@@ -3,9 +3,9 @@
  *
  * Sumber utama: cache server (UpdateService::cachedPendingUpdate) yang diisi
  * checkUpdate(). Bila cache kosong/stale, badge ini menembak
- * /dashboard/update/check maksimal sekali per 10 menit per browser; endpoint
- * itu sekaligus memperbarui cache server, jadi render sidebar berikutnya
- * sudah akurat tanpa git fetch.
+ * /dashboard/update/check?fresh=1 maksimal sekali per 10 menit per browser;
+ * fresh=1 memaksa cek jaringan (di-throttle server 5 menit) sehingga commit
+ * baru langsung terdeteksi tanpa harus membuka halaman Update Sistem.
  */
 (function () {
     'use strict';
@@ -30,7 +30,16 @@
     }
     if (last && Date.now() - last < TTL) return;
 
-    fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    let freshUrl = url;
+    try {
+        const u = new URL(url, window.location.origin);
+        u.searchParams.set('fresh', '1');
+        freshUrl = u.toString();
+    } catch (e) {
+        freshUrl = url + (url.includes('?') ? '&' : '?') + 'fresh=1';
+    }
+
+    fetch(freshUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
             if (!json || !json.data) return; // 403/offline: simpan tidak ada, coba lain waktu

@@ -11,18 +11,29 @@ use Illuminate\Support\Facades\Cache;
 class UpdateStatusCache
 {
     public const KEY = 'sae:update-status';
-    /** Cache 6 jam; tombol "Cek Update" memaksa pengecekan baru (fresh=1). */
+    public const CHECKED_KEY = 'sae:update-status-checked-at';
+
+    /** Cache 6 jam; tombol "Cek Update" / badge sidebar memaksa cek baru (fresh=1). */
     public const TTL_MINUTES = 360;
 
     /**
-     * Ambil status update dari cache; bila kosong/kedaluwarsa atau $fresh,
-     * jalankan pengecekan penuh lalu simpan hasilnya.
+     * Jeda minimum antar-cek jaringan paksa. Beberapa admin / tab yang memanggil
+     * fresh=1 bersamaan tidak boleh memicu git fetch + GitHub API berulang kali;
+     * hasil yang masih segar (<= 5 menit) dipakai ulang.
+     */
+    public const FRESH_MIN_MINUTES = 5;
+
+    /**
+     * Ambil status update dari cache; bila kosong/kedaluwarsa, atau $fresh dan
+     * hasil terakhir sudah lebih dari FRESH_MIN_MINUTES, jalankan pengecekan
+     * penuh lalu simpan hasilnya.
      */
     public static function get(bool $fresh = false): array
     {
-        if (!$fresh) {
-            $cached = self::peek();
-            if ($cached !== null) {
+        $cached = self::peek();
+
+        if ($cached !== null) {
+            if (!$fresh || self::recentlyChecked()) {
                 return $cached;
             }
         }
@@ -32,14 +43,37 @@ class UpdateStatusCache
         } catch (\Throwable $e) {
             $status = [
                 'updates_available' => false,
+                'has_git_updates' => false,
                 'behind_count' => 0,
                 'current_version' => UpdateService::CURRENT_VERSION,
+                'remote_version' => UpdateService::CURRENT_VERSION,
+                'last_update_at' => null,
+                'has_git' => false,
+                'git_branch' => 'main',
+                'git_commit' => '-',
+                'remote_commit' => '-',
+                'pending_migrations' => [],
                 'changes' => [],
             ];
         }
         self::put($status);
 
         return $status;
+    }
+
+    /** True bila pengecekan jaringan terakhir masih dalam jeda minimum. */
+    protected static function recentlyChecked(): bool
+    {
+        try {
+            $at = Cache::get(self::CHECKED_KEY);
+            if (!is_numeric($at)) {
+                return false;
+            }
+
+            return (time() - (int) $at) < (self::FRESH_MIN_MINUTES * 60);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /** Baca cache tanpa memicu pengecekan jaringan. */
@@ -61,6 +95,7 @@ class UpdateStatusCache
     {
         try {
             Cache::put(self::KEY, $status, now()->addMinutes(self::TTL_MINUTES));
+            Cache::put(self::CHECKED_KEY, time(), now()->addMinutes(self::TTL_MINUTES));
         } catch (\Throwable $e) {
             // Abaikan kegagalan cache agar halaman tetap tampil.
         }
@@ -70,6 +105,7 @@ class UpdateStatusCache
     {
         try {
             Cache::forget(self::KEY);
+            Cache::forget(self::CHECKED_KEY);
         } catch (\Throwable $e) {
             // Abaikan.
         }

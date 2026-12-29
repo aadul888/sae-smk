@@ -99,8 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
     }
 
-    btnCheck.addEventListener("click", async () => {        checkIcon.classList.add("fa-spin");
-        appendLog("Memeriksa update sistem...", "#94a3b8");
+    async function runUpdateCheck(manual) {
+        checkIcon.classList.add("fa-spin");
+        if (manual) appendLog("Memeriksa update sistem...", "#94a3b8");
         try {
             const res = await fetch("/dashboard/update/check?fresh=1");
             const data = await res.json();
@@ -131,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     statusBadge.textContent = "Pembaruan Siap";
                     btnRun.classList.remove("hidden");
                     btnRun.style.display = "inline-flex";
-                    appendLog("Pembaruan terdeteksi!", "#fbbf24");
+                    if (manual) appendLog("Pembaruan terdeteksi!", "#fbbf24");
                 } else {
                     bannerTitle.textContent = "Sistem Sudah yang Terbaru";
                     bannerDesc.textContent =
@@ -142,15 +143,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     statusBadge.textContent = "Versi Terkini";
                     btnRun.classList.add("hidden");
                     btnRun.style.display = "none";
-                    appendLog("Sistem dalam versi terbaru.", "#34d399");
+                    if (manual) appendLog("Sistem dalam versi terbaru.", "#34d399");
                 }
             }
         } catch (err) {
-            appendLog("Gagal memeriksa update: " + err.message, "#f87171");
+            if (manual) appendLog("Gagal memeriksa update: " + err.message, "#f87171");
         } finally {
             checkIcon.classList.remove("fa-spin");
         }
-    });
+    }
+
+    btnCheck.addEventListener("click", () => runUpdateCheck(true));
+    // Status awal dari cache bisa basi (hingga 6 jam) setelah commit baru di-push;
+    // cek fresh otomatis saat halaman Update Sistem dibuka (di-throttle server 5 menit).
+    runUpdateCheck(false);
 
     btnRun.addEventListener("click", async () => {
         const confirmed = await window.SAE.confirm(
