@@ -53,6 +53,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
+    // Pindah tab sumber pembelajaran (Dapodik / Input Manual)
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'sumberPembelajaranMobile' && e.target.value) {
+            window.location.href = e.target.value;
+        }
+    });
+
     // Delegated Change Handler untuk filter Pembelajaran
     document.addEventListener("change", function (e) {
         if (!e.target || e.target.tagName !== "SELECT") return;

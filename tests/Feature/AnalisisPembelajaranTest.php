@@ -608,6 +608,48 @@ class AnalisisPembelajaranTest extends TestCase
         $this->assertSame(0, DB::table('referensi_mapel')->where('mata_pelajaran_id', 'QA-NOAUTO-9')->count());
     }
 
+    public function test_pembelajaran_punya_tab_dapodik_dan_input_manual(): void
+    {
+        $session = $this->withSession($this->adminSession());
+        $rombelId = $this->buatRombel('QA SUMBER ' . substr(uniqid(), -4));
+        $guruId = $this->buatGuru('Guru QA Sumber ' . substr(uniqid(), -4));
+
+        $this->buatPembelajaran($rombelId, $guruId, 'QA-DAP', 'Mapel Dapodik QA', 3);
+
+        $manualId = DB::table('pembelajaran_analisis')->insertGetId([
+            'rombongan_belajar_id'    => $rombelId,
+            'mata_pelajaran_id'       => 'QA-MAN',
+            'nama_mata_pelajaran'     => 'Mapel Manual QA',
+            'ptk_id'                  => $guruId,
+            'jam_mengajar_per_minggu' => 5,
+            'created_at'              => now(),
+            'updated_at'              => now(),
+        ]);
+
+        // Tab Dapodik tetap menampilkan data Dapodik saja.
+        $session->get(route('dashboard.pembelajaran.index', ['q' => 'QA']))
+            ->assertOk()
+            ->assertSee('Dapodik')
+            ->assertSee('Input Manual')
+            ->assertSee('Mapel Dapodik QA')
+            ->assertDontSee('Mapel Manual QA');
+
+        // Tab Input Manual menampilkan data dari pembelajaran_analisis.
+        $session->get(route('dashboard.pembelajaran.index', ['sumber' => 'manual', 'q' => 'QA']))
+            ->assertOk()
+            ->assertSee('Mapel Manual QA')
+            ->assertSee('Guru QA Sumber')
+            ->assertSee('5 JP')
+            ->assertDontSee('Mapel Dapodik QA');
+
+        // Detail baris manual bisa dibuka via ID semu ANL-.
+        $session->getJson(route('dashboard.pembelajaran.show', ['id' => 'ANL-' . $manualId]))
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.nama_mata_pelajaran', 'Mapel Manual QA')
+            ->assertJsonPath('data.jam_mengajar_per_minggu', 5);
+    }
+
     public function test_wakasek_kurikulum_dapat_membuka_analisis_pembelajaran(): void
     {
         $admin = DB::table('pengguna')->where('peran_id_str', 'Administrator')->first();

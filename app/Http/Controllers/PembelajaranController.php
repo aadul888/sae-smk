@@ -78,6 +78,7 @@ class PembelajaranController extends Controller
             return redirect()->route('dashboard.' . ($role ?: 'peserta_didik'))->with('error', 'Akses ke menu Pembelajaran dinonaktifkan oleh Administrator.');
         }
 
+        $sumber   = $request->get('sumber') === 'manual' ? 'manual' : 'dapodik';
         $q        = trim($request->get('q', ''));
         $rombel   = trim($request->get('rombel', ''));
         $guru     = trim($request->get('guru', ''));
@@ -86,8 +87,11 @@ class PembelajaranController extends Controller
         $sort     = in_array($request->get('sort'), self::SORTABLE, true) ? $request->get('sort') : 'nama_mata_pelajaran';
         $sortDir  = $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
 
-        if (!Table::exists('pembelajaran')) {
+        $sumberTable = $sumber === 'manual' ? 'pembelajaran_analisis' : 'pembelajaran';
+
+        if (!Table::exists($sumberTable)) {
             return view('dashboard.pembelajaran', [
+                'sumber' => $sumber,
                 'list' => collect(),
                 'total' => 0,
                 'summary' => ['total' => 0, 'rombel' => 0, 'guru' => 0, 'jam' => 0],
@@ -107,48 +111,87 @@ class PembelajaranController extends Controller
         $mapping = $this->getRombelRoomMapping();
         $filterRombel = $mapping['filterRombel'];
 
-        $baseQuery = DB::table('pembelajaran')
-            ->leftJoin('rombongan_belajar', 'pembelajaran.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
-            ->leftJoin('gtk', 'pembelajaran.ptk_id', '=', 'gtk.ptk_id')
-            ->select(
-                'pembelajaran.pembelajaran_id',
-                'pembelajaran.rombongan_belajar_id',
-                'pembelajaran.mata_pelajaran_id',
-                'pembelajaran.mata_pelajaran_id_str',
-                DB::raw('COALESCE(pembelajaran.nama_mata_pelajaran, pembelajaran.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
-                'pembelajaran.ptk_id',
-                'pembelajaran.jam_mengajar_per_minggu',
-                'pembelajaran.status_di_kurikulum_str',
-                'pembelajaran.induk_pembelajaran_id',
-                'rombongan_belajar.nama as nama_rombel',
-                'rombongan_belajar.nama as raw_nama_rombel',
-                'rombongan_belajar.jenis_rombel',
-                'rombongan_belajar.id_ruang',
-                'rombongan_belajar.id_ruang_str',
-                'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
-                'rombongan_belajar.jurusan_id_str as jurusan',
-                'gtk.nama as nama_guru',
-                'gtk.nuptk',
-                'gtk.nip',
-                'gtk.jenis_kelamin as guru_gender'
-            );
+        if ($sumber === 'manual') {
+            $baseQuery = DB::table('pembelajaran_analisis as p')
+                ->leftJoin('rombongan_belajar', 'p.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
+                ->leftJoin('gtk', 'p.ptk_id', '=', 'gtk.ptk_id')
+                ->select(
+                    DB::raw("CONCAT('ANL-', p.id) as pembelajaran_id"),
+                    'p.rombongan_belajar_id',
+                    'p.mata_pelajaran_id',
+                    DB::raw("COALESCE(p.mata_pelajaran_id, '-') as mata_pelajaran_id_str"),
+                    DB::raw("COALESCE(NULLIF(p.nama_mata_pelajaran, ''), p.mata_pelajaran_id, '-') as nama_mata_pelajaran"),
+                    'p.ptk_id',
+                    'p.jam_mengajar_per_minggu',
+                    DB::raw("COALESCE(NULLIF(p.status_di_kurikulum_str, ''), 'Manual') as status_di_kurikulum_str"),
+                    DB::raw('NULL as induk_pembelajaran_id'),
+                    'rombongan_belajar.nama as nama_rombel',
+                    'rombongan_belajar.nama as raw_nama_rombel',
+                    'rombongan_belajar.jenis_rombel',
+                    'rombongan_belajar.id_ruang',
+                    'rombongan_belajar.id_ruang_str',
+                    'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
+                    'rombongan_belajar.jurusan_id_str as jurusan',
+                    'gtk.nama as nama_guru',
+                    'gtk.nuptk',
+                    'gtk.nip',
+                    'gtk.jenis_kelamin as guru_gender'
+                );
 
-        $filterGuru = DB::table('pembelajaran')
-            ->leftJoin('gtk', 'pembelajaran.ptk_id', '=', 'gtk.ptk_id')
-            ->whereNotNull('gtk.nama')
-            ->where('gtk.nama', '<>', '')
-            ->distinct()
-            ->pluck('gtk.nama')
-            ->sort()
-            ->values();
+            $filterGuru = DB::table('pembelajaran_analisis as p')
+                ->leftJoin('gtk', 'p.ptk_id', '=', 'gtk.ptk_id')
+                ->whereNotNull('gtk.nama')
+                ->where('gtk.nama', '<>', '')
+                ->distinct()
+                ->pluck('gtk.nama')
+                ->sort()
+                ->values();
 
-        $filterStatus = DB::table('pembelajaran')
-            ->whereNotNull('status_di_kurikulum_str')
-            ->where('status_di_kurikulum_str', '<>', '')
-            ->distinct()
-            ->pluck('status_di_kurikulum_str')
-            ->sort()
-            ->values();
+            $filterStatus = collect();
+        } else {
+            $baseQuery = DB::table('pembelajaran as p')
+                ->leftJoin('rombongan_belajar', 'p.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
+                ->leftJoin('gtk', 'p.ptk_id', '=', 'gtk.ptk_id')
+                ->select(
+                    'p.pembelajaran_id',
+                    'p.rombongan_belajar_id',
+                    'p.mata_pelajaran_id',
+                    'p.mata_pelajaran_id_str',
+                    DB::raw('COALESCE(p.nama_mata_pelajaran, p.mata_pelajaran_id_str, "-") as nama_mata_pelajaran'),
+                    'p.ptk_id',
+                    'p.jam_mengajar_per_minggu',
+                    'p.status_di_kurikulum_str',
+                    'p.induk_pembelajaran_id',
+                    'rombongan_belajar.nama as nama_rombel',
+                    'rombongan_belajar.nama as raw_nama_rombel',
+                    'rombongan_belajar.jenis_rombel',
+                    'rombongan_belajar.id_ruang',
+                    'rombongan_belajar.id_ruang_str',
+                    'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
+                    'rombongan_belajar.jurusan_id_str as jurusan',
+                    'gtk.nama as nama_guru',
+                    'gtk.nuptk',
+                    'gtk.nip',
+                    'gtk.jenis_kelamin as guru_gender'
+                );
+
+            $filterGuru = DB::table('pembelajaran as p')
+                ->leftJoin('gtk', 'p.ptk_id', '=', 'gtk.ptk_id')
+                ->whereNotNull('gtk.nama')
+                ->where('gtk.nama', '<>', '')
+                ->distinct()
+                ->pluck('gtk.nama')
+                ->sort()
+                ->values();
+
+            $filterStatus = DB::table('pembelajaran')
+                ->whereNotNull('status_di_kurikulum_str')
+                ->where('status_di_kurikulum_str', '<>', '')
+                ->distinct()
+                ->pluck('status_di_kurikulum_str')
+                ->sort()
+                ->values();
+        }
 
         // Scope jurusan: Kaprog/laboran terkunci ke jurusannya (P2).
         if ($jIds = LaboranScope::scopedJurusanIds()) {
@@ -159,7 +202,7 @@ class PembelajaranController extends Controller
         if ($rombel !== '') {
             $targetIds = $mapping['regNameToRombelIds'][$rombel] ?? [];
             if (!empty($targetIds)) {
-                $baseQuery->whereIn('pembelajaran.rombongan_belajar_id', $targetIds);
+                $baseQuery->whereIn('p.rombongan_belajar_id', $targetIds);
             } else {
                 $baseQuery->where('rombongan_belajar.nama', $rombel);
             }
@@ -170,7 +213,7 @@ class PembelajaranController extends Controller
         }
 
         if ($status !== '') {
-            $baseQuery->where('pembelajaran.status_di_kurikulum_str', $status);
+            $baseQuery->where('p.status_di_kurikulum_str', $status);
         }
 
         if ($q !== '') {
@@ -182,8 +225,8 @@ class PembelajaranController extends Controller
             }
 
             $baseQuery->where(function ($sub) use ($q, $matchedRombelIds) {
-                $sub->where('pembelajaran.nama_mata_pelajaran', 'LIKE', "%{$q}%")
-                    ->orWhere('pembelajaran.mata_pelajaran_id_str', 'LIKE', "%{$q}%")
+                $sub->where('p.nama_mata_pelajaran', 'LIKE', "%{$q}%")
+                    ->orWhere('p.mata_pelajaran_id', 'LIKE', "%{$q}%")
                     ->orWhere('rombongan_belajar.nama', 'LIKE', "%{$q}%")
                     ->orWhere('rombongan_belajar.id_ruang_str', 'LIKE', "%{$q}%")
                     ->orWhere('gtk.nama', 'LIKE', "%{$q}%")
@@ -191,7 +234,7 @@ class PembelajaranController extends Controller
                     ->orWhere('gtk.nip', 'LIKE', "%{$q}%");
 
                 if (!empty($matchedRombelIds)) {
-                    $sub->orWhereIn('pembelajaran.rombongan_belajar_id', array_unique($matchedRombelIds));
+                    $sub->orWhereIn('p.rombongan_belajar_id', array_unique($matchedRombelIds));
                 }
             });
         }
@@ -240,6 +283,7 @@ class PembelajaranController extends Controller
         );
 
         return view('dashboard.pembelajaran', compact(
+            'sumber',
             'list',
             'total',
             'summary',
@@ -268,29 +312,61 @@ class PembelajaranController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Akses ditolak oleh Administrator.'], 403);
         }
 
-        $pem = DB::table('pembelajaran')
-            ->leftJoin('rombongan_belajar', 'pembelajaran.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
-            ->leftJoin('gtk', 'pembelajaran.ptk_id', '=', 'gtk.ptk_id')
-            ->where('pembelajaran.pembelajaran_id', $id)
-            ->when(LaboranScope::scopedJurusanIds(), fn ($q, $jIds) => $q->whereIn('rombongan_belajar.jurusan_id', $jIds))
-            ->select(                'pembelajaran.*',
-                'rombongan_belajar.nama as raw_nama_rombel',
-                'rombongan_belajar.jenis_rombel',
-                'rombongan_belajar.jenis_rombel_str',
-                'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
-                'rombongan_belajar.jurusan_id_str as jurusan',
-                'rombongan_belajar.kurikulum_id_str as kurikulum',
-                'rombongan_belajar.id_ruang',                'rombongan_belajar.id_ruang_str as ruang',
-                'rombongan_belajar.ptk_id_str as wali_kelas',
-                'gtk.nama as nama_guru',
-                'gtk.nuptk',
-                'gtk.nip',
-                'gtk.jenis_kelamin as guru_gender',
-                'gtk.status_kepegawaian_id_str as guru_status',
-                'gtk.email as guru_email',
-                'gtk.no_hp as guru_hp'
-            )
-            ->first();
+        $isManual = is_string($id) && str_starts_with($id, 'ANL-');
+        $manualId = $isManual ? (int) substr($id, 4) : 0;
+
+        $pem = $isManual
+            ? DB::table('pembelajaran_analisis as p')
+                ->leftJoin('rombongan_belajar', 'p.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
+                ->leftJoin('gtk', 'p.ptk_id', '=', 'gtk.ptk_id')
+                ->where('p.id', $manualId)
+                ->when(LaboranScope::scopedJurusanIds(), fn ($q, $jIds) => $q->whereIn('rombongan_belajar.jurusan_id', $jIds))
+                ->select(
+                    'p.*',
+                    DB::raw("CONCAT('ANL-', p.id) as pembelajaran_id"),
+                    DB::raw("COALESCE(p.mata_pelajaran_id, '-') as mata_pelajaran_id_str"),
+                    DB::raw("COALESCE(NULLIF(p.status_di_kurikulum_str, ''), 'Manual') as status_di_kurikulum_str"),
+                    'rombongan_belajar.nama as raw_nama_rombel',
+                    'rombongan_belajar.jenis_rombel',
+                    'rombongan_belajar.jenis_rombel_str',
+                    'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
+                    'rombongan_belajar.jurusan_id_str as jurusan',
+                    'rombongan_belajar.kurikulum_id_str as kurikulum',
+                    'rombongan_belajar.id_ruang',
+                    'rombongan_belajar.id_ruang_str as ruang',
+                    'rombongan_belajar.ptk_id_str as wali_kelas',
+                    'gtk.nama as nama_guru',
+                    'gtk.nuptk',
+                    'gtk.nip',
+                    'gtk.jenis_kelamin as guru_gender',
+                    'gtk.status_kepegawaian_id_str as guru_status',
+                    'gtk.email as guru_email',
+                    'gtk.no_hp as guru_hp'
+                )
+                ->first()
+            : DB::table('pembelajaran')
+                ->leftJoin('rombongan_belajar', 'pembelajaran.rombongan_belajar_id', '=', 'rombongan_belajar.rombongan_belajar_id')
+                ->leftJoin('gtk', 'pembelajaran.ptk_id', '=', 'gtk.ptk_id')
+                ->where('pembelajaran.pembelajaran_id', $id)
+                ->when(LaboranScope::scopedJurusanIds(), fn ($q, $jIds) => $q->whereIn('rombongan_belajar.jurusan_id', $jIds))
+                ->select(                'pembelajaran.*',
+                    'rombongan_belajar.nama as raw_nama_rombel',
+                    'rombongan_belajar.jenis_rombel',
+                    'rombongan_belajar.jenis_rombel_str',
+                    'rombongan_belajar.tingkat_pendidikan_id_str as tingkat',
+                    'rombongan_belajar.jurusan_id_str as jurusan',
+                    'rombongan_belajar.kurikulum_id_str as kurikulum',
+                    'rombongan_belajar.id_ruang',                'rombongan_belajar.id_ruang_str as ruang',
+                    'rombongan_belajar.ptk_id_str as wali_kelas',
+                    'gtk.nama as nama_guru',
+                    'gtk.nuptk',
+                    'gtk.nip',
+                    'gtk.jenis_kelamin as guru_gender',
+                    'gtk.status_kepegawaian_id_str as guru_status',
+                    'gtk.email as guru_email',
+                    'gtk.no_hp as guru_hp'
+                )
+                ->first();
 
         if (!$pem) {
             return response()->json(['status' => 'error', 'message' => 'Data pembelajaran tidak ditemukan'], 404);

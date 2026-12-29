@@ -10,7 +10,11 @@
                 Pembelajaran
             </h2>
             <p style="color: var(--text-muted); font-size: var(--text-base, 0.875rem);">
-                Struktur kurikulum, jam mengajar, dan guru pengampu dari Dapodik.
+                @if ($sumber === 'manual')
+                    Pembelajaran hasil input manual dari menu Analisis Pembelajaran.
+                @else
+                    Struktur kurikulum, jam mengajar, dan guru pengampu dari Dapodik.
+                @endif
             </p>
         </div>
         <div class="dash-banner-actions">
@@ -19,6 +23,28 @@
                 title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
+        </div>
+    </div>
+
+    <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
+        <div class="periode-nav-desktop">
+            <a href="{{ route('dashboard.pembelajaran.index') }}"
+                class="periode-nav-tab {{ $sumber === 'dapodik' ? 'active' : '' }}">
+                <i class="fas fa-cloud-arrow-down"></i> Dapodik
+            </a>
+            <a href="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}"
+                class="periode-nav-tab {{ $sumber === 'manual' ? 'active' : '' }}">
+                <i class="fas fa-pen-to-square"></i> Input Manual
+            </a>
+        </div>
+        <div class="periode-nav-mobile">
+            <div class="periode-mobile-select-box" style="margin-bottom: 0;">
+                <label><i class="fas fa-filter text-primary me-1"></i> Pilih Sumber:</label>
+                <select id="sumberPembelajaranMobile" class="periode-mobile-select form-select">
+                    <option value="{{ route('dashboard.pembelajaran.index') }}" @selected($sumber === 'dapodik')>Dapodik</option>
+                    <option value="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}" @selected($sumber === 'manual')>Input Manual</option>
+                </select>
+            </div>
         </div>
     </div>
 
@@ -107,17 +133,19 @@
                         @endforeach
                     </select>
 
-                    <select id="filterStatus" name="status" class="toolbar-filter-select" style="height: 38px;">
-                        <option value="">Semua Status Kurikulum</option>
-                        @foreach ($filterStatus as $st)
-                            <option value="{{ $st }}" {{ $status === $st ? 'selected' : '' }}>
-                                {{ $st }}
-                            </option>
-                        @endforeach
-                    </select>
+                    @if ($sumber !== 'manual')
+                        <select id="filterStatus" name="status" class="toolbar-filter-select" style="height: 38px;">
+                            <option value="">Semua Status Kurikulum</option>
+                            @foreach ($filterStatus as $st)
+                                <option value="{{ $st }}" {{ $status === $st ? 'selected' : '' }}>
+                                    {{ $st }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
 
                     @if ($q || $rombel || $guru || $status)
-                        <a href="{{ route('dashboard.pembelajaran.index') }}" class="btn btn-outline btn-reset-filter"
+                        <a href="{{ route('dashboard.pembelajaran.index', $sumber === 'manual' ? ['sumber' => 'manual'] : []) }}" class="btn btn-outline btn-reset-filter"
                             style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
                             title="Reset filter" data-live-reset>
                             <i class="fas fa-undo"></i>
@@ -156,7 +184,7 @@
                                 ['nama_rombel', 'Rombel / Kelas'],
                                 ['nama_guru', 'Guru Pengampu'],
                                 ['jam_mengajar_per_minggu', 'Jam / Mg'],
-                                ['status_di_kurikulum_str', 'Status Kurikulum'],
+                                ['status_di_kurikulum_str', $sumber === 'manual' ? 'Sumber' : 'Status Kurikulum'],
                             ];
                         @endphp
                         @foreach ($cols as [$key, $label])
@@ -289,7 +317,11 @@
                                 <i class="fas fa-folder-open mb-2" style="font-size: var(--text-3xl, 1.875rem); opacity: 0.5;"></i>
                                 <div>Belum ada data pembelajaran yang cocok.</div>
                                 <div style="font-size: var(--text-sm, 0.8125rem); margin-top: 6px;">
-                                    Sinkronisasi data Dapodik untuk mengisi tabel pembelajaran.
+                                    @if ($sumber === 'manual')
+                                        Isi data lewat menu Analisis Pembelajaran → Input Analisis.
+                                    @else
+                                        Sinkronisasi data Dapodik untuk mengisi tabel pembelajaran.
+                                    @endif
                                 </div>
                             </td>
                         </tr>
