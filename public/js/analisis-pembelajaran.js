@@ -1,7 +1,7 @@
 /**
  * Modul Analisis Pembelajaran — SAE
  * AJAX: tambah baris, simpan sel input analisis,
- * simpan sel struktur kurikulum, dan CRUD referensi kelompok/mapel.
+ * simpan sel input analisis, dan CRUD referensi kelompok/mapel.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -12,6 +12,236 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('tabAnalisisMobile')?.addEventListener('change', function () {
         if (this.value) window.location.href = this.value;
     });
+
+    // ---------- Ringkasan Analisis: grafik dari Input Analisis ----------
+    const chartPayloadEl = document.getElementById('analisisChartPayload');
+    if (chartPayloadEl && typeof Chart !== 'undefined') {
+        let payload = null;
+        try {
+            payload = JSON.parse(chartPayloadEl.textContent || '{}');
+        } catch (err) {
+            payload = null;
+        }
+
+        if (payload && payload.total > 0) {
+            const styles = getComputedStyle(document.documentElement);
+            const textColor = styles.getPropertyValue('--text-color').trim() || '#e2e8f0';
+            const gridColor = 'rgba(148, 163, 184, 0.18)';
+            const palette = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
+
+            Chart.defaults.color = textColor;
+            Chart.defaults.font.family = styles.getPropertyValue('--font-family').trim() || 'inherit';
+
+            const baseOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: textColor, boxWidth: 12, padding: 12 } },
+                },
+            };
+
+            const statusColors = { lebih: '#ef4444', pas: '#10b981', kurang: '#f59e0b' };
+
+            // Plugin kecil: angka dalam badge solid agar jelas di tema terang/gelap.
+            const badgeBg = styles.getPropertyValue('--bg-card').trim() || '#ffffff';
+            const valueLabels = {
+                id: 'valueLabels',
+                afterDatasetsDraw(chart) {
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || meta.hidden) return;
+                    const data = chart.data.datasets[0]?.data || [];
+                    const type = chart.config.type;
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.textBaseline = 'middle';
+                    ctx.font = '700 12px ' + (Chart.defaults.font.family || 'sans-serif');
+
+                    const badge = (text, x, y, align) => {
+                        const w = ctx.measureText(text).width + 10;
+                        const h = 18;
+                        const left = align === 'left' ? x : x - w / 2;
+                        const top = y - h / 2;
+                        ctx.fillStyle = badgeBg;
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        if (ctx.roundRect) {
+                            ctx.roundRect(left, top, w, h, 6);
+                        } else {
+                            ctx.rect(left, top, w, h);
+                        }
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = textColor;
+                        ctx.textAlign = 'center';
+                        ctx.fillText(text, left + w / 2, y + 1);
+                    };
+
+                    meta.data.forEach((el, i) => {
+                        const val = data[i];
+                        if (val == null) return;
+                        if (type === 'doughnut' || type === 'pie') {
+                            if (el.endAngle - el.startAngle < 0.35) return;
+                            const mid = (el.startAngle + el.endAngle) / 2;
+                            const r = (el.innerRadius + el.outerRadius) / 2;
+                            const x = el.x + Math.cos(mid) * r;
+                            const y = el.y + Math.sin(mid) * r;
+                            ctx.save();
+                            ctx.fillStyle = '#fff';
+                            ctx.font = '800 13px ' + (Chart.defaults.font.family || 'sans-serif');
+                            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                            ctx.shadowBlur = 4;
+                            ctx.textAlign = 'center';
+                            ctx.fillText(val, x, y);
+                            ctx.restore();
+                            return;
+                        }
+                        if (type === 'bar' && chart.options.indexAxis === 'y') {
+                            badge(val, el.x + 6, el.y, 'left');
+                        } else {
+                            badge(val, el.x, el.y - (type === 'line' ? 15 : 13), 'center');
+                        }
+                    });
+                    ctx.restore();
+                },
+            };
+
+            const ctxGuru = document.getElementById('chartBebanGuru')?.getContext('2d');
+            if (ctxGuru) {
+                new Chart(ctxGuru, {
+                    type: 'bar',
+                    plugins: [valueLabels],
+                    data: {
+                        labels: payload.guru.labels || [],
+                        datasets: [{
+                            label: 'Total JP/minggu',
+                            data: payload.guru.data || [],
+                            backgroundColor: (payload.guru.status || []).map((s) => statusColors[s] || '#6366f1'),
+                            borderRadius: 6,
+                            maxBarThickness: 38,
+                        }],
+                    },
+                    options: {
+                        ...baseOpts,
+                        plugins: { ...baseOpts.plugins, legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 40, minRotation: 0 } },
+                            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } },
+                        },
+                    },
+                });
+            }
+
+            const ctxStatus = document.getElementById('chartStatusGuru')?.getContext('2d');
+            if (ctxStatus) {
+                new Chart(ctxStatus, {
+                    type: 'doughnut',
+                    plugins: [valueLabels],
+                    data: {
+                        labels: payload.statusGuru.labels || [],
+                        datasets: [{
+                            data: payload.statusGuru.data || [],
+                            backgroundColor: ['#ef4444', '#10b981', '#f59e0b'],
+                            borderColor: 'transparent',
+                            hoverOffset: 6,
+                        }],
+                    },
+                    options: {
+                        ...baseOpts,
+                        cutout: '58%',
+                        plugins: { ...baseOpts.plugins, legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } } },
+                    },
+                });
+            }
+
+            const ctxLinier = document.getElementById('chartLinier')?.getContext('2d');
+            if (ctxLinier) {
+                new Chart(ctxLinier, {
+                    type: 'pie',
+                    plugins: [valueLabels],
+                    data: {
+                        labels: payload.linier.labels || [],
+                        datasets: [{
+                            data: payload.linier.data || [],
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderColor: 'transparent',
+                            hoverOffset: 6,
+                        }],
+                    },
+                    options: {
+                        ...baseOpts,
+                        plugins: { ...baseOpts.plugins, legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } } },
+                    },
+                });
+            }
+
+            const ctxTingkat = document.getElementById('chartJamTingkat')?.getContext('2d');
+            if (ctxTingkat) {
+                new Chart(ctxTingkat, {
+                    type: 'line',
+                    plugins: [valueLabels],
+                    data: {
+                        labels: payload.tingkat.labels || [],
+                        datasets: [{
+                            label: 'Total JP/minggu',
+                            data: payload.tingkat.data || [],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#10b981',
+                        }],
+                    },
+                    options: {
+                        ...baseOpts,
+                        plugins: { ...baseOpts.plugins, legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: textColor } },
+                            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } },
+                        },
+                    },
+                });
+            }
+
+            const ctxMapel = document.getElementById('chartTopMapel')?.getContext('2d');
+            if (ctxMapel) {
+                new Chart(ctxMapel, {
+                    type: 'bar',
+                    plugins: [valueLabels],
+                    data: {
+                        labels: payload.mapel.labels || [],
+                        datasets: [{
+                            label: 'Total JP/minggu',
+                            data: payload.mapel.data || [],
+                            backgroundColor: palette,
+                            borderRadius: 6,
+                            maxBarThickness: 26,
+                        }],
+                    },
+                    options: {
+                        ...baseOpts,
+                        indexAxis: 'y',
+                        plugins: { ...baseOpts.plugins, legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } },
+                            y: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: textColor,
+                                    callback(value) {
+                                        const label = this.getLabelForValue(value);
+                                        return label.length > 32 ? label.slice(0, 31) + '…' : label;
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            }
+        }
+    }
 
     const jsonHeaders = {
         'X-CSRF-TOKEN': csrfToken,
@@ -59,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
         fetch(`${baseUrl}/opsi`, { headers: { Accept: 'application/json' } })
             .then((res) => res.json())
             .then((data) => {
-                selectMapel.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
+                selectMapel.innerHTML = '<option value="">— Mapel belum diisi —</option>';
                 (data.mapel || []).forEach((m) => {
                     const opt = document.createElement('option');
                     opt.value = m.mata_pelajaran_id;
@@ -99,14 +329,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const selected = selectMapel?.selectedOptions[0];
         const payload = {
             rombongan_belajar_id: selectRombel?.value || '',
-            mata_pelajaran_id: selectMapel?.value || '',
-            nama_mata_pelajaran: selected?.dataset?.nama || selected?.textContent || '',
+            mata_pelajaran_id: selectMapel?.value || null,
+            nama_mata_pelajaran: selectMapel?.value ? (selected?.dataset?.nama || selected?.textContent || '') : '',
             ptk_id: selectGuru?.value || null,
             jam: parseInt(document.getElementById('analisisJam')?.value, 10) || 0,
         };
 
-        if (!payload.rombongan_belajar_id || !payload.mata_pelajaran_id) {
-            Swal.fire({ icon: 'warning', title: 'Lengkapi dulu', text: 'Rombel dan mata pelajaran wajib dipilih.' });
+        if (!payload.rombongan_belajar_id) {
+            Swal.fire({ icon: 'warning', title: 'Lengkapi dulu', text: 'Rombel wajib dipilih.' });
             return;
         }
 
@@ -117,84 +347,6 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(() => window.location.reload())
             .catch((err) => Swal.fire({ icon: 'error', title: 'Gagal', text: err.message }));
-    });
-
-    // ---------- Struktur kurikulum: simpan sel ----------
-    const strukturGrid = document.querySelector('.struktur-grid-wrap');
-
-    // Ganti jurusan → muat ulang struktur jurusan tersebut.
-    document.getElementById('jurusanStruktur')?.addEventListener('change', function () {
-        this.form?.submit();
-    });
-
-    function recalcStruktur(input) {
-        const field = input.dataset.field;
-        const bucket = input.dataset.subtotal;
-
-        let sub = 0;
-        strukturGrid.querySelectorAll(`input.sk-cell[data-subtotal="${bucket}"][data-field="${field}"]`).forEach((el) => {
-            sub += parseInt(el.value, 10) || 0;
-        });
-        const subCell = strukturGrid.querySelector(`[data-subtotal-cell="${bucket}"][data-field="${field}"]`);
-        if (subCell) subCell.textContent = sub;
-
-        let grand = 0;
-        strukturGrid.querySelectorAll(`input.sk-cell[data-field="${field}"]`).forEach((el) => {
-            grand += parseInt(el.value, 10) || 0;
-        });
-        const grandCell = strukturGrid.querySelector(`[data-grand="${field}"]`);
-        if (grandCell) grandCell.textContent = grand;
-    }
-
-    strukturGrid?.addEventListener('focusin', function (event) {
-        const input = event.target.closest('input.sk-cell');
-        if (input) input.select();
-    });
-
-    // Navigasi cepat: panah / Enter pindah sel, jadi pengisian tidak perlu klik.
-    strukturGrid?.addEventListener('keydown', function (event) {
-        const input = event.target.closest('input.sk-cell');
-        if (!input) return;
-
-        const row = input.closest('tr');
-        const rowInputs = row ? [...row.querySelectorAll('input.sk-cell')] : [];
-        const col = rowInputs.indexOf(input);
-        const dataRows = [...strukturGrid.querySelectorAll('tr')]
-            .filter((tr) => tr.querySelector('input.sk-cell'));
-        const rowIndex = dataRows.indexOf(row);
-
-        let target = null;
-        if (event.key === 'ArrowRight') target = rowInputs[col + 1];
-        else if (event.key === 'ArrowLeft') target = rowInputs[col - 1];
-        else if (event.key === 'ArrowDown' || event.key === 'Enter') {
-            target = dataRows[rowIndex + 1]?.querySelectorAll('input.sk-cell')[col];
-        } else if (event.key === 'ArrowUp') {
-            target = dataRows[rowIndex - 1]?.querySelectorAll('input.sk-cell')[col];
-        }
-
-        if (target) {
-            event.preventDefault();
-            target.focus();
-            target.select();
-        }
-    });
-
-    strukturGrid?.addEventListener('change', function (event) {
-        const input = event.target.closest('input.sk-cell');
-        if (!input) return;
-
-        postJson(`${baseUrl}/struktur`, {
-            mapel_id: input.dataset.mapel,
-            field: input.dataset.field,
-            jam: parseInt(input.value, 10) || 0,
-            jurusan_id: strukturGrid.dataset.jurusan || null,
-        })
-            .then(() => {
-                recalcStruktur(input);
-                input.classList.add('is-saved');
-                setTimeout(() => input.classList.remove('is-saved'), 700);
-            })
-            .catch((err) => Swal.fire({ icon: 'error', title: 'Gagal menyimpan', text: err.message }));
     });
 
     // ---------- Referensi: kelompok mapel ----------
@@ -273,6 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function resetMapelRef() {
         formMapelRef?.reset();
         if (document.getElementById('mapelRefId')) document.getElementById('mapelRefId').value = '';
+        if (document.getElementById('mapelRefLokal')) document.getElementById('mapelRefLokal').value = '';
         if (document.getElementById('mapelRefUrutan')) document.getElementById('mapelRefUrutan').value = '';
         const wrap = document.getElementById('mapelRefUrutanWrap');
         if (wrap) wrap.style.display = 'none';
@@ -293,6 +446,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('mapelRefId').value = this.dataset.id;
             document.getElementById('mapelRefKelompok').value = this.dataset.kelompok || '';
             document.getElementById('mapelRefNama').value = this.dataset.nama || '';
+            if (document.getElementById('mapelRefLokal')) document.getElementById('mapelRefLokal').value = this.dataset.lokal || '';
             document.getElementById('mapelRefUrutan').value = this.dataset.urutan || '';
             const wrap = document.getElementById('mapelRefUrutanWrap');
             if (wrap) wrap.style.display = 'block';
@@ -307,6 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
             id: document.getElementById('mapelRefId')?.value || null,
             kelompok_id: document.getElementById('mapelRefKelompok')?.value || '',
             nama: document.getElementById('mapelRefNama')?.value || '',
+            nama_lokal: document.getElementById('mapelRefLokal')?.value || '',
             urutan: document.getElementById('mapelRefUrutan')?.value
                 ? parseInt(document.getElementById('mapelRefUrutan').value, 10)
                 : null,
@@ -336,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ---------- Input analisis: simpan sel ----------
-    const container = document.querySelector('.analisis-grid-wrap:not(.struktur-grid-wrap)');
+    const container = document.querySelector('.analisis-grid-wrap');
     if (!container) return;
 
     function recalcRow(row) {
@@ -370,24 +525,114 @@ document.addEventListener('DOMContentLoaded', function () {
         if (grandCell) grandCell.textContent = grand;
     }
 
+    container.addEventListener('click', function (event) {
+        const tombolTambah = event.target.closest('.ag-mapel-add');
+        if (tombolTambah) {
+            tombolTambah.disabled = true;
+            postJson(`${baseUrl}/grid-mapel-tambah`, { ptk_id: tombolTambah.dataset.ptk || '' })
+                .then(() => window.location.reload())
+                .catch((err) => {
+                    tombolTambah.disabled = false;
+                    Swal.fire({ icon: 'error', title: 'Gagal menambah mapel', text: err.message });
+                });
+            return;
+        }
+
+        const tombolHapus = event.target.closest('.ag-mapel-delete');
+        if (tombolHapus) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Hapus mata pelajaran?',
+                text: 'Jam dan jadwal untuk mapel ini ikut terhapus.',
+                showCancelButton: true,
+                confirmButtonText: 'Hapus',
+                cancelButtonText: 'Batal',
+            }).then((hasil) => {
+                if (!hasil.isConfirmed) return;
+                tombolHapus.disabled = true;
+                postJson(`${baseUrl}/grid-mapel-hapus`, {
+                    ptk_id: tombolHapus.dataset.ptk || '',
+                    mapel_id: tombolHapus.dataset.mapel || null,
+                    plan_id: tombolHapus.dataset.planId ? parseInt(tombolHapus.dataset.planId, 10) : null,
+                })
+                    .then(() => window.location.reload())
+                    .catch((err) => {
+                        tombolHapus.disabled = false;
+                        Swal.fire({ icon: 'error', title: 'Gagal menghapus mapel', text: err.message });
+                    });
+            });
+        }
+    });
+
     container.addEventListener('change', function (event) {
+        const mapelSelect = event.target.closest('select.ag-mapel-select');
+        if (mapelSelect) {
+            const row = mapelSelect.closest('tr');
+            const lama = mapelSelect.dataset.oldMapel || '';
+            const baru = mapelSelect.value || '';
+            const opt = mapelSelect.selectedOptions[0];
+            const nama = baru ? (opt?.dataset?.nama || opt?.textContent?.trim() || '') : '';
+
+            mapelSelect.disabled = true;
+            postJson(`${baseUrl}/grid-mapel`, {
+                ptk_id: mapelSelect.dataset.ptk || '',
+                mapel_lama: lama || null,
+                mapel_baru: baru || null,
+                nama_mata_pelajaran: nama,
+                plan_id: mapelSelect.dataset.planId ? parseInt(mapelSelect.dataset.planId, 10) : null,
+            })
+                .then((data) => {
+                    mapelSelect.dataset.oldMapel = baru;
+                    mapelSelect.dataset.planId = data.plan_id ? String(data.plan_id) : '';
+                    row.querySelectorAll('input.ag-cell').forEach((input) => {
+                        input.dataset.mapel = baru;
+                        input.dataset.namaMapel = nama;
+                    });
+                    mapelSelect.disabled = false;
+                })
+                .catch((err) => {
+                    mapelSelect.value = lama;
+                    mapelSelect.disabled = false;
+                    Swal.fire({ icon: 'error', title: 'Gagal menyimpan mapel', text: err.message });
+                });
+            return;
+        }
+
         const input = event.target.closest('input.ag-cell');
         if (!input) return;
 
         const row = input.closest('tr');
+        const jam = parseInt(input.value, 10) || 0;
+        input.classList.toggle('is-zero', jam === 0);
         const payload = {
             rombongan_belajar_id: input.dataset.rombel,
-            mata_pelajaran_id: input.dataset.mapel,
-            nama_mata_pelajaran: input.dataset.namaMapel,
+            mata_pelajaran_id: input.dataset.mapel || null,
+            nama_mata_pelajaran: input.dataset.namaMapel || '',
             ptk_id: input.dataset.ptk || null,
-            jam: parseInt(input.value, 10) || 0,
+            jam: jam,
         };
 
         postJson(`${baseUrl}/grid`, payload)
             .then((data) => {
-                input.classList.toggle('over', !!data.over);
+                const over = !!data.over;
+                const pesan = over
+                    ? (data.message || `Total ${data.total} JP melebihi ketentuan ${data.max} JP.`)
+                    : '';
+
+                // Tandai semua sel dengan rombel + mapel yang sama (bisa lintas guru).
+                container.querySelectorAll('input.ag-cell').forEach((cell) => {
+                    if (cell.dataset.rombel !== payload.rombongan_belajar_id) return;
+                    if ((cell.dataset.mapel || '') !== (payload.mata_pelajaran_id || '')) return;
+                    cell.classList.toggle('over', over);
+                    cell.title = pesan;
+                });
+
                 recalcRow(row);
                 recalcTotals();
+
+                if (over) {
+                    Swal.fire({ icon: 'warning', title: 'Melebihi ketentuan', text: pesan });
+                }
             })
             .catch((err) => Swal.fire({ icon: 'error', title: 'Gagal menyimpan', text: err.message }));
     });

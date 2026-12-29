@@ -78,49 +78,50 @@
         </div>
     @endif
 
-    <!-- Welcome Banner -->
-    <div class="dash-banner">
-        <div>
-            <span class="dash-banner-greeting">{{ $greeting }}</span>
-            <h2 class="dash-banner-name">
-                {{ $userName }}@if (!empty($mapelUtama) && $mapelUtama !== '-')<span class="dash-banner-meta"> &bull; {{ $mapelUtama }}</span>@endif
-            </h2>
-            <p class="dash-banner-desc">
-                Ringkasan jadwal mengajar, presensi kelas, dan aktivitas guru.
-            </p>
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
-                @if (!empty(session('user.nip', $gtk?->nip ?? null)))
-                    <span class="badge badge-warning">NIP {{ session('user.nip', $gtk?->nip) }}</span>
-                @endif
-                @if (!empty($gtk?->status_kepegawaian_id_str))
-                    <span class="badge badge-info">{{ $gtk?->status_kepegawaian_id_str }}</span>
-                @endif
-                <span class="badge badge-success">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+    <!-- Welcome Banner (slider: sapaan + kartu ID + informasi sekolah) -->
+    @php
+        $kartuPegawaiId = $ptkId ?: ($gtk?->ptk_id ?? (session('user.ptk_id') ?: (session('user.pengguna_id') ?: session('user.username'))));
+    @endphp
+    <div class="dash-banner dash-banner-slider" data-dash-slider>
+        <div class="dash-slider-track">
+            <div class="dash-slide dash-slide-welcome is-active" data-slide>
+                <div>
+                    <span class="dash-banner-greeting">{{ $greeting }}</span>
+                    <h2 class="dash-banner-name">
+                        {{ $userName }}@if (!empty($mapelUtama) && $mapelUtama !== '-')<span class="dash-banner-meta"> &bull; {{ $mapelUtama }}</span>@endif
+                    </h2>
+                    <p class="dash-banner-desc">
+                        Ringkasan jadwal mengajar, presensi kelas, dan aktivitas guru.
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                        @if (!empty(session('user.nip', $gtk?->nip ?? null)))
+                            <span class="badge badge-warning">NIP {{ session('user.nip', $gtk?->nip) }}</span>
+                        @endif
+                        @if (!empty($gtk?->status_kepegawaian_id_str))
+                            <span class="badge badge-info">{{ $gtk?->status_kepegawaian_id_str }}</span>
+                        @endif
+                        <span class="badge badge-success">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+                    </div>
+                </div>
+                <div class="dash-banner-actions">
+                    <a href="{{ route('dashboard.jadwal-pelajaran.index') }}" class="btn btn-outline"
+                        style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                        title="Jadwal Mengajar" aria-label="Jadwal Mengajar">
+                        <i class="fas fa-calendar-days text-primary"></i>
+                    </a>
+                    @if (\App\Models\RolePermission::canAccess('guru', 'menu_presensi_mengajar'))
+                        <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-primary"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                            title="Catat Presensi Mengajar" aria-label="Catat Presensi Mengajar">
+                            <i class="fas fa-calendar-check"></i>
+                        </a>
+                    @endif
+                </div>
             </div>
-        </div>
-        <div class="dash-banner-actions">
-            @php
-                $kartuPegawaiId = $ptkId ?: ($gtk?->ptk_id ?? (session('user.ptk_id') ?: (session('user.pengguna_id') ?: session('user.username'))));
-            @endphp
             @if ($kartuPegawaiId)
-                <button type="button" class="btn btn-outline" onclick="openKartuPegawaiModal('{{ $kartuPegawaiId }}')"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #06b6d4); color: var(--accent, #06b6d4);"
-                    title="Lihat / Cetak Kartu Pegawai Digital" aria-label="Lihat / Cetak Kartu Pegawai Digital">
-                    <i class="fas fa-id-card"></i>
-                </button>
+                @include('partials.dash-slide-id', ['cardType' => 'pegawai', 'cardId' => $kartuPegawaiId])
             @endif
-            <a href="{{ route('dashboard.jadwal-pelajaran.index') }}" class="btn btn-outline"
-                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                title="Jadwal Mengajar" aria-label="Jadwal Mengajar">
-                <i class="fas fa-calendar-days text-primary"></i>
-            </a>
-            @if (\App\Models\RolePermission::canAccess('guru', 'menu_presensi_mengajar'))
-                <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-primary"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
-                    title="Catat Presensi Mengajar" aria-label="Catat Presensi Mengajar">
-                    <i class="fas fa-calendar-check"></i>
-                </a>
-            @endif
+            @include('partials.dash-slide-info', ['infoRole' => $userRole ?? 'guru'])
         </div>
     </div>
 

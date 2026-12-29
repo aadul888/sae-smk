@@ -393,13 +393,11 @@
                 </option>
             </select>
 
-            @if ($q || $tipe || $modePresensi || $dampak || $bulan || $semester !== 'semua')
-                <button type="button" id="btnResetFilter" class="btn btn-outline"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
-                    title="Reset filter">
-                    <i class="fas fa-undo"></i>
-                </button>
-            @endif
+            <button type="button" id="btnResetFilter" class="btn btn-outline"
+                style="width: 38px; height: 38px; padding: 0; display: {{ ($hasActiveFilter ?? false) ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px);"
+                title="Reset filter">
+                <i class="fas fa-undo"></i>
+            </button>
         </div>
 
         <div class="live-search-wrap">

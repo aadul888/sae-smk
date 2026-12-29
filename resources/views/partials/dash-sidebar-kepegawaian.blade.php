@@ -39,6 +39,16 @@
                                     class="fas fa-fw fa-plane-departure"></i></span>
                             <span class="nav-label">Cuti &amp; Izin</span>
                         </a>
+                        <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'duk']) }}"
+                            class="dash-nav-nested-link {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'duk' ? 'active' : '' }}">
+                            <span class="nav-icon nested-icon"><i class="fas fa-fw fa-layer-group"></i></span>
+                            <span class="nav-label">DUK</span>
+                        </a>
+                        <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'dso']) }}"
+                            class="dash-nav-nested-link {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'dso' ? 'active' : '' }}">
+                            <span class="nav-icon nested-icon"><i class="fas fa-fw fa-chart-pie"></i></span>
+                            <span class="nav-label">DSO</span>
+                        </a>
                     </div>
                 </div>
             @endif

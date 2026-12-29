@@ -579,26 +579,129 @@
 .analisis-grid td {
     border-bottom: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
-    padding: 4px 6px;
-    background: var(--bg-card);
+    padding: 3px 5px;
+    background-color: var(--bg-card);
 }
 
 .analisis-grid thead th {
     position: sticky;
     top: 0;
     z-index: 3;
-    background: var(--bg-card);
+    background-color: var(--bg-card);
     color: var(--text-muted);
     font-weight: 700;
     white-space: nowrap;
+    padding: 4px 5px;
 }
+
+/* Warna pembeda kolom per tingkat (X / XI / XII) */
+.analisis-grid .ag-tingkat-0 { --ag-tint: 59, 130, 246; }
+.analisis-grid .ag-tingkat-1 { --ag-tint: 16, 185, 129; }
+.analisis-grid .ag-tingkat-2 { --ag-tint: 245, 158, 11; }
+
+.analisis-grid td.ag-jam-td {
+    background-color: rgba(var(--ag-tint, 148, 163, 184), 0.07);
+}
+
+.analisis-grid thead th.ag-col-rombel,
+.analisis-grid tfoot th.ag-foot-rombel {
+    background-image: linear-gradient(rgba(var(--ag-tint, 148, 163, 184), 0.16), rgba(var(--ag-tint, 148, 163, 184), 0.16));
+}
+
+.analisis-grid thead th.ag-group-head {
+    background-image: linear-gradient(rgba(var(--ag-tint, 148, 163, 184), 0.28), rgba(var(--ag-tint, 148, 163, 184), 0.28));
+    color: var(--text-color);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border-right: 2px solid rgba(var(--ag-tint, 148, 163, 184), 0.55);
+}
+
+.analisis-grid .ag-tingkat-start {
+    border-left: 2px solid rgba(var(--ag-tint, 148, 163, 184), 0.55);
+}
+
+/* Baris selang-seling per guru + garis pemisah antar guru */
+.analisis-grid tbody tr.ag-row-alt > td {
+    background-image: linear-gradient(rgba(148, 163, 184, 0.1), rgba(148, 163, 184, 0.1));
+}
+
+.analisis-grid tbody tr.ag-guru-first > td {
+    border-top: 2px solid var(--border-color);
+}
+
+.analisis-grid tbody tr:hover > td.ag-jam-td,
+.analisis-grid tbody tr:focus-within > td.ag-jam-td {
+    background-image: linear-gradient(rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.12));
+}
+
+.analisis-grid .ag-col-no { text-align: center; width: 34px; }
+.analisis-grid .ag-no { text-align: center; vertical-align: top; font-weight: 700; }
+.analisis-grid .ag-col-kode { text-align: center; white-space: nowrap; }
+.analisis-grid .ag-kode { text-align: center; vertical-align: top; font-weight: 700; color: var(--text-color); white-space: nowrap; }
+.analisis-grid .ag-col-jml { text-align: center; }
+.analisis-grid .ag-kode { min-width: 42px; }
+
+.analisis-grid .ag-guru { vertical-align: top; }
+.analisis-grid .ag-guru-nama {
+    font-weight: 600;
+    font-size: var(--text-xs);
+    line-height: 1.25;
+    color: var(--text-color);
+}
+.analisis-grid .ag-guru-nip {
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--text-muted);
+    margin-top: 1px;
+}
+
+.analisis-grid .ag-mapel-td { vertical-align: top; }
+.analisis-grid .ag-mapel-cell {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.analisis-grid .ag-mapel-select {
+    flex: 1 1 180px;
+    min-width: 170px;
+    height: 24px;
+    padding: 0 4px;
+    font-size: var(--text-xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-color);
+}
+.analisis-grid .ag-mapel-select:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+.analisis-grid .ag-ico-btn {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 10px;
+    cursor: pointer;
+}
+.analisis-grid .ag-ico-btn.is-add { color: var(--primary); }
+.analisis-grid .ag-ico-btn.is-add:hover { background: rgba(99, 102, 241, 0.12); border-color: var(--primary); }
+.analisis-grid .ag-ico-btn.is-del { color: var(--danger); }
+.analisis-grid .ag-ico-btn.is-del:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }
+.analisis-grid .ag-ico-btn:disabled { opacity: 0.5; cursor: default; }
 
 .analisis-grid thead tr:first-child th {
     top: 0;
 }
 
 .analisis-grid thead tr:nth-child(2) th {
-    top: 32px;
+    top: 25px;
 }
 
 .analisis-grid .ag-sticky {
@@ -627,6 +730,10 @@
 
 .analisis-grid tfoot .ag-sticky {
     z-index: 4;
+    /* Kolom label footer ikut scroll horizontal agar tidak menutupi baris di belakangnya. */
+    left: auto;
+    min-width: 0;
+    max-width: none;
 }
 
 .analisis-grid input.ag-cell {
@@ -659,6 +766,18 @@
     color: var(--text-color);
 }
 
+.ag-validasi-box {
+    margin: 0;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(239, 68, 68, 0.08);
+    color: var(--text-color);
+    font-size: var(--text-xs);
+}
+.ag-validasi-box strong { color: var(--danger); }
+.ag-validasi-box ul { margin: 6px 0 0 18px; padding: 0; }
+.ag-validasi-box li { margin: 2px 0; }
+
 /* ===== Analisis Pembelajaran: stat cards 4 x 2 ===== */
 .analisis-stat-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -676,47 +795,62 @@
     }
 }
 
-/* ===== Analisis Pembelajaran: struktur kurikulum ===== */
-.struktur-grid .ag-sticky {
-    min-width: 280px;
-    max-width: 340px;
+/* ===== Analisis Pembelajaran: grafik ringkasan ===== */
+.analisis-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
 }
 
-.struktur-grid tr.sk-group td {
-    background: rgba(99, 102, 241, 0.08);
-    font-weight: 800;
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+.analisis-chart-card {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
 }
 
-.struktur-grid tr.sk-subtotal td,
-.struktur-grid tr.sk-subtotal th {
-    background: rgba(16, 185, 129, 0.08);
+.analisis-chart-card.is-wide {
+    grid-column: 1 / -1;
+}
+
+.analisis-chart-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.analisis-chart-body {
+    position: relative;
+    height: 290px;
+    padding: 14px 16px;
+}
+
+.analisis-chart-card.is-wide .analisis-chart-body {
+    height: 320px;
+}
+
+@media (max-width: 900px) {
+    .analisis-chart-grid {
+        grid-template-columns: 1fr;
+    }
+    .analisis-chart-body,
+    .analisis-chart-card.is-wide .analisis-chart-body {
+        height: 260px;
+    }
+}
+
+.analisis-grid input.ag-cell.is-zero {
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #b45309;
     font-weight: 700;
 }
 
-.struktur-grid tr.sk-grand th {
-    background: rgba(99, 102, 241, 0.12);
-    font-weight: 800;
+.analisis-grid input.ag-cell.is-zero:focus {
+    background-color: rgba(245, 158, 11, 0.2);
 }
-
-.struktur-grid th.sk-sem {
-    color: var(--text-muted);
-    min-width: 38px;
-}
-
-/* Umpan balik simpan + bantu baca baris saat mengisi cepat. */
-.analisis-grid input.ag-cell.is-saved {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: var(--success);
-}
-
-.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td {
-    background: rgba(99, 102, 241, 0.05);
-}
-
-.struktur-grid tbody tr:not(.sk-group):not(.sk-subtotal):hover td.ag-sticky {
-    background: rgba(99, 102, 241, 0.08);
-}
-

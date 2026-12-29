@@ -387,7 +387,8 @@ class LaboranJadwalController extends Controller
         // boleh dipakai praktik, jadi ditandai pada matriks (Istirahat ditandai dari slot).
         $pengaturanKbm = \App\Models\JadwalPengaturan::getSettings();
         $upacaraConfig = $pengaturanKbm->upacara ?? [];
-        $pembiasaanConfig = $pengaturanKbm->pembiasaan ?? [];
+        $pembiasaanItem = \App\Models\JadwalPengaturan::getPembiasaanForHari($selectedHari);
+        $pembiasaanItem = $pembiasaanItem ? reset($pembiasaanItem) : null;
         $rutinitas = [
             'upacara' => [
                 'aktif'  => !empty($upacaraConfig['aktif']),
@@ -396,10 +397,10 @@ class LaboranJadwalController extends Controller
                 'nama'   => $upacaraConfig['nama'] ?? 'Upacara',
             ],
             'pembiasaan' => [
-                'aktif'  => !empty($pembiasaanConfig['aktif']),
-                'hari'   => $pembiasaanConfig['hari'] ?? 'Jumat',
-                'jam_ke' => (int) ($pembiasaanConfig['jam_ke'] ?? 1),
-                'nama'   => $pembiasaanConfig['nama'] ?? 'Pembiasaan',
+                'aktif'  => $pembiasaanItem !== null,
+                'hari'   => $selectedHari,
+                'jam_ke' => (int) ($pembiasaanItem['jam_ke'] ?? 1),
+                'nama'   => $pembiasaanItem['nama'] ?? 'Pembiasaan',
             ],
         ];
 

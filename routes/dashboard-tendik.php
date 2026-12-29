@@ -70,6 +70,14 @@ return function () {
         Route::post('/peta/area/{id}/status', [\App\Http\Controllers\SarprasPetaController::class, 'updateStatus'])->name('peta.status')->middleware('permission:menu_peta_sekolah|menu_sarpras,update');
         Route::post('/peta/import-vision', [\App\Http\Controllers\SarprasPetaController::class, 'importVision'])->name('peta.import-vision')->middleware('permission:menu_peta_sekolah|menu_sarpras,create');
         Route::post('/peta/import-commit', [\App\Http\Controllers\SarprasPetaController::class, 'importCommit'])->name('peta.import-commit')->middleware('permission:menu_peta_sekolah|menu_sarpras,create');
+
+        // Pengajuan Barang Guru/TU & BAST Lokal (akses pengaju dicek di controller, tanpa permission menu_sarpras)
+        Route::get('/pengajuan-barang', [\App\Http\Controllers\SarprasPengajuanController::class, 'index'])->name('pengajuan.index');
+        Route::post('/pengajuan-barang', [\App\Http\Controllers\SarprasPengajuanController::class, 'store'])->name('pengajuan.store');
+        Route::post('/pengajuan-barang/{id}/setujui', [\App\Http\Controllers\SarprasPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
+        Route::post('/pengajuan-barang/{id}/tolak', [\App\Http\Controllers\SarprasPengajuanController::class, 'tolak'])->name('pengajuan.tolak');
+        Route::post('/pengajuan-barang/{id}/serahkan', [\App\Http\Controllers\SarprasPengajuanController::class, 'serahkan'])->name('pengajuan.serahkan');
+        Route::get('/pengajuan-barang/{id}/bast', [\App\Http\Controllers\SarprasPengajuanController::class, 'bast'])->name('pengajuan.bast');
     });
 
     // 2. Laboratorium & Laboran
@@ -93,6 +101,7 @@ return function () {
         Route::post('/bhp/import', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'importExcel'])->name('bhp.import')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,create');
         Route::post('/bhp', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'store'])->name('bhp.store')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,create');
         Route::put('/bhp/{id}', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'update'])->name('bhp.update')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,update');
+        Route::post('/bhp/{id}/restock', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'restock'])->name('bhp.restock')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,update');
         Route::delete('/bhp/{id}', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'destroy'])->name('bhp.destroy')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,delete');
         Route::post('/bhp/bulk-delete', [\App\Http\Controllers\Laboran\LaboranBhpController::class, 'destroyBulk'])->name('bhp.bulk-delete')->middleware('permission:menu_laboran|menu_laboran_inventaris|menu_sarpras|menu_teknisi,delete');
 
@@ -505,5 +514,13 @@ return function () {
             ->name('laporan.import')->where('modul', $modulRegex)->middleware('permission:menu_teknisi,create');
         Route::get('/laporan/{modul}/cetak', [\App\Http\Controllers\Teknisi\TeknisiTupoksiReportController::class, 'cetak'])
             ->name('laporan.cetak')->where('modul', $modulRegex)->middleware('permission:menu_teknisi,read');
+    });
+
+    // Aduan Bullying: pelapor (semua pengguna login) & pengelolaan Kesiswaan/BK
+    Route::get('/aduan-bullying', [\App\Http\Controllers\KesiswaanAduanController::class, 'indexPelapor'])->name('aduan-bullying.index');
+    Route::post('/aduan-bullying', [\App\Http\Controllers\KesiswaanAduanController::class, 'store'])->name('aduan-bullying.store');
+    Route::prefix('kesiswaan/aduan-bullying')->name('kesiswaan.aduan.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\KesiswaanAduanController::class, 'indexPengelola'])->name('index');
+        Route::post('/{id}/update', [\App\Http\Controllers\KesiswaanAduanController::class, 'update'])->name('update');
     });
 };

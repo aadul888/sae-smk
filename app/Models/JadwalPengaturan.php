@@ -153,7 +153,8 @@ class JadwalPengaturan extends Model
                 ],
                 'hari_aktif' => ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
                 'istirahat' => [
-                    ['jam_ke' => 5, 'durasi_menit' => 30, 'nama' => 'Istirahat'],
+                    ['aktif' => true, 'jam_ke' => 5, 'durasi_menit' => 30, 'nama' => 'Istirahat'],
+                    ['aktif' => false, 'jam_ke' => 8, 'durasi_menit' => 30, 'nama' => 'Istirahat'],
                 ],
                 'upacara' => [
                     'aktif' => true,
@@ -164,10 +165,11 @@ class JadwalPengaturan extends Model
                 ],
                 'pembiasaan' => [
                     'aktif' => true,
-                    'hari' => 'Jumat',
                     'jam_ke' => 1,
                     'durasi_menit' => 40,
-                    'nama' => 'Pembiasaan',
+                    'items' => [
+                        ['hari' => 'Jumat', 'nama' => 'Pembiasaan', 'aktif' => true],
+                    ],
                 ],
             ]);
         }
@@ -392,6 +394,132 @@ class JadwalPengaturan extends Model
         return $defaults;
     }
 
+    public const HARI_SEKOLAH = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    /**
+     * Daftar jam istirahat aktif (mendukung lebih dari satu istirahat).
+     */
+    public static function getIstirahatList(): array
+    {
+        $setting = self::getSettings();
+        $list = [];
+        if (is_array($setting->istirahat)) {
+            foreach ($setting->istirahat as $ist) {
+                if (!is_array($ist)) {
+                    continue;
+                }
+                $aktif = !array_key_exists('aktif', $ist) || !empty($ist['aktif']);
+                $jamKe = (int) ($ist['jam_ke'] ?? $ist['setelah_jp'] ?? 0);
+                if (!$aktif || $jamKe < 1) {
+                    continue;
+                }
+                $list[] = [
+                    'aktif'        => true,
+                    'jam_ke'       => $jamKe,
+                    'durasi_menit' => max(5, min(90, (int) ($ist['durasi_menit'] ?? 30))),
+                    'nama'         => !empty($ist['nama']) ? (string) $ist['nama'] : 'Istirahat',
+                ];
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * Nomor jam istirahat aktif (unik, terurut).
+     *
+     * @return int[]
+     */
+    public static function getIstirahatJamKeList(): array
+    {
+        $list = array_column(self::getIstirahatList(), 'jam_ke');
+        $list = array_values(array_unique(array_map('intval', $list)));
+        sort($list);
+
+        return $list;
+    }
+
+    /**
+     * Daftar program pembiasaan aktif. Mendukung format baru (items per hari)
+     * maupun format lama (satu hari saja).
+     */
+    public static function getPembiasaanList(): array
+    {
+        $setting = self::getSettings();
+        $cfg = $setting->pembiasaan ?? [];
+        if (!is_array($cfg) || empty($cfg)) {
+            return [];
+        }
+
+        $out = [];
+        if (!empty($cfg['items']) && is_array($cfg['items'])) {
+            if (array_key_exists('aktif', $cfg) && empty($cfg['aktif'])) {
+                return [];
+            }
+            $jamDefault = max(1, (int) ($cfg['jam_ke'] ?? 1));
+            $durDefault = max(10, min(90, (int) ($cfg['durasi_menit'] ?? 40)));
+            foreach ($cfg['items'] as $key => $it) {
+                if (!is_array($it)) {
+                    continue;
+                }
+                if (array_key_exists('aktif', $it) && empty($it['aktif'])) {
+                    continue;
+                }
+                $hari = $it['hari'] ?? (is_string($key) ? $key : null);
+                if (!$hari || !in_array($hari, self::HARI_SEKOLAH, true)) {
+                    continue;
+                }
+                $nama = trim((string) ($it['nama'] ?? ''));
+                $out[] = [
+                    'aktif'        => true,
+                    'hari'         => $hari,
+                    'jam_ke'       => max(1, (int) ($it['jam_ke'] ?? $jamDefault)),
+                    'durasi_menit' => max(10, min(90, (int) ($it['durasi_menit'] ?? $durDefault))),
+                    'nama'         => $nama !== '' ? $nama : 'Pembiasaan',
+                ];
+            }
+
+            return $out;
+        }
+
+        // Format lama: aktif/hari/jam_ke/durasi_menit/nama
+        if (empty($cfg['aktif'])) {
+            return [];
+        }
+        $hari = $cfg['hari'] ?? 'Jumat';
+        if (!in_array($hari, self::HARI_SEKOLAH, true)) {
+            return [];
+        }
+        $nama = trim((string) ($cfg['nama'] ?? ''));
+
+        return [[
+            'aktif'        => true,
+            'hari'         => $hari,
+            'jam_ke'       => max(1, (int) ($cfg['jam_ke'] ?? 1)),
+            'durasi_menit' => max(10, min(90, (int) ($cfg['durasi_menit'] ?? 40))),
+            'nama'         => $nama !== '' ? $nama : 'Pembiasaan',
+        ]];
+    }
+
+    /**
+     * Program pembiasaan aktif pada hari tertentu: [jam_ke => item].
+     */
+    public static function getPembiasaanForHari(?string $hari): array
+    {
+        if (!$hari) {
+            return [];
+        }
+        $map = [];
+        foreach (self::getPembiasaanList() as $it) {
+            if ($it['hari'] === $hari) {
+                $map[$it['jam_ke']] = $it;
+            }
+        }
+        ksort($map);
+
+        return $map;
+    }
+
     /**
      * Menghitung seluruh slot jam pelajaran beserta jam mulai dan selesainya (Bisa spesifik per hari)
      */
@@ -429,17 +557,11 @@ class JadwalPengaturan extends Model
         $jamMulai = $setting->jam_mulai_kbm ? substr($setting->jam_mulai_kbm, 0, 5) : '07:15';
 
         $istirahatMap = [];
-        if (is_array($setting->istirahat)) {
-            foreach ($setting->istirahat as $ist) {
-                $isAktif = !isset($ist['aktif']) || !empty($ist['aktif']);
-                $jamKe = $ist['jam_ke'] ?? $ist['setelah_jp'] ?? null;
-                if ($isAktif && $jamKe && isset($ist['durasi_menit'])) {
-                    $istirahatMap[(int)$jamKe] = [
-                        'durasi' => max(5, min(90, (int) $ist['durasi_menit'])),
-                        'nama'   => !empty($ist['nama']) ? $ist['nama'] : 'Istirahat',
-                    ];
-                }
-            }
+        foreach (self::getIstirahatList() as $ist) {
+            $istirahatMap[$ist['jam_ke']] = [
+                'durasi' => $ist['durasi_menit'],
+                'nama'   => $ist['nama'],
+            ];
         }
 
         // Konfigurasi Rutin Pagi (Upacara & Pembiasaan)
@@ -449,11 +571,7 @@ class JadwalPengaturan extends Model
         $upacaraJamKe = (int) ($upacaraConfig['jam_ke'] ?? 1);
         $upacaraDurasi = max(10, min(90, (int) ($upacaraConfig['durasi_menit'] ?? 45)));
 
-        $pembiasaanConfig = $setting->pembiasaan ?? [];
-        $isPembiasaanAktif = !empty($pembiasaanConfig['aktif']);
-        $pembiasaanHari = $pembiasaanConfig['hari'] ?? 'Jumat';
-        $pembiasaanJamKe = (int) ($pembiasaanConfig['jam_ke'] ?? 1);
-        $pembiasaanDurasi = max(10, min(90, (int) ($pembiasaanConfig['durasi_menit'] ?? 40)));
+        $pembiasaanHariMap = self::getPembiasaanForHari($hari);
 
         $slots = [];
         $current = Carbon::createFromFormat('H:i', $jamMulai);
@@ -461,13 +579,14 @@ class JadwalPengaturan extends Model
         for ($ke = 1; $ke <= $totalSlots; $ke++) {
             $isBreak = isset($istirahatMap[$ke]);
             $isUpacara = ($hari === $upacaraHari && $isUpacaraAktif && $ke === $upacaraJamKe);
-            $isPembiasaan = ($hari === $pembiasaanHari && $isPembiasaanAktif && $ke === $pembiasaanJamKe);
+            $pembiasaanItem = $pembiasaanHariMap[$ke] ?? null;
+            $isPembiasaan = $pembiasaanItem !== null;
             $slotDurasi = $durasi;
 
             if ($isUpacara) {
                 $slotDurasi = $upacaraDurasi;
             } elseif ($isPembiasaan) {
-                $slotDurasi = $pembiasaanDurasi;
+                $slotDurasi = $pembiasaanItem['durasi_menit'];
             } elseif ($isBreak) {
                 $slotDurasi = $istirahatMap[$ke]['durasi'];
             }
@@ -499,6 +618,7 @@ class JadwalPengaturan extends Model
                 'schedulable'    => !$isBreak && !$isUpacara && !$isPembiasaan,
                 'break_duration' => $isBreak ? $istirahatMap[$ke]['durasi'] : 0,
                 'break_name'     => $isBreak ? $istirahatMap[$ke]['nama'] : '',
+                'pembiasaan_name'=> $isPembiasaan ? $pembiasaanItem['nama'] : '',
             ];
 
             // Majukan waktu untuk jam pelajaran berikutnya
@@ -522,14 +642,8 @@ class JadwalPengaturan extends Model
         $dur = $durasiPerJp ?: (int)$setting->durasi_per_jp;
 
         $istirahatMap = [];
-        if (is_array($setting->istirahat)) {
-            foreach ($setting->istirahat as $ist) {
-                $isAktif = !isset($ist['aktif']) || !empty($ist['aktif']);
-                $jamKe = $ist['jam_ke'] ?? $ist['setelah_jp'] ?? null;
-                if ($isAktif && $jamKe && !empty($ist['durasi_menit'])) {
-                    $istirahatMap[(int)$jamKe] = (int)$ist['durasi_menit'];
-                }
-            }
+        foreach (self::getIstirahatList() as $ist) {
+            $istirahatMap[$ist['jam_ke']] = $ist['durasi_menit'];
         }
 
         $upacaraConfig = $setting->upacara ?? [];
@@ -538,20 +652,16 @@ class JadwalPengaturan extends Model
         $upacaraJamKe = (int) ($upacaraConfig['jam_ke'] ?? 1);
         $upacaraDurasi = max(10, min(90, (int) ($upacaraConfig['durasi_menit'] ?? 45)));
 
-        $pembiasaanConfig = $setting->pembiasaan ?? [];
-        $isPembiasaanAktif = !empty($pembiasaanConfig['aktif']);
-        $pembiasaanHari = $pembiasaanConfig['hari'] ?? 'Jumat';
-        $pembiasaanJamKe = (int) ($pembiasaanConfig['jam_ke'] ?? 1);
-        $pembiasaanDurasi = max(10, min(90, (int) ($pembiasaanConfig['durasi_menit'] ?? 40)));
+        $pembiasaanHariMap = self::getPembiasaanForHari($hari);
 
         $current = Carbon::createFromFormat('H:i', $start);
         for ($k = 1; $k <= $totalJp; $k++) {
             $slotDur = $dur;
             if ($hari === $upacaraHari && $isUpacaraAktif && $k === $upacaraJamKe) {
                 $slotDur = $upacaraDurasi;
-            } elseif ($hari === $pembiasaanHari && $isPembiasaanAktif && $k === $pembiasaanJamKe) {
-                $slotDur = $pembiasaanDurasi;
-            } elseif (isset($istirahatMap[$k]) && $hari !== 'Jumat') {
+            } elseif (isset($pembiasaanHariMap[$k])) {
+                $slotDur = $pembiasaanHariMap[$k]['durasi_menit'];
+            } elseif (isset($istirahatMap[$k])) {
                 $slotDur = $istirahatMap[$k];
             }
             $current->addMinutes($slotDur);
@@ -623,21 +733,27 @@ class JadwalPengaturan extends Model
                 ->delete();
         }
 
-        // 2. Sinkronisasi Pembiasaan Rutin (Jumat / Hari Tertentu)
-        $pembiasaan = $setting->pembiasaan;
-        $pHari = $pembiasaan['hari'] ?? 'Jumat';
-        $maxSlotPembiasaan = $dailySlots[$pHari] ?? (int)$setting->total_slot_jp;
-        if (!empty($pembiasaan['aktif']) && $maxSlotPembiasaan > 0) {
-            $pJamKe = max(1, (int)($pembiasaan['jam_ke'] ?? 1));
+        // 2. Sinkronisasi Pembiasaan Rutin (bisa setiap hari, program berbeda per hari)
+        $pembiasaanMap = [];
+        foreach (self::getPembiasaanList() as $item) {
+            $h = $item['hari'];
+            $maxSlot = $dailySlots[$h] ?? (int) $setting->total_slot_jp;
+            if ($maxSlot <= 0 || $item['jam_ke'] > $maxSlot) {
+                continue;
+            }
+            $pembiasaanMap[$h] = $item;
+        }
+
+        \App\Models\JadwalKbm::where('mata_pelajaran_id', 'PEMBIASAAN')
+            ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
+            ->whereNotIn('hari', array_keys($pembiasaanMap) ?: ['__none__'])
+            ->delete();
+
+        foreach ($pembiasaanMap as $pHari => $item) {
+            $pJamKe = $item['jam_ke'];
             $daySlotsP = self::getSlots($pHari);
             $pSlot = $daySlotsP[$pJamKe] ?? ($slots[$pJamKe] ?? ['mulai' => '07:15', 'selesai' => '08:00']);
-            $pNama = !empty($pembiasaan['nama']) ? $pembiasaan['nama'] : 'Pembiasaan';
-
-            // Bersihkan jika hari pembiasaan berubah
-            \App\Models\JadwalKbm::where('mata_pelajaran_id', 'PEMBIASAAN')
-                ->where('hari', '!=', $pHari)
-                ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
-                ->delete();
+            $pNama = $item['nama'];
 
             foreach ($regRombels as $r) {
                 foreach ($sumbers as $sumber) {
@@ -666,35 +782,30 @@ class JadwalPengaturan extends Model
                     );
                 }
             }
-        } else {
-            \App\Models\JadwalKbm::where('mata_pelajaran_id', 'PEMBIASAAN')
-                ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
-                ->delete();
         }
 
-        // 3. Sinkronisasi Waktu Istirahat Otomatis ke Seluruh Hari KBM Aktif
-        $istirahatList = $setting->istirahat;
-        $firstBreak = is_array($istirahatList) ? ($istirahatList[0] ?? null) : null;
-        $isBreakActive = !empty($firstBreak) && (!isset($firstBreak['aktif']) || !empty($firstBreak['aktif'])) && !empty($firstBreak['jam_ke']);
+        // 3. Sinkronisasi Waktu Istirahat Otomatis (mendukung lebih dari satu istirahat)
+        $breaks = self::getIstirahatList();
+        $hariAktif = $setting->hari_aktif ?: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
-        if ($isBreakActive) {
-            $bJamKe = max(1, (int)$firstBreak['jam_ke']);
-            $bNama = !empty($firstBreak['nama']) ? $firstBreak['nama'] : 'Istirahat';
-            $hariAktif = $setting->hari_aktif ?: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
-            $dailySlots = self::getDailySlotCounts();
+        \App\Models\JadwalKbm::where('mata_pelajaran_id', 'ISTIRAHAT')
+            ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
+            ->delete();
 
-            foreach ($hariAktif as $h) {
-                $maxSlotsForDay = $dailySlots[$h] ?? (int)$setting->total_slot_jp;
+        foreach ($hariAktif as $h) {
+            $maxSlotsForDay = $dailySlots[$h] ?? (int) $setting->total_slot_jp;
+            if ($maxSlotsForDay <= 0) {
+                continue;
+            }
+            $daySlots = self::getSlots($h);
+            foreach (array_values($breaks) as $idx => $b) {
+                $bJamKe = $b['jam_ke'];
                 if ($bJamKe > $maxSlotsForDay) {
-                    \App\Models\JadwalKbm::where('mata_pelajaran_id', 'ISTIRAHAT')
-                        ->where('hari', $h)
-                        ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
-                        ->delete();
                     continue;
                 }
-
-                $daySlots = self::getSlots($h);
                 $bSlot = $daySlots[$bJamKe] ?? ['mulai' => '10:15', 'selesai' => '10:45'];
+                $bNama = $b['nama'];
+                $pid = 'ROUTINE_ISTIRAHAT_' . ($idx + 1);
 
                 foreach ($regRombels as $r) {
                     foreach ($sumbers as $sumber) {
@@ -720,51 +831,30 @@ class JadwalPengaturan extends Model
                                 ->exists();
 
                             if (!$hasAfternoon && !$morningReachedBreak) {
-                                \App\Models\JadwalKbm::where('rombongan_belajar_id', $r->rombongan_belajar_id)
-                                    ->where('mata_pelajaran_id', 'ISTIRAHAT')
-                                    ->where('hari', $h)
-                                    ->where('sumber', $sumber)
-                                    ->delete();
                                 continue;
                             }
                         }
 
-                        \App\Models\JadwalKbm::updateOrCreate(
-                            [
-                                'rombongan_belajar_id' => $r->rombongan_belajar_id,
-                                'mata_pelajaran_id'    => 'ISTIRAHAT',
-                                'hari'                 => $h,
-                                'sumber'               => $sumber,
-                            ],
-                            [
-                                'nama_mata_pelajaran'  => $bNama,
-                                'pembelajaran_id'      => 'ROUTINE_ISTIRAHAT',
-                                'ptk_id'               => null,
-                                'hari'                 => $h,
-                                'jam_ke_mulai'         => $bJamKe,
-                                'jam_ke_selesai'       => $bJamKe,
-                                'jam_mulai'            => (strlen($bSlot['mulai']) === 5 ? $bSlot['mulai'] . ':00' : $bSlot['mulai']),
-                                'jam_selesai'          => (strlen($bSlot['selesai']) === 5 ? $bSlot['selesai'] . ':00' : $bSlot['selesai']),
-                                'ruangan'              => 'Kantin / Area Sekolah',
-                                'semester_id'          => $r->semester_id ?? null,
-                                'sumber'               => $sumber,
-                                'is_active'            => true,
-                                'keterangan'           => 'Waktu Istirahat Sekolah',
-                            ]
-                        );
+                        \App\Models\JadwalKbm::create([
+                            'rombongan_belajar_id' => $r->rombongan_belajar_id,
+                            'nama_mata_pelajaran'  => $bNama,
+                            'pembelajaran_id'      => $pid,
+                            'mata_pelajaran_id'    => 'ISTIRAHAT',
+                            'ptk_id'               => null,
+                            'hari'                 => $h,
+                            'jam_ke_mulai'         => $bJamKe,
+                            'jam_ke_selesai'       => $bJamKe,
+                            'jam_mulai'            => (strlen($bSlot['mulai']) === 5 ? $bSlot['mulai'] . ':00' : $bSlot['mulai']),
+                            'jam_selesai'          => (strlen($bSlot['selesai']) === 5 ? $bSlot['selesai'] . ':00' : $bSlot['selesai']),
+                            'ruangan'              => 'Kantin / Area Sekolah',
+                            'semester_id'          => $r->semester_id ?? null,
+                            'sumber'               => $sumber,
+                            'is_active'            => true,
+                            'keterangan'           => 'Waktu Istirahat Sekolah',
+                        ]);
                     }
                 }
             }
-
-            // Hapus dari hari yang tidak aktif
-            \App\Models\JadwalKbm::where('mata_pelajaran_id', 'ISTIRAHAT')
-                ->whereNotIn('hari', $hariAktif)
-                ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
-                ->delete();
-        } else {
-            \App\Models\JadwalKbm::where('mata_pelajaran_id', 'ISTIRAHAT')
-                ->when($targetSumber, fn($q) => $q->where('sumber', $targetSumber))
-                ->delete();
         }
     }
 }

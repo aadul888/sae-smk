@@ -20,21 +20,26 @@
             ? $sessionUser['name'] ?? ($sessionUser['nama'] ?? 'Admin')
             : $sessionUser->name ?? ($sessionUser->nama ?? 'Admin');
     @endphp
-    <!-- Welcome Banner -->
-    <div class="dash-banner">
-        <div>
-            <span class="dash-banner-greeting">{{ $greeting }}</span>
-            <h2 class="dash-banner-name">{{ $userName }}</h2>
-            <p class="dash-banner-desc">
-                Ringkasan data sekolah, kehadiran, GTK, dan aktivitas administrator.
-            </p>
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
-                <span class="badge badge-danger">Administrator</span>
-                @if (!empty($sekolah->npsn))
-                    <span class="badge badge-outline">NPSN {{ $sekolah->npsn }}</span>
-                @endif
-                <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+    <!-- Welcome Banner (slider: sapaan + informasi sekolah) -->
+    <div class="dash-banner dash-banner-slider" data-dash-slider>
+        <div class="dash-slider-track">
+            <div class="dash-slide dash-slide-welcome is-active" data-slide>
+                <div>
+                    <span class="dash-banner-greeting">{{ $greeting }}</span>
+                    <h2 class="dash-banner-name">{{ $userName }}</h2>
+                    <p class="dash-banner-desc">
+                        Ringkasan data sekolah, kehadiran, GTK, dan aktivitas administrator.
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                        <span class="badge badge-danger">Administrator</span>
+                        @if (!empty($sekolah->npsn))
+                            <span class="badge badge-outline">NPSN {{ $sekolah->npsn }}</span>
+                        @endif
+                        <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+                    </div>
+                </div>
             </div>
+            @include('partials.dash-slide-info', ['infoRole' => 'admin'])
         </div>
     </div>
 

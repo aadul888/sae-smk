@@ -75,6 +75,15 @@ class PresensiMandiriController extends Controller
         ]);
 
         $pengaturan = PresensiPengaturan::getPengaturan();
+        if (!$pengaturan->allow_mandiri) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 403,
+                'title' => 'Presensi Mandiri Tidak Diberlakukan',
+                'message' => 'Presensi mandiri sedang tidak diberlakukan oleh sekolah.',
+            ], 403);
+        }
+
         $snapshot = (string) $request->input('snapshot', '');
         if ($pengaturan->require_camera) {
             $snapshotError = $this->snapshotError($snapshot);

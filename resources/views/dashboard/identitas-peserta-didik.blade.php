@@ -533,6 +533,27 @@
             </div>
         </form>
 
+        <div class="card"
+            style="margin-bottom: 16px; padding: 16px 18px; border-radius: var(--radius-xl, 16px); background: var(--card-bg); border: 1.5px solid var(--border-color);">
+            <div style="font-size: var(--text-base, 0.875rem); font-weight: 800; color: var(--text-color); margin-bottom: 10px;">
+                <i class="fas fa-people-group text-primary me-1"></i> Ekstrakurikuler
+            </div>
+            @php $ekskulSaya = $ekskulList ?? []; @endphp
+            @if (count($ekskulSaya) > 0)
+                @foreach ($ekskulSaya as $e)
+                    <div style="display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-color); font-size: var(--text-sm, 0.8125rem);">
+                        <div>
+                            <strong style="color: var(--text-color);">{{ $e['nama_ekskul'] }}</strong>
+                            <span style="color: var(--text-muted);"> · {{ $e['pembina_nama'] ?: 'Pembina belum ditetapkan' }}</span>
+                        </div>
+                        <span class="badge badge-success">{{ $e['status'] }}</span>
+                    </div>
+                @endforeach
+            @else
+                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">Belum terdaftar pada ekstrakurikuler.</div>
+            @endif
+        </div>
+
         <!-- 5. Riwayat Usulan Perubahan Siswa (Tab Progress) - PER TRANSAKSI / PENGAJUAN -->
         {{-- Datatable selalu dirender walau belum ada usulan, agar kerangka tabel (header + pencarian) tetap terlihat. --}}
             @php

@@ -749,22 +749,17 @@ class BukuIndukNilaiService
         }
 
         // Urutan & kelompok baris mengikuti pemetaan mapel: dipindai semester 1 -> 6
-        // (urutan baca tab Maping Mapel). Kelompok akhir diambil dari semester
-        // TERTINGGI tempat mapel dipetakan (mis. Matematika/Bahasa Inggris dipetakan
-        // umum di semester 1 tetapi kejuruan pada kelas XI-XII), sedangkan urutan
-        // baris memakai kemunculan pertama agar stabil.
-        $urutan = [];      // nama => kelompok (semester tertinggi yang memetakan)
+        // (urutan baca tab Maping Mapel). Kelompok mengikuti kemunculan pertama
+        // agar sama dengan tab Maping dan tidak berpindah bagian saat mapel juga
+        // dipetakan di kelompok lain pada semester berikutnya.
+        $urutan = [];      // nama => kelompok (kemunculan pertama)
         $urutanKe = [];    // nama => nomor urut kemunculan pertama
-        $lastSem = [];
         $seq = 0;
         foreach ($semesters as $sem) {
             foreach (['umum', 'kejuruan'] as $kelompok) {
                 foreach ($perSemester[$sem][$kelompok] as $nama) {
                     if (!isset($urutanKe[$nama])) {
                         $urutanKe[$nama] = $seq++;
-                    }
-                    if ($sem >= ($lastSem[$nama] ?? 0)) {
-                        $lastSem[$nama] = $sem;
                         $urutan[$nama] = $kelompok;
                     }
                 }
@@ -835,11 +830,11 @@ class BukuIndukNilaiService
             $nilai = [];
             foreach ($semesters as $sem) {
                 $ada = ($perSem[$sem] ?? null) !== null;
-                $boleh = $ada && !isset($terkunci[$sem]) && (!$isAlumni || $sem >= 5);
-                if ($boleh) {
+                $tampil = $ada && (!$isAlumni || $sem >= 5);
+                if ($tampil && !isset($terkunci[$sem])) {
                     $editableSem[] = $sem;
                 }
-                $nilai[$sem] = $boleh ? $perSem[$sem] : null;
+                $nilai[$sem] = $tampil ? $perSem[$sem] : null;
             }
             if (!$nilai[5] && !$nilai[6] && $isAlumni) {
                 continue; // alumni: nilai di luar kelas XII tak ditampilkan

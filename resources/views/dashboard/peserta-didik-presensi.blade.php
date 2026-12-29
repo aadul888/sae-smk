@@ -370,22 +370,26 @@
                                 data-label="Snapshot">
                                 <div class="table-actions" style="justify-content: flex-end;">
                                     @if (!empty($log->foto_masuk_url))
-                                        <button type="button" class="btn-icon btn-view-snapshot"
+                                        <a href="{{ $log->foto_masuk_url }}" target="_blank" rel="noopener"
+                                            class="btn-icon btn-view-snapshot"
                                             data-url="{{ $log->foto_masuk_url }}"
                                             data-title="Snapshot Presensi Masuk ({{ $tgl->format('d/m/Y') }})"
                                             title="Lihat Foto Terminal Masuk"
-                                            style="color: var(--primary); border-color: rgba(99,102,241,0.25);">
+                                            aria-label="Lihat foto presensi masuk"
+                                            style="color: var(--primary); border-color: rgba(99,102,241,0.25); text-decoration: none;">
                                             <i class="fas fa-camera"></i>
-                                        </button>
+                                        </a>
                                     @endif
                                     @if (!empty($log->foto_pulang_url))
-                                        <button type="button" class="btn-icon btn-view-snapshot"
+                                        <a href="{{ $log->foto_pulang_url }}" target="_blank" rel="noopener"
+                                            class="btn-icon btn-view-snapshot"
                                             data-url="{{ $log->foto_pulang_url }}"
                                             data-title="Snapshot Presensi Pulang ({{ $tgl->format('d/m/Y') }})"
                                             title="Lihat Foto Terminal Pulang"
-                                            style="color: var(--accent); border-color: rgba(6,182,212,0.25);">
+                                            aria-label="Lihat foto presensi pulang"
+                                            style="color: var(--accent); border-color: rgba(6,182,212,0.25); text-decoration: none;">
                                             <i class="fas fa-camera-rotate"></i>
-                                        </button>
+                                        </a>
                                     @endif
                                     @if (empty($log->foto_masuk_url) && empty($log->foto_pulang_url))
                                         <span style="color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">&mdash;</span>
@@ -439,7 +443,15 @@
             </div>
             <div style="margin: 10px 0;">
                 <img id="imgSnapshotSaya" src="" alt="Snapshot"
-                    style="width: 100%; border-radius: var(--radius-lg, 12px); object-fit: cover; max-height: 380px; border: 1px solid var(--border-color);">
+                    style="display: none; width: 100%; height: auto; max-height: 70vh; border-radius: var(--radius-lg, 12px); object-fit: contain; background: #0f172a; border: 1px solid var(--border-color);">
+                <div id="snapshotSayaError" role="alert"
+                    style="display: none; padding: 14px; border-radius: var(--radius-lg, 12px); background: rgba(239, 68, 68, 0.12); color: #b91c1c; font-size: var(--text-sm, 0.875rem);">
+                    Foto snapshot tidak dapat dimuat. Coba buka gambar di tab baru.
+                </div>
+                <a id="linkSnapshotSaya" href="#" target="_blank" rel="noopener"
+                    style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; min-height: 40px; padding: 0 16px; border-radius: var(--radius-md, 8px); border: 1px solid var(--border-color); color: var(--text-color); font-size: var(--text-sm, 0.875rem); font-weight: 600; text-decoration: none;">
+                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Buka gambar di tab baru
+                </a>
             </div>
         </div>
     </div>

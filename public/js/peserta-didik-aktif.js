@@ -161,6 +161,19 @@ window.openBiodataPesertaDidikModal = async function (id) {
                     mapelSection.style.display = "none";
                 }
             }
+
+            // Render Ekstrakurikuler
+            const ekskulList = json.ekskul || [];
+            const ekskulBox = document.getElementById("bioEkskulList");
+            const jmlEkskul = document.getElementById("bioJmlEkskul");
+            if (ekskulBox) {
+                if (jmlEkskul) jmlEkskul.textContent = ekskulList.length + " Ekskul";
+                ekskulBox.innerHTML = ekskulList.length > 0
+                    ? ekskulList.map((e) =>
+                          `<div style="padding:4px 0; color: var(--text-color);">${escapeHtml(e.nama_ekskul)} <span style="color: var(--text-muted);">• ${escapeHtml(e.pembina_nama || "Pembina belum ditetapkan")}</span> <span class="badge badge-success" style="margin-left:4px;">${escapeHtml(e.status || "aktif")}</span></div>`
+                      ).join("")
+                    : "Belum terdaftar pada ekstrakurikuler.";
+            }
         }
     } catch (e) {
         bioLoading.style.display = "none";

@@ -65,9 +65,41 @@ class AutoSchedulerSupport
     }
 
     /**
+     * Normalisasi daftar jam istirahat menjadi array int unik terurut.
+     * Menerima int tunggal (format lama) maupun array.
+     *
+     * @return int[]
+     */
+    public static function normalizeBreakSlots(int|array|null $istirahat): array
+    {
+        if ($istirahat === null || $istirahat === 0 || $istirahat === '') {
+            return [];
+        }
+        $list = is_array($istirahat) ? $istirahat : [$istirahat];
+        $list = array_values(array_unique(array_filter(array_map('intval', $list), fn($v) => $v > 0)));
+        sort($list);
+
+        return $list;
+    }
+
+    /**
+     * Apakah rentang slot [start..end] memuat salah satu jam istirahat.
+     */
+    public static function rangeHasBreak(int $start, int $end, array $breaks): bool
+    {
+        foreach ($breaks as $b) {
+            if ($b >= $start && $b <= $end) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Memecah total jam mengajar mingguan (JJM) menjadi sesi blok pertemuan yang teratur dan fleksibel (hingga 9 JP).
      */
-    public static function decomposeJjmIntoBlocks(int $jjm, int $maxBlock = 3, ?int $istirahatJamKe = null): array
+    public static function decomposeJjmIntoBlocks(int $jjm, int $maxBlock = 3, int|array|null $istirahatJamKe = null): array
     {
         if ($jjm <= 0) return [];
         $maxBlock = max(2, min(9, $maxBlock));

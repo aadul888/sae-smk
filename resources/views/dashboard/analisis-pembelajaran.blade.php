@@ -17,7 +17,7 @@
                 Analisis Pembelajaran
             </h2>
             <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                Beban jam mengajar, kelebihan/kekurangan guru, dan struktur kurikulum.
+                Beban jam mengajar, kelebihan/kekurangan guru, dan rencana pembagian jam.
             </p>
         </div>
         <div class="dash-banner-actions">
@@ -67,9 +67,6 @@
             <a href="{{ $tabUrl('referensi') }}" class="periode-nav-tab {{ $tab === 'referensi' ? 'active' : '' }}">
                 <i class="fas fa-list-check"></i> Referensi
             </a>
-            <a href="{{ $tabUrl('struktur') }}" class="periode-nav-tab {{ $tab === 'struktur' ? 'active' : '' }}">
-                <i class="fas fa-sitemap"></i> Struktur Kurikulum
-            </a>
             <a href="{{ $tabUrl('input') }}" class="periode-nav-tab {{ $tab === 'input' ? 'active' : '' }}">
                 <i class="fas fa-table-cells"></i> Input Analisis
             </a>
@@ -80,7 +77,6 @@
                 <select id="tabAnalisisMobile" class="periode-mobile-select form-select">
                     <option value="{{ $tabUrl('dashboard') }}" @selected($tab === 'dashboard')>Ringkasan Analisis</option>
                     <option value="{{ $tabUrl('referensi') }}" @selected($tab === 'referensi')>Referensi</option>
-                    <option value="{{ $tabUrl('struktur') }}" @selected($tab === 'struktur')>Struktur Kurikulum</option>
                     <option value="{{ $tabUrl('input') }}" @selected($tab === 'input')>Input Analisis</option>
                 </select>
             </div>
@@ -88,6 +84,57 @@
     </div>
 
     @if ($tab === 'dashboard')
+        @if ($stats['baris'] > 0)
+            <div class="analisis-chart-grid">
+                <div class="card analisis-chart-card is-wide">
+                    <div class="analisis-chart-head">
+                        <i class="fas fa-chart-column text-primary"></i> Beban Jam per Guru (JP/minggu, 12 teratas)
+                    </div>
+                    <div class="analisis-chart-body">
+                        <canvas id="chartBebanGuru"></canvas>
+                    </div>
+                </div>
+                <div class="card analisis-chart-card">
+                    <div class="analisis-chart-head">
+                        <i class="fas fa-chart-pie text-warning"></i> Status Beban Guru
+                    </div>
+                    <div class="analisis-chart-body">
+                        <canvas id="chartStatusGuru"></canvas>
+                    </div>
+                </div>
+                <div class="card analisis-chart-card">
+                    <div class="analisis-chart-head">
+                        <i class="fas fa-chart-pie text-purple"></i> Linieritas Penunjukan Mapel
+                    </div>
+                    <div class="analisis-chart-body">
+                        <canvas id="chartLinier"></canvas>
+                    </div>
+                </div>
+                <div class="card analisis-chart-card">
+                    <div class="analisis-chart-head">
+                        <i class="fas fa-chart-line text-success"></i> Total Jam per Kelas
+                    </div>
+                    <div class="analisis-chart-body">
+                        <canvas id="chartJamTingkat"></canvas>
+                    </div>
+                </div>
+                <div class="card analisis-chart-card is-wide">
+                    <div class="analisis-chart-head">
+                        <i class="fas fa-chart-bar text-accent"></i> Mapel dengan Jam Terbanyak (10 teratas)
+                    </div>
+                    <div class="analisis-chart-body">
+                        <canvas id="chartTopMapel"></canvas>
+                    </div>
+                </div>
+            </div>
+            <script type="application/json" id="analisisChartPayload">@json($chartData)</script>
+        @else
+            <div class="card" style="padding: 30px; margin-bottom: 20px; text-align: center; color: var(--text-muted);">
+                <i class="fas fa-chart-simple" style="font-size: 1.5rem; margin-bottom: 8px; display: block;"></i>
+                Belum ada data grafik. Isi jam mengajar di tab Input Analisis.
+            </div>
+        @endif
+
         <div class="card" style="padding: 0; margin-bottom: 20px; overflow: hidden;">
             <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-color);">
                 <h3 style="font-size: var(--text-lg); font-weight: 700; color: var(--text-color); margin: 0;">
@@ -171,7 +218,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" style="padding: 28px; text-align: center; color: var(--text-muted);">
-                                    Tidak ada pelanggaran batas. Batas diambil dari Struktur Kurikulum (jam tertinggi per semester).
+                                    Tidak ada pelanggaran batas.
                                 </td>
                             </tr>
                         @endforelse
@@ -217,130 +264,6 @@
         </div>
     @endif
 
-    @if ($tab === 'struktur')
-        <div class="card datatable-card-wrapper" style="padding: 0; overflow: hidden;">
-            <div class="datatable-toolbar" style="gap: 12px; flex-wrap: wrap; align-items: flex-end;">
-                <div style="flex: 1 1 260px; min-width: 220px;">
-                    <strong style="color: var(--text-color);">Struktur Kurikulum</strong>
-                    <div style="font-size: var(--text-sm); color: var(--text-muted);">
-                        Jam per minggu, tiap kelas &amp; semester, dipisah per jurusan.
-                        Klik sel lalu ketik angka; perubahan tersimpan otomatis.
-                        Kosongkan / isi 0 bila mapel tidak diajarkan.
-                    </div>
-                </div>
-                @if ($jurusanList->isNotEmpty())
-                    <form method="GET" action="{{ route('dashboard.analisis-pembelajaran.index') }}"
-                        style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;">
-                        <input type="hidden" name="tab" value="struktur">
-                        <div>
-                            <label for="jurusanStruktur"
-                                style="display: block; font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;">
-                                Jurusan
-                            </label>
-                            <select id="jurusanStruktur" name="jurusan" class="toolbar-filter-select"
-                                style="min-width: 240px; max-width: 320px;">
-                                @foreach ($jurusanList as $j)
-                                    <option value="{{ $j['id'] }}" @selected($j['id'] === $jurusan)>
-                                        {{ $j['nama'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </form>
-                @endif
-            </div>
-
-            @if ($jurusanList->isEmpty())
-                <div style="padding: 16px 18px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: var(--text-sm);">
-                    <i class="fas fa-circle-info me-1"></i>
-                    Belum ada jurusan pada data rombel. Struktur ini memakai jam global (tanpa jurusan).
-                </div>
-            @endif
-
-            <div class="analisis-grid-wrap struktur-grid-wrap" data-jurusan="{{ $jurusan }}">
-                <table class="analisis-grid struktur-grid">
-                    <thead>
-                        <tr>
-                            <th class="ag-sticky" rowspan="2" style="text-align: left;">Mata Pelajaran</th>
-                            @foreach ($strukturColumns as $col)
-                                <th colspan="{{ count($col['fields']) }}" style="text-align: center;">{{ $col['label'] }}</th>
-                            @endforeach
-                        </tr>
-                        <tr>
-                            @foreach ($strukturColumns as $col)
-                                @foreach ($col['fields'] as $field)
-                                    <th class="sk-sem" style="text-align: center;">{{ $loop->iteration }}</th>
-                                @endforeach
-                            @endforeach
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($strukturLines as $line)
-                            @if ($line['type'] === 'group')
-                                <tr class="sk-group">
-                                    <td class="ag-sticky">{{ $line['kode'] }}. {{ $line['nama'] }}</td>
-                                    <td colspan="6"></td>
-                                </tr>
-                            @elseif ($line['type'] === 'subtotal')
-                                <tr class="sk-subtotal">
-                                    <td class="ag-sticky">Jumlah {{ $line['kode'] }}</td>
-                                    @foreach ($strukturColumns as $col)
-                                        @foreach ($col['fields'] as $field)
-                                            <td data-subtotal-cell="{{ $line['id'] }}" data-field="{{ $field }}"
-                                                style="text-align: center;">
-                                                {{ $strukturSubtotals[$line['id']][$field] ?? 0 }}
-                                            </td>
-                                        @endforeach
-                                    @endforeach
-                                </tr>
-                            @else
-                                <tr>
-                                    <td class="ag-sticky">
-                                        <div style="font-weight: 600; color: var(--text-color);">{{ $line['row']->nama }}</div>
-                                        <div style="font-size: var(--text-xs); color: var(--text-muted);">
-                                            {{ $line['row']->mata_pelajaran_id ?: 'Tanpa kode' }}
-                                        </div>
-                                    </td>
-                                    @foreach ($strukturColumns as $col)
-                                        @foreach ($col['fields'] as $field)
-                                            <td style="text-align: center; padding: 2px 3px;">
-                                                <input type="number" class="ag-cell sk-cell"
-                                                    min="0" max="60" step="1"
-                                                    inputmode="numeric"
-                                                    value="{{ $line['jam'][$field] }}"
-                                                    placeholder="·"
-                                                    title="Jam per minggu"
-                                                    data-mapel="{{ $line['row']->id }}"
-                                                    data-field="{{ $field }}"
-                                                    data-subtotal="{{ $line['bucket'] }}">
-                                            </td>
-                                        @endforeach
-                                    @endforeach
-                                </tr>
-                            @endif
-                        @empty
-                            <tr>
-                                <td colspan="7" style="padding: 30px; text-align: center; color: var(--text-muted);">
-                                    Belum ada kelompok/mapel. Tambahkan di tab Referensi.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                    <tfoot>
-                        <tr class="sk-grand">
-                            <th class="ag-sticky" style="text-align: left;">Total</th>
-                            @foreach ($strukturColumns as $col)
-                                @foreach ($col['fields'] as $field)
-                                    <th data-grand="{{ $field }}" style="text-align: center;">{{ $strukturGrand[$field] ?? 0 }}</th>
-                                @endforeach
-                            @endforeach
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-    @endif
-
     @if ($tab === 'input')
         <div class="card datatable-card-wrapper" style="padding: 0; overflow: hidden;">
             <div class="datatable-toolbar">
@@ -349,61 +272,147 @@
                         Matriks jam mengajar — Semua Tingkat
                     </strong>
                     <div style="font-size: var(--text-sm); color: var(--text-muted);">
-                        Isi jam per sel (rombel × mapel). Kosongkan / isi 0 untuk menghapus.
+                        Semua guru tampil otomatis sesuai urutan DUK. Pilih mapel per guru (boleh dikosongkan dulu),
+                        lalu isi jam per sel (rombel × mapel). Kosongkan / isi 0 untuk menghapus jam.
+                        Total jam per rombel dan mapel divalidasi terhadap batas maksimal bila diatur; kelebihan ditandai merah.
                     </div>
                 </div>
             </div>
 
+            @if (!empty($pelanggaranGrid))
+                <div class="ag-validasi-box">
+                    <strong><i class="fas fa-triangle-exclamation me-1"></i> Validasi jam melebihi ketentuan ({{ count($pelanggaranGrid) }})</strong>
+                    <ul>
+                        @foreach ($pelanggaranGrid as $v)
+                            <li>
+                                {{ $v['nama_rombel'] }} — {{ $v['nama_mata_pelajaran'] }}:
+                                {{ $v['jam'] }} JP (ketentuan {{ $v['max'] }} JP, lebih {{ $v['selisih'] }} JP)
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @php
+                $tingkatPalette = ['ag-tingkat-0', 'ag-tingkat-1', 'ag-tingkat-2'];
+                $groupTingkat = [];
+                $colTingkat = [];
+                foreach ($columnGroups as $gi => $grp) {
+                    $cls = $tingkatPalette[$gi % count($tingkatPalette)];
+                    $groupTingkat[$gi] = $cls;
+                    foreach ($grp['rombel']->values() as $ri => $rc) {
+                        $colTingkat[$rc->rombongan_belajar_id] = ['cls' => $cls, 'first' => $ri === 0];
+                    }
+                }
+            @endphp
             <div class="analisis-grid-wrap">
                 <table class="analisis-grid">
                     <thead>
                         <tr>
-                            <th class="ag-sticky" rowspan="2" style="text-align: left;">Guru &amp; Mata Pelajaran</th>
+                            <th rowspan="2" class="ag-col-no">No</th>
+                            <th class="ag-sticky" rowspan="2" style="text-align: left;">Guru</th>
+                            <th rowspan="2" style="text-align: left; min-width: 220px;">Mata Pelajaran</th>
+                            <th rowspan="2" class="ag-col-kode">Kode Mapel</th>
                             @foreach ($columnGroups as $group)
-                                <th colspan="{{ $group['rombel']->count() }}" style="text-align: center;">
+                                <th colspan="{{ $group['rombel']->count() }}" class="ag-group-head {{ $groupTingkat[$loop->index] }}" style="text-align: center;">
                                     {{ $group['nama'] }}
                                 </th>
                             @endforeach
-                            <th rowspan="2" style="text-align: center;">JML</th>
+                            <th rowspan="2" class="ag-col-jml">JML</th>
                         </tr>
                         <tr>
                             @foreach ($columns as $col)
-                                <th style="text-align: center; white-space: nowrap;" data-rombel="{{ $col->rombongan_belajar_id }}">{{ $col->nama }}</th>
+                                @php $ct = $colTingkat[$col->rombongan_belajar_id]; @endphp
+                                <th class="ag-col-rombel {{ $ct['cls'] }} {{ $ct['first'] ? 'ag-tingkat-start' : '' }}" style="text-align: center; white-space: nowrap;" data-rombel="{{ $col->rombongan_belajar_id }}">{{ $col->nama }}</th>
                             @endforeach
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($gridRows as $row)
-                            <tr>
-                                <td class="ag-sticky">
-                                    <div style="font-weight: 600; color: var(--text-color);">{{ $row['nama_guru'] }}</div>
-                                    <div style="font-size: var(--text-xs); color: var(--text-muted);">{{ $row['nama_mata_pelajaran'] }}</div>
+                            @php
+                                $mapelSaatIni = $row['mata_pelajaran_id'] ?? '';
+                                $mapelAdaDiRef = $mapelOptions->contains(
+                                    fn($m) => ($m->mata_pelajaran_id ?: 'REF-' . $m->id) === $mapelSaatIni
+                                );
+                                $isGuruFirst = $row['is_first'] ?? true;
+                                $rowAlt = is_numeric($row['no'] ?? null) && ((int) $row['no'] % 2 === 0);
+                            @endphp
+                            <tr class="{{ $isGuruFirst ? 'ag-guru-first' : '' }} {{ $rowAlt ? 'ag-row-alt' : '' }}">
+                                @if ($isGuruFirst)
+                                    <td rowspan="{{ $row['rowspan'] ?? 1 }}" class="ag-col-no ag-no">{{ $row['no'] }}</td>
+                                    <td rowspan="{{ $row['rowspan'] ?? 1 }}" class="ag-sticky ag-guru">
+                                        <div class="ag-guru-nama">{{ $row['nama_guru'] }}</div>
+                                        <div class="ag-guru-nip">NIP: {{ $row['nip'] ?: '-' }}</div>
+                                    </td>
+                                @endif
+                                <td class="ag-mapel-td">
+                                    <div class="ag-mapel-cell">
+                                        <select class="ag-mapel-select"
+                                            data-no-live-search
+                                            aria-label="Mata pelajaran {{ $row['nama_guru'] }}"
+                                            data-ptk="{{ $row['ptk_id'] ?? '' }}"
+                                            data-old-mapel="{{ $mapelSaatIni }}"
+                                            data-plan-id="{{ $row['plan_id'] ?? '' }}">
+                                            <option value="" data-nama="">— Mapel belum diisi —</option>
+                                            @foreach ($mapelOptions as $m)
+                                                @php $mid = $m->mata_pelajaran_id ?: 'REF-' . $m->id; @endphp
+                                                <option value="{{ $mid }}" data-nama="{{ $m->nama }}" @selected($mid === $mapelSaatIni)>
+                                                    {{ $m->nama }}
+                                                </option>
+                                            @endforeach
+                                            @if (filled($mapelSaatIni) && !$mapelAdaDiRef)
+                                                <option value="{{ $mapelSaatIni }}" data-nama="{{ $row['nama_mata_pelajaran'] }}" selected>
+                                                    {{ $row['nama_mata_pelajaran'] ?: $mapelSaatIni }}
+                                                </option>
+                                            @endif
+                                        </select>
+                                        @if ($isGuruFirst && ($canUpdate || $canCreate))
+                                            <button type="button" class="ag-mapel-add ag-ico-btn is-add"
+                                                data-ptk="{{ $row['ptk_id'] ?? '' }}"
+                                                title="Tambah mata pelajaran untuk guru ini"
+                                                aria-label="Tambah mata pelajaran">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        @endif
+                                        @if ($canUpdate || $canDelete)
+                                            <button type="button" class="ag-mapel-delete ag-ico-btn is-del"
+                                                data-ptk="{{ $row['ptk_id'] ?? '' }}"
+                                                data-mapel="{{ $mapelSaatIni }}"
+                                                data-plan-id="{{ $row['plan_id'] ?? '' }}"
+                                                title="Hapus mata pelajaran ini"
+                                                aria-label="Hapus mata pelajaran">
+                                                <i class="fas fa-trash-can"></i>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
+                                <td class="ag-col-kode ag-kode">{{ $row['kode_mapel'] ?? '-' }}</td>
                                 @foreach ($columns as $col)
                                     @php
                                         $jam = $row['cells'][$col->rombongan_belajar_id] ?? null;
                                         $over = isset($row['over'][$col->rombongan_belajar_id]);
+                                        $ct = $colTingkat[$col->rombongan_belajar_id];
                                     @endphp
-                                    <td style="text-align: center; padding: 2px 3px;">
-                                        <input type="number" class="ag-cell {{ $over ? 'over' : '' }}"
+                                    <td class="ag-jam-td {{ $ct['cls'] }} {{ $ct['first'] ? 'ag-tingkat-start' : '' }}">
+                                        <input type="number" class="ag-cell {{ $over ? 'over' : '' }} {{ $jam !== null && (int) $jam === 0 ? 'is-zero' : '' }}"
                                             min="0" max="40" step="1"
                                             inputmode="numeric"
                                             value="{{ $jam }}"
                                             placeholder="·"
                                             title="{{ $over ? 'Melebihi batas maksimal' : '' }}"
                                             data-rombel="{{ $col->rombongan_belajar_id }}"
-                                            data-mapel="{{ $row['mata_pelajaran_id'] }}"
+                                            data-mapel="{{ $mapelSaatIni }}"
                                             data-nama-mapel="{{ $row['nama_mata_pelajaran'] }}"
                                             data-ptk="{{ $row['ptk_id'] }}"
                                             data-guru="{{ $row['nama_guru'] }}"
                                             data-jml-target="jml-{{ $loop->parent->index }}">
                                     </td>
                                 @endforeach
-                                <td class="ag-total" id="jml-{{ $loop->index }}">{{ $row['total'] }}</td>
+                                <td class="ag-total ag-col-jml" id="jml-{{ $loop->index }}">{{ $row['total'] }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $columns->count() + 2 }}" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                                <td colspan="{{ $columns->count() + 5 }}" style="padding: 30px; text-align: center; color: var(--text-muted);">
                                     Belum ada baris analisis untuk tingkat ini. Klik ikon tambah.
                                 </td>
                             </tr>
@@ -411,11 +420,12 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th class="ag-sticky" style="text-align: left;">Jumlah Jam per Kelas</th>
+                            <th colspan="4" class="ag-sticky" style="text-align: left;">Jumlah Jam per Kelas</th>
                             @foreach ($columns as $col)
-                                <th class="ag-total" data-rombel="{{ $col->rombongan_belajar_id }}">{{ $columnTotals[$col->rombongan_belajar_id] ?? 0 }}</th>
+                                @php $ct = $colTingkat[$col->rombongan_belajar_id]; @endphp
+                                <th class="ag-total ag-foot-rombel {{ $ct['cls'] }} {{ $ct['first'] ? 'ag-tingkat-start' : '' }}" data-rombel="{{ $col->rombongan_belajar_id }}">{{ $columnTotals[$col->rombongan_belajar_id] ?? 0 }}</th>
                             @endforeach
-                            <th class="ag-total" id="gridGrandTotal">{{ $grandTotal }}</th>
+                            <th class="ag-total ag-foot-jml" id="gridGrandTotal">{{ $grandTotal }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -493,7 +503,7 @@
                 <div>
                     <strong style="color: var(--text-color);">Mata Pelajaran</strong>
                     <div style="font-size: var(--text-sm); color: var(--text-muted);">
-                        Nama mapel pada struktur kurikulum. Kode opsional untuk mencocokkan dengan jadwal.
+                        Daftar mata pelajaran yang dipakai di Input Analisis. Kode dibuat otomatis dari nama mapel.
                     </div>
                 </div>
                 @if ($canCreate)
@@ -509,7 +519,7 @@
                 <table class="table table-pd" style="width: 100%; border-collapse: collapse; margin: 0;">
                     <thead>
                         <tr style="border-bottom: 1px solid var(--border-color);">
-                            @foreach (['Urutan', 'Kode', 'Nama Mata Pelajaran', 'Kelompok', 'Aksi'] as $th)
+                            @foreach (['Urutan', 'Kode', 'Nama Mata Pelajaran', 'Nama Mapel Lokal', 'Kelompok', 'Aksi'] as $th)
                                 <th style="padding: 12px 16px; text-align: left; font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
                                     {{ $th }}
                                 </th>
@@ -522,6 +532,7 @@
                                 <td style="padding: 12px 16px; text-align: center;">{{ $m['urutan'] }}</td>
                                 <td style="padding: 12px 16px;">{{ $m['mata_pelajaran_id'] ?: '-' }}</td>
                                 <td style="padding: 12px 16px; font-weight: 600;">{{ $m['nama'] }}</td>
+                                <td style="padding: 12px 16px; color: var(--text-muted);">{{ $m['nama_lokal'] ?: '-' }}</td>
                                 <td style="padding: 12px 16px; color: var(--text-muted);">{{ $m['kelompok'] }}</td>
                                 <td style="padding: 12px 16px;">
                                     <div class="table-actions">
@@ -531,6 +542,7 @@
                                             data-id="{{ $m['id'] }}"
                                             data-kelompok="{{ $m['kelompok_id'] }}"
                                             data-nama="{{ $m['nama'] }}"
+                                            data-lokal="{{ $m['nama_lokal'] }}"
                                             data-urutan="{{ $m['urutan'] }}">
                                             <i class="fas fa-pen-to-square"></i>
                                         </button>
@@ -546,7 +558,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                                <td colspan="6" style="padding: 30px; text-align: center; color: var(--text-muted);">
                                     Belum ada mata pelajaran. Tambahkan kelompok dulu, lalu klik ikon tambah.
                                 </td>
                             </tr>
@@ -646,6 +658,17 @@
                             Kode singkatan dibuat otomatis dari nama, mis. Pendidikan Agama dan Budi Pekerti → PABP.
                         </div>
                     </div>
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label for="mapelRefLokal" style="display: block; font-size: var(--text-base); font-weight: 700; margin-bottom: 6px; color: var(--text-color);">
+                            Nama Mapel Lokal <span style="font-weight: 400; color: var(--text-muted);">(opsional)</span>
+                        </label>
+                        <input type="text" id="mapelRefLokal" name="nama_lokal" class="form-control" maxlength="200"
+                            placeholder="Bahasa Sunda / Seni Tari"
+                            style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-color);">
+                        <div style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 4px;">
+                            Dipakai di Input Analisis sebagai nama mapel; kosongkan untuk memakai nama mata pelajaran.
+                        </div>
+                    </div>
                     <div class="form-group" id="mapelRefUrutanWrap" style="margin-bottom: 16px; display: none;">
                         <label for="mapelRefUrutan" style="display: block; font-size: var(--text-base); font-weight: 700; margin-bottom: 6px; color: var(--text-color);">
                             Urutan
@@ -699,11 +722,11 @@
                 <div class="form-group" style="margin-bottom: 14px;">
                     <label for="analisisMapel"
                         style="display: block; font-size: var(--text-base); font-weight: 700; margin-bottom: 6px; color: var(--text-color);">
-                        Mata Pelajaran <span style="color: var(--danger);">*</span>
+                        Mata Pelajaran <span style="font-weight: 400; color: var(--text-muted);">(opsional)</span>
                     </label>
-                    <select id="analisisMapel" name="mata_pelajaran_id" class="form-control" required disabled
+                    <select id="analisisMapel" name="mata_pelajaran_id" class="form-control" disabled
                         style="width: 100%; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-color);">
-                        <option value="">-- Pilih Mata Pelajaran --</option>
+                        <option value="">— Mapel belum diisi —</option>
                     </select>
                 </div>
 

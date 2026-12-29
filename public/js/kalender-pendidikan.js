@@ -441,6 +441,11 @@ document.addEventListener("DOMContentLoaded", () => {
             else url.searchParams.delete(k);
         });
 
+        // Scope hanya relevan untuk tampilan kalender; tabel ditentukan filter periode.
+        if (url.searchParams.get("view") === "tabel") {
+            url.searchParams.delete("scope");
+        }
+
         if (!("page" in overrideParams)) {
             url.searchParams.delete("page");
         }
@@ -451,6 +456,9 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = url.toString();
         }
     };
+
+    // Tandai dashboard.js agar tidak memasang handler sort duplikat
+    window.applyDatatableFilter = applyFilters;
 
     /* ==========================================================================
        5. VIEW & SCOPE SWITCHERS (EVENT DELEGATION - TAHAN REFRESH REALTIME)
@@ -527,7 +535,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const btnReset = e.target.closest("#btnResetFilter");
         if (btnReset) {
             e.preventDefault();
+            const curView = new URL(window.location.href).searchParams.get("view");
             const cleanUrl = new URL(window.location.pathname, window.location.origin);
+            if (curView === "tabel") cleanUrl.searchParams.set("view", "tabel");
+
+            const searchEl = document.getElementById("liveSearch");
+            if (searchEl) searchEl.value = "";
+            const clearEl = document.getElementById("clearSearch");
+            if (clearEl) clearEl.classList.remove("visible");
+
             if (typeof window.refreshLiveTable === "function") {
                 window.refreshLiveTable(cleanUrl.toString());
             } else {
@@ -559,6 +575,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (changedId === "filterBulan") {
                 if (e.target.value) {
                     overrides.scope = "bulan";
+                    // Sinkronkan semester dengan bulan akademik (Jul-Des = 1, Jan-Jun = 2)
+                    overrides.semester = parseInt(e.target.value, 10) >= 7 ? "1" : "2";
+                } else {
+                    const semEl = document.getElementById("filterSemester");
+                    const semVal = semEl ? semEl.value : "semua";
+                    overrides.scope = (semVal === "1" || semVal === "2") ? "semester" : "tahun";
+                    overrides.bulan = "";
                 }
             } else if (changedId === "filterSemester") {
                 if (e.target.value && e.target.value !== "semua") {

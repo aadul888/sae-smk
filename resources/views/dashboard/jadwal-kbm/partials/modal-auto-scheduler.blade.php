@@ -6,10 +6,12 @@
             $tingkatDailySlots ?? \App\Models\JadwalPengaturan::getTingkatDailySlotCounts($currentSkema);
         $jpTingkatSettings = \App\Models\JadwalPengaturan::getJpTingkat();
         $breaks = $pengaturan->istirahat ?? [
-            ['aktif' => true, 'jam_ke' => 8, 'durasi_menit' => 30, 'nama' => 'Istirahat'],
+            ['aktif' => true, 'jam_ke' => 5, 'durasi_menit' => 30, 'nama' => 'Istirahat'],
         ];
-        $b1 = $breaks[0] ?? ['aktif' => true, 'jam_ke' => 8, 'durasi_menit' => 30, 'nama' => 'Istirahat'];
+        $b1 = $breaks[0] ?? ['aktif' => true, 'jam_ke' => 5, 'durasi_menit' => 30, 'nama' => 'Istirahat'];
+        $b2 = $breaks[1] ?? ['aktif' => false, 'jam_ke' => 8, 'durasi_menit' => 30, 'nama' => 'Istirahat'];
         $isB1Active = !isset($b1['aktif']) || !empty($b1['aktif']);
+        $isB2Active = !empty($b2['aktif']);
         $upacaraConfig = $pengaturan->upacara ?? [
             'aktif' => true,
             'hari' => 'Senin',
@@ -19,11 +21,26 @@
         ];
         $pembiasaanConfig = $pengaturan->pembiasaan ?? [
             'aktif' => true,
-            'hari' => 'Jumat',
             'jam_ke' => 1,
             'durasi_menit' => 40,
-            'nama' => 'Pembiasaan',
+            'items' => [
+                ['hari' => 'Jumat', 'nama' => 'Pembiasaan', 'aktif' => true],
+            ],
         ];
+        $pembiasaanItemsMap = [];
+        if (!empty($pembiasaanConfig['items']) && is_array($pembiasaanConfig['items'])) {
+            foreach ($pembiasaanConfig['items'] as $it) {
+                if (is_array($it) && !empty($it['hari'])) {
+                    $pembiasaanItemsMap[$it['hari']] = $it;
+                }
+            }
+        } elseif (!empty($pembiasaanConfig['hari'])) {
+            $pembiasaanItemsMap[$pembiasaanConfig['hari']] = [
+                'nama'  => $pembiasaanConfig['nama'] ?? 'Pembiasaan',
+                'aktif' => !empty($pembiasaanConfig['aktif']),
+            ];
+        }
+        $hariSekolah = \App\Models\JadwalPengaturan::HARI_SEKOLAH;
     @endphp
 
     <div id="modalAturDanGenerate" class="sae-modal"
@@ -177,7 +194,8 @@
 
                         <!-- SEKSI 4: WAKTU ISTIRAHAT & RUTIN PAGI (DIATUR WAKTUNYA SEPERTI ISTIRAHAT) -->
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                            <!-- Istirahat KBM -->
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- Istirahat KBM 1 -->
                             <div
                                 style="padding: 12px; background: rgba(245, 158, 11, 0.04); border-radius: var(--radius-md, 8px); border: 1px solid rgba(245, 158, 11, 0.25);">
                                 <div
@@ -186,7 +204,7 @@
                                         style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-color); cursor: pointer; margin: 0;">
                                         <input type="checkbox" id="setIstirahatAktif" name="istirahat[0][aktif]"
                                             value="1" {{ $isB1Active ? 'checked' : '' }}>
-                                        <span><i class="fas fa-mug-hot text-warning me-1"></i> Istirahat KBM</span>
+                                        <span><i class="fas fa-mug-hot text-warning me-1"></i> Istirahat KBM 1</span>
                                     </label>
                                     <span class="badge"
                                         style="background: rgba(245,158,11,0.12); color: var(--warning, #f59e0b); font-size: var(--text-2xs, 0.6875rem); font-weight: 700;">Kunci
@@ -198,7 +216,7 @@
                                             style="font-size: var(--text-xs, 0.75rem); font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 2px;">Di
                                             Jam Ke-:</span>
                                         <input type="number" id="setIstirahatJamKe" name="istirahat[0][jam_ke]"
-                                            value="{{ $b1['jam_ke'] ?? 8 }}" min="1" max="16"
+                                            value="{{ $b1['jam_ke'] ?? 5 }}" min="1" max="16"
                                             style="width: 100%; padding: 5px; font-size: var(--text-sm, 0.8125rem); border: 1px solid var(--border-color); border-radius: var(--radius-xs, 4px); background: var(--bg-card); color: var(--text-color); text-align: center;"
                                             required>
                                     </div>
@@ -213,6 +231,42 @@
                                     </div>
                                 </div>
                                 <input type="hidden" name="istirahat[0][nama]" value="Istirahat">
+                            </div>
+
+                            <!-- Istirahat KBM 2 (opsional) -->
+                            <div
+                                style="padding: 12px; background: rgba(245, 158, 11, 0.04); border-radius: var(--radius-md, 8px); border: 1px solid rgba(245, 158, 11, 0.25);">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <label
+                                        style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-color); cursor: pointer; margin: 0;">
+                                        <input type="checkbox" id="setIstirahat2Aktif" name="istirahat[1][aktif]"
+                                            value="1" {{ $isB2Active ? 'checked' : '' }}>
+                                        <span><i class="fas fa-mug-hot text-warning me-1"></i> Istirahat KBM 2</span>
+                                    </label>
+                                    <span class="badge"
+                                        style="background: rgba(245,158,11,0.12); color: var(--warning, #f59e0b); font-size: var(--text-2xs, 0.6875rem); font-weight: 700;">Opsional</span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                    <div>
+                                        <span
+                                            style="font-size: var(--text-xs, 0.75rem); font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 2px;">Di
+                                            Jam Ke-:</span>
+                                        <input type="number" id="setIstirahat2JamKe" name="istirahat[1][jam_ke]"
+                                            value="{{ $b2['jam_ke'] ?? 8 }}" min="1" max="16"
+                                            style="width: 100%; padding: 5px; font-size: var(--text-sm, 0.8125rem); border: 1px solid var(--border-color); border-radius: var(--radius-xs, 4px); background: var(--bg-card); color: var(--text-color); text-align: center;">
+                                    </div>
+                                    <div>
+                                        <span
+                                            style="font-size: var(--text-xs, 0.75rem); font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 2px;">Durasi
+                                            (Mnt):</span>
+                                        <input type="number" id="setIstirahat2Durasi" name="istirahat[1][durasi_menit]"
+                                            value="{{ $b2['durasi_menit'] ?? 30 }}" min="5" max="90"
+                                            style="width: 100%; padding: 5px; font-size: var(--text-sm, 0.8125rem); border: 1px solid var(--border-color); border-radius: var(--radius-xs, 4px); background: var(--bg-card); color: var(--text-color); text-align: center;">
+                                    </div>
+                                </div>
+                                <input type="hidden" name="istirahat[1][nama]" value="Istirahat">
+                            </div>
                             </div>
 
                             <!-- Rutin Pagi: Upacara & Pembiasaan dengan Atur Waktu -->
@@ -259,13 +313,13 @@
                                     <input type="hidden" name="upacara[nama]" value="Upacara Bendera">
                                 </div>
 
-                                <!-- Pembiasaan Jumat -->
+                                <!-- Pembiasaan Pagi: bisa setiap hari dengan program berbeda -->
                                 <div>
                                     <label
                                         style="display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm, 0.8125rem); font-weight: 700; color: var(--text-color); cursor: pointer; margin-bottom: 4px;">
                                         <input type="checkbox" id="setPembiasaanAktif" name="pembiasaan[aktif]"
                                             value="1" {{ !empty($pembiasaanConfig['aktif']) ? 'checked' : '' }}>
-                                        <span>Pembiasaan Pagi (Jumat)</span>
+                                        <span>Pembiasaan Pagi (bisa tiap hari)</span>
                                     </label>
                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
                                         <div>
@@ -288,8 +342,23 @@
                                                 style="width: 100%; padding: 4px; font-size: var(--text-sm, 0.8125rem); border: 1px solid var(--border-color); border-radius: var(--radius-xs, 4px); background: var(--bg-card); color: var(--text-color); text-align: center;">
                                         </div>
                                     </div>
-                                    <input type="hidden" name="pembiasaan[hari]" value="Jumat">
-                                    <input type="hidden" name="pembiasaan[nama]" value="Pembiasaan">
+                                    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+                                        @foreach ($hariSekolah as $hariP)
+                                            @php $itemP = $pembiasaanItemsMap[$hariP] ?? null; @endphp
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <label style="display: inline-flex; align-items: center; gap: 4px; width: 62px; font-size: var(--text-2xs, 0.6875rem); font-weight: 600; color: var(--text-color); cursor: pointer; margin: 0; flex-shrink: 0;">
+                                                    <input type="checkbox" name="pembiasaan[items][{{ $hariP }}][aktif]"
+                                                        value="1" {{ !empty($itemP['aktif']) ? 'checked' : '' }}>
+                                                    {{ $hariP }}
+                                                </label>
+                                                <input type="hidden" name="pembiasaan[items][{{ $hariP }}][hari]" value="{{ $hariP }}">
+                                                <input type="text" name="pembiasaan[items][{{ $hariP }}][nama]"
+                                                    value="{{ $itemP['nama'] ?? '' }}"
+                                                    placeholder="mis. Literasi / Kebersihan / Duha Bersama"
+                                                    style="flex: 1; min-width: 0; padding: 3px 6px; font-size: var(--text-2xs, 0.6875rem); border: 1px solid var(--border-color); border-radius: var(--radius-xs, 4px); background: var(--bg-card); color: var(--text-color);">
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -471,7 +540,7 @@
                             <small
                                 style="display: block; font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 8px; line-height: 1.35;">
                                 * Total JP KBM murni dihitung otomatis setelah dipotong jam Upacara (Senin), Pembiasaan
-                                (Jumat), dan Istirahat harian.
+                                per hari, dan Istirahat harian.
                             </small>
                         </div>
 

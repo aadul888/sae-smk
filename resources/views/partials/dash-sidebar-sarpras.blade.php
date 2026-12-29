@@ -70,6 +70,17 @@
                                 <span class="nav-label">Peminjaman Sarpras</span>
                             </a>
                         @endif
+                        @if ($can('menu_sarpras'))
+                            <a href="{{ route('dashboard.sarpras.pengajuan.index') }}"
+                                class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.pengajuan*') ? 'active' : '' }}">
+                                <span class="nav-icon nested-icon"><i
+                                        class="fas fa-fw fa-clipboard-list"></i></span>
+                                <span class="nav-label">Pengajuan Barang &amp; BAST</span>
+                                @if (($n = $notifBadge(route('dashboard.sarpras.pengajuan.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
+                            </a>
+                        @endif
                         @if ($can('menu_inventaris') || $can('menu_sarpras'))
                             <a href="{{ route('dashboard.sarpras.laporan.index') }}"
                                 class="dash-nav-nested-link {{ request()->routeIs('dashboard.sarpras.laporan*') ? 'active' : '' }}">

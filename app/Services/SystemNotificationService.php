@@ -13,6 +13,7 @@ use App\Models\PresensiPengaturan;
 use App\Models\RolePermission;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use App\Support\Table;
 
 class SystemNotificationService
@@ -164,6 +165,19 @@ class SystemNotificationService
             return ($item->kategori ?? '') . '|' . ($item->judul ?? '') . '|' . substr($item->pesan ?? '', 0, 20);
         })->take(10)->values();
 
+        // Notifikasi dinamis yang sudah ditandai dibaca pengguna (berlaku 24 jam)
+        // ditampilkan sebagai sudah dibaca agar lonceng/badge ikut hilang.
+        $dismissed = static::dismissedDynamicIds($currentUser);
+        if ($dismissed) {
+            $uniqueList = $uniqueList->map(function ($item) use ($dismissed) {
+                $id = (string) ($item->id ?? '');
+                if ((!empty($item->is_dynamic) || str_starts_with($id, 'dyn_')) && isset($dismissed[$id])) {
+                    $item->is_read = true;
+                }
+                return $item;
+            });
+        }
+
         // Hitung unread count: item agregat menambah sejumlah data yang
         // diwakilinya (mis. 22 berkas), item biasa menambah 1.
         $unreadCount = $uniqueList->filter(fn($n) => !$n->is_read)->sum(fn($n) => max(1, (int) ($n->jumlah ?? 1)));
@@ -177,6 +191,84 @@ class SystemNotificationService
 
         static::$requestCache[$cacheKey] = $result;
         return $result;
+    }
+
+    /**
+     * Kunci cache penyimpanan notifikasi dinamis yang sudah dibaca pengguna.
+     */
+    protected static function dismissalKey(mixed $currentUser): ?string
+    {
+        if (!$currentUser) {
+            return null;
+        }
+
+        $userId = (string) (is_array($currentUser)
+            ? ($currentUser['pengguna_id'] ?? ($currentUser['id'] ?? ''))
+            : ($currentUser->pengguna_id ?? ($currentUser->id ?? '')));
+        $pdId = (string) (is_array($currentUser)
+            ? ($currentUser['peserta_didik_id'] ?? '')
+            : ($currentUser->peserta_didik_id ?? ''));
+
+        $ident = $userId !== '' ? 'u:' . $userId : ($pdId !== '' ? 'pd:' . $pdId : '');
+
+        return $ident !== '' ? 'notif_dyn_dismissed:' . $ident : null;
+    }
+
+    /**
+     * ID notifikasi dinamis yang masih ditandai dibaca (berlaku 24 jam).
+     *
+     * @return array<string,bool>
+     */
+    public static function dismissedDynamicIds(mixed $currentUser): array
+    {
+        $key = static::dismissalKey($currentUser);
+        if (!$key) {
+            return [];
+        }
+
+        $stored = Cache::get($key, []);
+        if (!is_array($stored)) {
+            return [];
+        }
+
+        $now = time();
+        $out = [];
+        foreach ($stored as $id => $ts) {
+            if (is_numeric($ts) && ($now - (int) $ts) < 86400) {
+                $out[(string) $id] = true;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Simpan status "sudah dibaca" untuk notifikasi dinamis (mis. `dyn_guru_...`).
+     */
+    public static function dismissDynamic(mixed $currentUser, array|string $ids): void
+    {
+        $key = static::dismissalKey($currentUser);
+        if (!$key) {
+            return;
+        }
+
+        $ids = is_array($ids) ? $ids : [$ids];
+        $stored = Cache::get($key, []);
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+
+        $now = time();
+        $stored = array_filter($stored, fn ($ts) => is_numeric($ts) && ($now - (int) $ts) < 86400);
+        foreach ($ids as $id) {
+            $id = trim((string) $id);
+            if ($id !== '' && str_starts_with($id, 'dyn_')) {
+                $stored[$id] = $now;
+            }
+        }
+
+        Cache::forever($key, $stored);
+        static::$requestCache = null;
     }
 
     /**

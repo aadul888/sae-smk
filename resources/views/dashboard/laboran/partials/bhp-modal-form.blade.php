@@ -142,6 +142,67 @@
     </div>
 </div>
 
+{{-- Modal Re-stock Bahan Habis Pakai --}}
+<div id="modalRestockBhp" class="modal-backdrop"
+    style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999 !important; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card"
+        style="width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: var(--space-10); border-radius: var(--radius-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5);">
+            <h3 style="margin: 0; font-size: var(--text-xl); font-weight: var(--font-bold); color: var(--text-color);">
+                Re-stock Bahan
+            </h3>
+            <button type="button" id="btnCloseModalRestockBhp"
+                style="background: none; border: none; font-size: var(--text-xl); color: var(--text-muted); cursor: pointer;"
+                title="Tutup" aria-label="Tutup">&times;</button>
+        </div>
+        <div id="restockInfoBhp" style="margin-bottom: var(--space-7); font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);"></div>
+
+        <form id="formRestockBhp" method="POST" action="">
+            @csrf
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-7);">
+                <div>
+                    <label for="restockJumlah" style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                        Jumlah Masuk <span style="color: var(--danger, #ef4444);">*</span>
+                    </label>
+                    <input type="number" name="jumlah" id="restockJumlah" class="form-control" min="0.01" step="0.01" required>
+                </div>
+                <div>
+                    <label for="restockTglPengadaan" style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                        Tanggal Masuk
+                    </label>
+                    <input type="date" name="tanggal_pengadaan" id="restockTglPengadaan" class="form-control" value="{{ now()->toDateString() }}">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-9);">
+                <div>
+                    <label for="restockExp" style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                        Kedaluwarsa Baru <span style="font-size: var(--text-xs); font-weight: var(--font-normal); color: var(--text-muted);">(opsional)</span>
+                    </label>
+                    <input type="date" name="tgl_kedaluwarsa" id="restockExp" class="form-control">
+                </div>
+                <div>
+                    <label for="restockSumber" style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                        Sumber Anggaran
+                    </label>
+                    <select name="sumber_dana" id="restockSumber" class="form-control">
+                        <option value="BOS Reguler">BOS Reguler</option>
+                        <option value="BOS Kinerja">BOS Kinerja</option>
+                        <option value="DAK Fisik">DAK Fisik</option>
+                        <option value="Komite / Yayasan">Komite / Yayasan</option>
+                        <option value="Hibah / Bantuan">Hibah / Bantuan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: var(--space-4);">
+                <button type="button" class="btn btn-secondary" id="btnCancelModalRestockBhp">Batal</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-boxes-packing me-1"></i> Tambah Stok</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- Modal Import Excel --}}
 <div id="modalImportBhp" class="modal-backdrop"
     style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999 !important; align-items: center; justify-content: center; backdrop-filter: blur(4px);">

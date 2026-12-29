@@ -75,28 +75,53 @@ document.addEventListener("DOMContentLoaded", function () {
     const imgSnapshot = document.getElementById("imgSnapshotSaya");
     const captionSnapshot = document.getElementById("snapshotSayaCaption");
     const btnCloseSnapshot = document.getElementById("btnCloseSnapshotSaya");
+    const errSnapshot = document.getElementById("snapshotSayaError");
+    const linkSnapshot = document.getElementById("linkSnapshotSaya");
 
-    document.querySelectorAll(".btn-view-snapshot").forEach((btn) => {
-        btn.addEventListener("click", function () {
-            const url = this.getAttribute("data-url");
-            const caption = this.getAttribute("data-title") || this.getAttribute("data-caption");
-            if (imgSnapshot) imgSnapshot.src = url;
-            if (captionSnapshot) captionSnapshot.textContent = caption || "Foto Bukti Presensi";
-            if (modalSnapshot) modalSnapshot.style.display = "flex";
-        });
+    function showSnapshot(url, caption) {
+        if (!modalSnapshot || !url) return;
+        if (captionSnapshot) captionSnapshot.textContent = caption || "Foto Bukti Presensi";
+        if (linkSnapshot) linkSnapshot.href = url;
+        if (errSnapshot) errSnapshot.style.display = "none";
+        if (imgSnapshot) {
+            imgSnapshot.style.display = "none";
+            imgSnapshot.onload = function () {
+                imgSnapshot.style.display = "block";
+                if (errSnapshot) errSnapshot.style.display = "none";
+            };
+            imgSnapshot.onerror = function () {
+                imgSnapshot.style.display = "none";
+                if (errSnapshot) errSnapshot.style.display = "block";
+            };
+            imgSnapshot.src = url;
+        }
+        modalSnapshot.style.display = "flex";
+    }
+
+    // Delegasi klik: tetap jalan walau tombol snapshot dirender ulang.
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest(".btn-view-snapshot");
+        if (!btn) return;
+        // Biarkan membuka tab baru bila pengguna menekan Ctrl/Cmd/Shift.
+        if (btn.tagName === "A" && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
+        e.preventDefault();
+        showSnapshot(
+            btn.getAttribute("data-url"),
+            btn.getAttribute("data-title") || btn.getAttribute("data-caption"),
+        );
     });
 
-    if (btnCloseSnapshot && modalSnapshot) {
-        btnCloseSnapshot.addEventListener("click", function () {
-            modalSnapshot.style.display = "none";
-        });
+    function closeSnapshotModal() {
+        if (modalSnapshot) modalSnapshot.style.display = "none";
+    }
+
+    if (btnCloseSnapshot) {
+        btnCloseSnapshot.addEventListener("click", closeSnapshotModal);
     }
 
     if (modalSnapshot) {
         modalSnapshot.addEventListener("click", function (e) {
-            if (e.target === modalSnapshot) {
-                modalSnapshot.style.display = "none";
-            }
+            if (e.target === modalSnapshot) closeSnapshotModal();
         });
     }
 
@@ -104,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
             if (modalSnapshot && modalSnapshot.style.display !== "none") {
-                modalSnapshot.style.display = "none";
+                closeSnapshotModal();
             }
         }
     });

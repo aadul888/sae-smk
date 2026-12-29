@@ -257,7 +257,11 @@ class LaboranBhpController extends Controller
             'kode_item'           => 'nullable|string|max:50|unique:laboran_bahan_alat,kode_item,' . $id,
             'nama_item'           => 'required|string|max:255',
             'stok_total'          => 'required|numeric|min:0.01',
-            'stok_tersedia'       => 'required|numeric|min:0',
+            'stok_tersedia'       => 'required|numeric|min:0|lte:stok_total',
+            'jumlah_baik'         => 'nullable|numeric|min:0',
+            'jumlah_rusak_ringan' => 'nullable|numeric|min:0',
+            'jumlah_rusak_berat'  => 'nullable|numeric|min:0',
+            'jumlah_kedaluwarsa'  => 'nullable|numeric|min:0',
             'satuan'              => 'required|string|max:30',
             'kondisi'             => 'required|in:baik,rusak_ringan,rusak_berat,kedaluwarsa',
             'spesifikasi'         => 'nullable|string|max:1000',
@@ -276,6 +280,36 @@ class LaboranBhpController extends Controller
 
         $jurusanForWrite = LaboranScope::jurusanForWrite($request->jurusan_id, $context);
 
+        $stokTotal = (float) $request->stok_total;
+        $kondisi = (string) $request->kondisi;
+        $kolomKondisi = [
+            'baik'         => 'jumlah_baik',
+            'rusak_ringan' => 'jumlah_rusak_ringan',
+            'rusak_berat'  => 'jumlah_rusak_berat',
+            'kedaluwarsa'  => 'jumlah_kedaluwarsa',
+        ];
+        $jumlah = [
+            'jumlah_baik'         => (float) ($row->jumlah_baik ?? 0),
+            'jumlah_rusak_ringan' => (float) ($row->jumlah_rusak_ringan ?? 0),
+            'jumlah_rusak_berat'  => (float) ($row->jumlah_rusak_berat ?? 0),
+            'jumlah_kedaluwarsa'  => (float) ($row->jumlah_kedaluwarsa ?? 0),
+        ];
+
+        if ($request->hasAny(array_keys($jumlah))) {
+            // Rincian kondisi dikirim eksplisit (mis. dari form lengkap).
+            foreach ($jumlah as $kolom => $lama) {
+                if ($request->filled($kolom)) {
+                    $jumlah[$kolom] = (float) $request->input($kolom);
+                }
+            }
+        } else {
+            // Form ringkas hanya mengubah kondisi dominan: sesuaikan jumlahnya
+            // agar rincian kondisi tetap sinkron dengan stok_total terbaru.
+            $dominan = $kolomKondisi[$kondisi] ?? 'jumlah_baik';
+            $lain = array_sum($jumlah) - $jumlah[$dominan];
+            $jumlah[$dominan] = max(0, $stokTotal - $lain);
+        }
+
         DB::table('laboran_bahan_alat')->where('id', $id)->update([
             'jurusan_id'          => $jurusanForWrite,
             'penanggung_jawab_ptk_id' => \App\Support\PenanggungJawab::untukJurusan($jurusanForWrite),
@@ -283,8 +317,12 @@ class LaboranBhpController extends Controller
             'kode_item'           => $kode,
             'nama_item'           => trim($request->nama_item),
             'spesifikasi'         => $request->spesifikasi,
-            'stok_total'          => (float) $request->stok_total,
+            'stok_total'          => $stokTotal,
             'stok_tersedia'       => (float) $request->stok_tersedia,
+            'jumlah_baik'         => $jumlah['jumlah_baik'],
+            'jumlah_rusak_ringan' => $jumlah['jumlah_rusak_ringan'],
+            'jumlah_rusak_berat'  => $jumlah['jumlah_rusak_berat'],
+            'jumlah_kedaluwarsa'  => $jumlah['jumlah_kedaluwarsa'],
             'satuan'              => $request->satuan,
             'kondisi'             => $request->kondisi,
             'tgl_kedaluwarsa'     => $request->tgl_kedaluwarsa,
@@ -296,6 +334,52 @@ class LaboranBhpController extends Controller
         ] + \App\Support\Penginput::dariSesi($context));
 
         return response()->json(['status' => 'success', 'message' => 'Bahan habis pakai berhasil diperbarui.']);
+    }
+
+    /**
+     * Re-stock BHP: tambah stok masuk pada bahan yang sudah ada.
+     */
+    public function restock(Request $request, $id)
+    {
+        if ($res = $this->checkAuth()) return $res;
+
+        $context = LaboranScope::resolve();
+        $row = DB::table('laboran_bahan_alat')
+            ->where('id', $id)
+            ->where('jenis', 'bahan_habis_pakai')
+            ->first();
+
+        if (!$row || !LaboranScope::allows($row->jurusan_id ?? null, $context)) {
+            return response()->json(['status' => 'error', 'message' => 'Data tidak ditemukan atau di luar cakupan jurusan Anda.'], 404);
+        }
+
+        $request->validate([
+            'jumlah'            => 'required|numeric|min:0.01',
+            'tanggal_pengadaan' => 'nullable|date',
+            'tgl_kedaluwarsa'   => 'nullable|date',
+            'sumber_dana'       => 'nullable|string|max:50',
+        ]);
+
+        $jumlah = (float) $request->jumlah;
+        $tglPengadaan = $request->tanggal_pengadaan ?: now()->toDateString();
+
+        DB::table('laboran_bahan_alat')->where('id', $id)->update([
+            'stok_total'        => (float) $row->stok_total + $jumlah,
+            'stok_tersedia'     => (float) $row->stok_tersedia + $jumlah,
+            'jumlah_baik'       => (float) ($row->jumlah_baik ?? 0) + $jumlah,
+            'tgl_kedaluwarsa'   => $request->filled('tgl_kedaluwarsa') ? $request->tgl_kedaluwarsa : $row->tgl_kedaluwarsa,
+            'tanggal_pengadaan' => $tglPengadaan,
+            'tahun_pengadaan'   => (int) date('Y', strtotime($tglPengadaan)),
+            'sumber_dana'       => $request->filled('sumber_dana') ? $request->sumber_dana : ($row->sumber_dana ?? 'BOS Reguler'),
+            'updated_at'        => now(),
+        ] + \App\Support\Penginput::dariSesi($context));
+
+        $format = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => "Stok {$row->nama_item} berhasil ditambah {$format($jumlah)} {$row->satuan}. Total stok kini {$format((float) $row->stok_total + $jumlah)}.",
+        ]);
     }
 
     public function destroy(Request $request, $id)

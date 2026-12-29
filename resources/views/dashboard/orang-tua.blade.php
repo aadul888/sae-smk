@@ -30,37 +30,40 @@
         </div>
     @endif
 
-    <!-- 1. Header Banner Baku SAE -->
-    <div class="dash-banner">
-        <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-            @if ($studentPhoto)
-                <div style="flex-shrink: 0; width: 52px; height: 68px; border-radius: var(--radius-md, 8px); overflow: hidden;">
-                    <img src="{{ $studentPhoto }}" alt="{{ $pd->nama ?? 'Siswa' }}"
-                        style="width: 100%; height: 100%; object-fit: cover;"
-                        onerror="this.style.display='none'; this.parentElement.style.display='none';">
-                </div>
-            @else
-                <div style="flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.15); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); font-weight: 800;">
-                    {{ mb_substr($pd->nama ?? 'S', 0, 1) }}
-                </div>
-            @endif
-            <div style="flex: 1; min-width: 0;">
-                <h2 style="font-size: var(--text-xl, 1.25rem); font-weight: 800; color: var(--text-color); margin: 0;">
-                    Pemantauan Siswa
-                </h2>
-                <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                    {{ $pd->nama ?? 'Peserta Didik' }} &bull; {{ $pd->nama_rombel ?? 'Reguler' }}
-                </p>
-                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
-                    <span class="badge badge-outline">{{ $greeting }} {{ $parentName }}</span>
-                    <span class="badge badge-primary">NISN {{ $pd->nisn ?? '-' }}</span>
-                    @if ($waliKelas)
-                        <span class="badge badge-outline">Wali: {{ $waliKelas['nama'] }}</span>
+    <!-- 1. Header Banner Baku SAE (slider: sapaan + informasi sekolah) -->
+    <div class="dash-banner dash-banner-slider" data-dash-slider>
+        <div class="dash-slider-track">
+            <div class="dash-slide dash-slide-welcome is-active" data-slide>
+                <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+                    @if ($studentPhoto)
+                        <div style="flex-shrink: 0; width: 52px; height: 68px; border-radius: var(--radius-md, 8px); overflow: hidden;">
+                            <img src="{{ $studentPhoto }}" alt="{{ $pd->nama ?? 'Siswa' }}"
+                                style="width: 100%; height: 100%; object-fit: cover;"
+                                onerror="this.style.display='none'; this.parentElement.style.display='none';">
+                        </div>
+                    @else
+                        <div style="flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.15); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); font-weight: 800;">
+                            {{ mb_substr($pd->nama ?? 'S', 0, 1) }}
+                        </div>
                     @endif
-                    <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
-                    <span class="badge badge-success">Terverifikasi</span>
+                    <div style="flex: 1; min-width: 0;">
+                        <span class="dash-banner-greeting">{{ $greeting }}</span>
+                        <h2 class="dash-banner-name">{{ $parentName }}</h2>
+                        <p class="dash-banner-desc">
+                            Pemantauan Siswa: {{ $pd->nama ?? 'Peserta Didik' }} &bull; {{ $pd->nama_rombel ?? 'Reguler' }}
+                        </p>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                            <span class="badge badge-primary">NISN {{ $pd->nisn ?? '-' }}</span>
+                            @if ($waliKelas)
+                                <span class="badge badge-outline">Wali: {{ $waliKelas['nama'] }}</span>
+                            @endif
+                            <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+                            <span class="badge badge-success">Terverifikasi</span>
+                        </div>
+                    </div>
                 </div>
             </div>
+            @include('partials.dash-slide-info', ['infoRole' => 'orang_tua'])
         </div>
     </div>
 

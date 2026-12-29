@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (inputRfid) inputRfid.value = "";
         inputPassword.value = "";
         inputPassword.required = true;
-        if (passwordLabel) passwordLabel.innerHTML = 'Password Awal <span style="color:#ef4444;">*</span>';
+        if (passwordLabel) passwordLabel.innerHTML = 'Password Awal <span class="text-danger">*</span>';
         if (passwordHelp) passwordHelp.style.display = "none";
         modal.style.display = "flex";
     };
@@ -73,6 +73,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const liveSearch = document.getElementById("liveSearch");
     const clearSearch = document.getElementById("clearSearch");
 
+    // Delegated: select tab mobile bisa diganti ulang oleh refreshLiveTable.
+    document.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "penggunaTabMobile" && e.target.value) {
+            window.location.href = e.target.value;
+        }
+    });
+
     function cleanUrlParams(url) {
         url.searchParams.delete("admin_page");
         url.searchParams.delete("guru_page");
@@ -80,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function () {
         url.searchParams.delete("peserta_didik_page");
         url.searchParams.delete("tugas_page");
         if (!url.searchParams.get("tab")) {
-            const activeTabBtn = document.querySelector(".dash-desktop-tabs .btn-primary");
+            const activeTabBtn = document.querySelector(".periode-nav-tab.active, .dash-desktop-tabs .btn-primary");
             if (activeTabBtn && activeTabBtn.href) {
                 try {
                     const tabUrlObj = new URL(activeTabBtn.href, window.location.origin);

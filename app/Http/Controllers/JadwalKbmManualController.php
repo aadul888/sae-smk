@@ -187,6 +187,7 @@ class JadwalKbmManualController extends Controller
                 'isManualAktif'     => JadwalPengaturan::isDiberlakukan('manual'),
                 'isOtomatisAktif'   => JadwalPengaturan::isDiberlakukan('otomatis'),
                 'modePemberlakuan'  => JadwalPengaturan::getModePemberlakuan(),
+                'canUpdate'         => RolePermission::can($user ?: $role, 'menu_jadwal_kbm', 'update'),
                 'tahunAjaranAktif'  => $tahunAjaranAktif,
                 'semesterAktif'     => $semesterAktif,
                 'tanggalHariIni'    => $tanggalHariIni,
@@ -337,32 +338,28 @@ class JadwalKbmManualController extends Controller
             ];
         }
 
-        if (!empty($pengaturan->pembiasaan['aktif'])) {
-            $pemHari = $pengaturan->pembiasaan['hari'] ?? 'Jumat';
-            $pemJam = (int) ($pengaturan->pembiasaan['jam_ke'] ?? 1);
-            $routinesMap[$pemHari][$pemJam] = (object) [
-                'nama' => $pengaturan->pembiasaan['nama'] ?? 'Pembiasaan',
+        foreach (JadwalPengaturan::getPembiasaanList() as $pem) {
+            $pemHari = $pem['hari'];
+            if (!in_array($pemHari, $hariAktif, true)) {
+                continue;
+            }
+            $routinesMap[$pemHari][(int) $pem['jam_ke']] = (object) [
+                'nama' => $pem['nama'],
                 'tipe' => 'PEMBIASAAN',
                 'icon' => 'fa-hands-praying',
-                'durasi' => ($pengaturan->pembiasaan['durasi_menit'] ?? 40) . ' Menit',
+                'durasi' => $pem['durasi_menit'] . ' Menit',
             ];
         }
 
-        if (!empty($pengaturan->istirahat) && is_array($pengaturan->istirahat)) {
-            foreach ($pengaturan->istirahat as $ist) {
-                if (!empty($ist['aktif']) && !empty($ist['jam_ke'])) {
-                    $istJam = (int) $ist['jam_ke'];
-                    $istNama = $ist['nama'] ?? 'Istirahat';
-                    $durasi = ($ist['durasi_menit'] ?? 30) . ' Menit';
-                    foreach ($hariAktif as $h) {
-                        $routinesMap[$h][$istJam] = (object) [
-                            'nama' => $istNama,
-                            'tipe' => 'ISTIRAHAT',
-                            'icon' => 'fa-mug-hot',
-                            'durasi' => $durasi,
-                        ];
-                    }
-                }
+        foreach (JadwalPengaturan::getIstirahatList() as $ist) {
+            $istJam = (int) $ist['jam_ke'];
+            foreach ($hariAktif as $h) {
+                $routinesMap[$h][$istJam] = (object) [
+                    'nama' => $ist['nama'],
+                    'tipe' => 'ISTIRAHAT',
+                    'icon' => 'fa-mug-hot',
+                    'durasi' => $ist['durasi_menit'] . ' Menit',
+                ];
             }
         }
 
@@ -386,11 +383,12 @@ class JadwalKbmManualController extends Controller
         ];
 
         // Status Pemberlakuan Jadwal Aktif (Eksklusif: Otomatis vs Manual)
-        $isManualAktif   = JadwalPengaturan::isDiberlakukan('manual');
-        $isOtomatisAktif = JadwalPengaturan::isDiberlakukan('otomatis');
+        $isManualAktif    = JadwalPengaturan::isDiberlakukan('manual');
+        $isOtomatisAktif  = JadwalPengaturan::isDiberlakukan('otomatis');
         $modePemberlakuan = JadwalPengaturan::getModePemberlakuan();
-        $isDiberlakukan  = $isManualAktif;
-        $statusJadwal    = $isManualAktif ? 'aktif' : 'draft';
+        $isDiberlakukan   = $isManualAktif;
+        $statusJadwal     = $isManualAktif ? 'aktif' : 'draft';
+        $canUpdate        = RolePermission::can($user ?: $role, 'menu_jadwal_kbm', 'update');
 
         $currentPtkId = is_array($user) ? ($user['ptk_id'] ?? null) : ($user->ptk_id ?? null);
         $isGuru = ($role === 'guru');
@@ -430,6 +428,7 @@ class JadwalKbmManualController extends Controller
             'isManualAktif',
             'isOtomatisAktif',
             'modePemberlakuan',
+            'canUpdate',
             'tahunAjaranAktif',
             'semesterAktif',
             'tanggalHariIni',

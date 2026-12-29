@@ -69,7 +69,7 @@ class LaboranJadwalService
             ->where('jk.rombongan_belajar_id', $rombelId)
             ->where('jk.sumber', $this->sumberKbmAktif())
             ->where('jk.is_active', true)
-            ->where('jk.pembelajaran_id', '<>', 'ROUTINE_ISTIRAHAT')
+            ->where('jk.pembelajaran_id', 'not like', 'ROUTINE_ISTIRAHAT%')
             ->select(
                 'jk.id',
                 'jk.hari',

@@ -124,9 +124,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const jamMulaiVal = jamMulaiInput?.value || "07:15";
         const durasiVal = parseInt(durasiInput?.value) || 45;
 
-        const istirahatAktif = !!document.getElementById("setIstirahatAktif")?.checked;
-        const istirahatJamKe = parseInt(document.getElementById("setIstirahatJamKe")?.value) || 8;
-        const istirahatDurasi = parseInt(document.getElementById("setIstirahatDurasi")?.value) || 30;
+        // Kumpulkan jam istirahat aktif (mendukung 2 istirahat)
+        const breaks = [];
+        document.querySelectorAll('input[name^="istirahat["][name$="[jam_ke]"]').forEach((inp) => {
+            const idx = inp.name.match(/\[(\d+)\]/)?.[1];
+            const aktif = idx !== undefined
+                ? !!document.querySelector(`input[name="istirahat[${idx}][aktif]"]`)?.checked
+                : true;
+            if (!aktif) return;
+            const jamKe = parseInt(inp.value) || 0;
+            const durasi = parseInt(document.querySelector(`input[name="istirahat[${idx}][durasi_menit]"]`)?.value) || 30;
+            if (jamKe > 0) breaks.push({ jamKe, durasi });
+        });
 
         const upacaraAktif = !!document.getElementById("setUpacaraAktif")?.checked;
         const upacaraJamKe = parseInt(document.getElementById("setUpacaraJamKe")?.value) || 1;
@@ -135,6 +144,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const pembiasaanAktif = !!document.getElementById("setPembiasaanAktif")?.checked;
         const pembiasaanJamKe = parseInt(document.getElementById("setPembiasaanJamKe")?.value) || 1;
         const pembiasaanDurasi = parseInt(document.getElementById("setPembiasaanDurasi")?.value) || 40;
+        const pembiasaanHari = new Set();
+        document.querySelectorAll('input[type="checkbox"][name^="pembiasaan[items]"][name$="[aktif]"]').forEach((cb) => {
+            if (!cb.checked) return;
+            const hari = cb.name.match(/\[items\]\[([^\]]+)\]/)?.[1];
+            if (hari) pembiasaanHari.add(hari);
+        });
 
         const parts = jamMulaiVal.split(":");
         const startHour = parseInt(parts[0]) || 7;
@@ -146,12 +161,13 @@ document.addEventListener("DOMContentLoaded", function () {
             let totalMins = baseMinutes;
             for (let k = 1; k <= jp; k++) {
                 let slotDur = durasiVal;
+                const brk = breaks.find((b) => b.jamKe === k);
                 if (dh === "Senin" && upacaraAktif && k === upacaraJamKe) {
                     slotDur = upacaraDurasi;
-                } else if (dh === "Jumat" && pembiasaanAktif && k === pembiasaanJamKe) {
+                } else if (pembiasaanAktif && pembiasaanHari.has(dh) && k === pembiasaanJamKe) {
                     slotDur = pembiasaanDurasi;
-                } else if (istirahatAktif && k === istirahatJamKe && dh !== "Jumat") {
-                    slotDur = istirahatDurasi;
+                } else if (brk) {
+                    slotDur = brk.durasi;
                 }
                 totalMins += slotDur;
             }
@@ -189,8 +205,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if (jp > 0) {
                 let netJp = jp;
                 if (dh === "Senin" && upacaraAktif && jp >= upacaraJamKe) netJp -= 1;
-                if (dh === "Jumat" && pembiasaanAktif && jp >= pembiasaanJamKe) netJp -= 1;
-                if (istirahatAktif && dh !== "Jumat" && jp >= istirahatJamKe) netJp -= 1;
+                if (pembiasaanAktif && pembiasaanHari.has(dh) && jp >= pembiasaanJamKe) netJp -= 1;
+                breaks.forEach((b) => {
+                    if (jp >= b.jamKe) netJp -= 1;
+                });
                 sumKbm[t] = (sumKbm[t] || 0) + Math.max(0, netJp);
             }
         });
@@ -339,12 +357,10 @@ document.addEventListener("DOMContentLoaded", function () {
             e.target.matches(".input-slot-harian, .input-tingkat-slot") ||
             e.target.id === "setJamMulai" ||
             e.target.id === "setDurasiJp" ||
-            e.target.id === "setIstirahatJamKe" ||
-            e.target.id === "setIstirahatDurasi" ||
+            e.target.name?.startsWith("istirahat[") ||
+            e.target.name?.startsWith("pembiasaan[") ||
             e.target.id === "setUpacaraJamKe" ||
-            e.target.id === "setUpacaraDurasi" ||
-            e.target.id === "setPembiasaanJamKe" ||
-            e.target.id === "setPembiasaanDurasi"
+            e.target.id === "setUpacaraDurasi"
         ) {
             updateRealtimeModalJamSelesai();
         }
@@ -355,18 +371,13 @@ document.addEventListener("DOMContentLoaded", function () {
             e.target.matches(".input-slot-harian, .input-tingkat-slot") ||
             e.target.id === "setJamMulai" ||
             e.target.id === "setDurasiJp" ||
-            e.target.id === "setIstirahatAktif" ||
-            e.target.id === "setIstirahatJamKe" ||
-            e.target.id === "setIstirahatDurasi" ||
             e.target.id === "setUpacaraAktif" ||
             e.target.id === "setUpacaraJamKe" ||
             e.target.id === "setUpacaraDurasi" ||
-            e.target.id === "setPembiasaanAktif" ||
-            e.target.id === "setPembiasaanJamKe" ||
-            e.target.id === "setPembiasaanDurasi" ||
+            e.target.name?.startsWith("istirahat[") ||
+            e.target.name?.startsWith("pembiasaan[") ||
             e.target.name === "skema_hari" ||
-            e.target.name === "upacara[aktif]" ||
-            e.target.name === "pembiasaan[aktif]"
+            e.target.name === "upacara[aktif]"
         ) {
             updateRealtimeModalJamSelesai();
         }

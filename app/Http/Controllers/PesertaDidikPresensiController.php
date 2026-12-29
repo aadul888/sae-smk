@@ -6,6 +6,7 @@ use App\Models\KalenderPendidikan;
 use App\Models\NotifikasiTransaksi;
 use App\Models\PresensiHarian;
 use App\Services\QrCodeService;
+use App\Services\SystemNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -372,6 +373,19 @@ class PesertaDidikPresensiController extends Controller
 
         NotifikasiTransaksi::forUser($userId, $pdId)->unread()->update(['is_read' => true]);
 
+        // Notifikasi dinamis (dyn_*) dihitung ulang tiap request; simpan dismissal
+        // agar item yang sedang belum dibaca ikut dianggap sudah dibaca.
+        $dynamicIds = collect(SystemNotificationService::getSystemNotifications($user)['items'] ?? [])
+            ->filter(fn ($item) => empty($item->is_read)
+                && (str_starts_with((string) ($item->id ?? ''), 'dyn_') || !empty($item->is_dynamic)))
+            ->map(fn ($item) => (string) ($item->id ?? ''))
+            ->filter()
+            ->values()
+            ->all();
+        if ($dynamicIds) {
+            SystemNotificationService::dismissDynamic($user, $dynamicIds);
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Semua notifikasi transaksi telah ditandai sudah dibaca.',
@@ -392,10 +406,16 @@ class PesertaDidikPresensiController extends Controller
         $userId = (string) (is_array($user) ? ($user['pengguna_id'] ?? ($user['id'] ?? '')) : ($user->pengguna_id ?? ($user->id ?? '')));
         $pdId = is_array($user) ? ($user['peserta_didik_id'] ?? null) : ($user->peserta_didik_id ?? null);
 
-        $notif = NotifikasiTransaksi::forUser($userId, $pdId)->where('id', $id)->first();
-        if ($notif) {
-            $notif->is_read = true;
-            $notif->save();
+        $id = (string) $id;
+        if (str_starts_with($id, 'dyn_')) {
+            // Notifikasi dinamis tidak ada di tabel; simpan status baca per pengguna.
+            SystemNotificationService::dismissDynamic($user, $id);
+        } else {
+            $notif = NotifikasiTransaksi::forUser($userId, $pdId)->where('id', $id)->first();
+            if ($notif) {
+                $notif->is_read = true;
+                $notif->save();
+            }
         }
 
         return response()->json([

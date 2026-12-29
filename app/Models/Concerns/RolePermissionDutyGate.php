@@ -178,7 +178,7 @@ trait RolePermissionDutyGate
                 foreach ([
                     'menu_kepala_tas', 'menu_persuratan', 'menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan',
                     'menu_kesiswaan', 'menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi',
-                    'menu_kepegawaian', 'menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti',
+                    'menu_kepegawaian', 'menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti', 'menu_kepegawaian_duk', 'menu_kepegawaian_dso',
                     'menu_keuangan', 'menu_sarpras', 'menu_sarpras_ruang', 'menu_inventaris', 'menu_sarpras_peminjaman',
                     'menu_target_capaian', 'menu_aktivitas_tendik', 'menu_laporan_tendik',
                     'menu_laboran', 'menu_laboran_inventaris', 'menu_laboran_jadwal', 'menu_laboran_aset', 'menu_laboran_peminjaman',
@@ -195,7 +195,7 @@ trait RolePermissionDutyGate
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'STAF_KEPEGAWAIAN') {
-                foreach (['menu_kepegawaian', 'menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti', 'menu_tendik_aktif', 'menu_guru_aktif', 'menu_guru_tidak_aktif', 'menu_tendik_tidak_aktif', 'menu_rfid'] as $k) {
+                foreach (['menu_kepegawaian', 'menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti', 'menu_kepegawaian_duk', 'menu_kepegawaian_dso', 'menu_tendik_aktif', 'menu_guru_aktif', 'menu_guru_tidak_aktif', 'menu_tendik_tidak_aktif', 'menu_rfid'] as $k) {
                     $allowedKeys[$k] = true;
                 }
             } elseif ($kode === 'STAF_KESISWAAN') {
@@ -252,7 +252,7 @@ trait RolePermissionDutyGate
         return [
             'menu_persuratan' => ['menu_surat_masuk', 'menu_surat_keluar', 'menu_pengaturan_persuratan'],
             'menu_kesiswaan' => ['menu_kesiswaan_peserta_didik', 'menu_kesiswaan_administrasi', 'menu_kesiswaan_kedisiplinan', 'menu_kesiswaan_kegiatan', 'menu_kesiswaan_prestasi'],
-            'menu_kepegawaian' => ['menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti'],
+            'menu_kepegawaian' => ['menu_kepegawaian_guru', 'menu_kepegawaian_tendik', 'menu_kepegawaian_kgb', 'menu_kepegawaian_cuti', 'menu_kepegawaian_duk', 'menu_kepegawaian_dso'],
             'menu_perpustakaan' => ['menu_perpustakaan_koleksi', 'menu_perpustakaan_sirkulasi', 'menu_perpustakaan_kunjungan'],
             'menu_sarpras' => ['menu_sarpras_ruang', 'menu_inventaris', 'menu_sarpras_peminjaman'],
             'menu_laboran' => ['menu_laboran_inventaris', 'menu_laboran_jadwal', 'menu_laboran_aset', 'menu_laboran_peminjaman'],

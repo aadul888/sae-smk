@@ -253,6 +253,88 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =========================================================================
+    // Re-stock BHP
+    // =========================================================================
+    const modalRestock = document.getElementById('modalRestockBhp');
+    const formRestock = document.getElementById('formRestockBhp');
+    const infoRestock = document.getElementById('restockInfoBhp');
+    const btnCloseRestock = document.getElementById('btnCloseModalRestockBhp');
+    const btnCancelRestock = document.getElementById('btnCancelModalRestockBhp');
+
+    function closeRestock() { if (modalRestock) modalRestock.style.display = 'none'; }
+    if (btnCloseRestock) btnCloseRestock.addEventListener('click', closeRestock);
+    if (btnCancelRestock) btnCancelRestock.addEventListener('click', closeRestock);
+    if (modalRestock) {
+        modalRestock.addEventListener('click', function (e) {
+            if (e.target === modalRestock) closeRestock();
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-restock-bhp');
+        if (!btn || !modalRestock || !formRestock) return;
+
+        const stokTotal = String(btn.dataset.stoktotal || '0');
+        const stokTersedia = String(btn.dataset.stoktersedia || '0');
+        const satuan = btn.dataset.satuan || '';
+        formRestock.action = '/dashboard/laboran/bhp/' + btn.dataset.id + '/restock';
+        formRestock.reset();
+        document.getElementById('restockTglPengadaan').value = new Date().toISOString().slice(0, 10);
+        const elSumber = document.getElementById('restockSumber');
+        if (elSumber && btn.dataset.sumber) elSumber.value = btn.dataset.sumber;
+        if (infoRestock) {
+            infoRestock.textContent = (btn.dataset.nama || '') + ' — stok total ' + stokTotal + ' ' + satuan
+                + ', tersedia ' + stokTersedia + ' ' + satuan + '.';
+        }
+        modalRestock.style.display = 'flex';
+    });
+
+    if (formRestock) {
+        formRestock.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const submitBtn = formRestock.querySelector('button[type="submit"]');
+            const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Menyimpan...';
+            }
+
+            fetch(formRestock.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin',
+                body: new FormData(formRestock)
+            })
+            .then(async function (res) {
+                const data = await res.json().catch(function () { return {}; });
+                if (!res.ok) {
+                    let msg = data && data.message ? data.message : 'Terjadi kesalahan saat re-stock.';
+                    if (data && data.errors) {
+                        const first = Object.values(data.errors)[0];
+                        if (Array.isArray(first) && first.length) msg = first[0];
+                    }
+                    throw new Error(msg);
+                }
+                return data;
+            })
+            .then(function (data) {
+                closeRestock();
+                window.SAE.alert(data.message || 'Stok berhasil ditambahkan.', 'Berhasil!', 'success')
+                    .then(function () { location.reload(); });
+            })
+            .catch(function (err) {
+                window.SAE.alert(err.message || 'Terjadi kesalahan pada sistem.', 'Gagal', 'error');
+            })
+            .finally(function () {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalHtml;
+                }
+            });
+        });
+    }
+
+    // =========================================================================
     // Modal Import Excel
     // =========================================================================
     const modalImport = document.getElementById('modalImportBhp');

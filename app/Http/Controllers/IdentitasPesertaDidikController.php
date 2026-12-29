@@ -372,9 +372,11 @@ class IdentitasPesertaDidikController extends Controller
         }
 
         $isFormLocked = !$isFormEditable;
+        $ekskulList = \App\Models\EkskulAnggota::untukSiswa((string) $pd->peserta_didik_id);
 
         return view('dashboard.identitas-peserta-didik', compact(
             'pd',
+            'ekskulList',
             'identitas',
             'studentPhoto',
             'waliKelas',

@@ -274,12 +274,10 @@ class BukuIndukJurusanService
      */
     public static function mapelPerSemesterJurusan(?string $kunci): array
     {
-        // Basis default: untuk jurusan yang sudah diketahui, pakai daftar bawaan
-        // kurikulum (bersih), BUKAN pemetaan global yang sering terisi dump Dapodik
-        // lintas-jurusan. Semester yang memang dipetakan jurusan tetap menang.
-        $base = $kunci
-            ? BukuIndukNilaiService::mapelDasarPerSemester()
-            : BukuIndukNilaiService::mapelPerSemester();
+        // Basis default: pemetaan global per semester (Maping "Default") bila ada,
+        // lalu daftar bawaan kurikulum. Pemetaan per jurusan menang per semester
+        // sehingga hasil cetak selalu sama dengan yang dipetakan admin.
+        $base = BukuIndukNilaiService::mapelPerSemester();
         $jr = $kunci ? self::jurusan($kunci) : null;
         $stored = $kunci ? (self::mapelJurusanJson()[$kunci] ?? []) : [];
         // Mapel milik jurusan lain disingkirkan agar pemetaan tidak bocor lintas-jurusan.

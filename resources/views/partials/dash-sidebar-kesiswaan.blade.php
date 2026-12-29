@@ -61,6 +61,16 @@
                                 <span class="nav-label">Kedisiplinan</span>
                             </a>
                         @endif
+                        @if ($can('menu_kesiswaan_kedisiplinan') || $can('menu_kesiswaan'))
+                            <a href="{{ route('dashboard.kesiswaan.aduan.index') }}"
+                                class="dash-nav-nested-link {{ request()->routeIs('dashboard.kesiswaan.aduan.*') ? 'active' : '' }}">
+                                <span class="nav-icon nested-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
+                                <span class="nav-label">Aduan Bullying</span>
+                                @if (($n = $notifBadge(route('dashboard.kesiswaan.aduan.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
+                            </a>
+                        @endif
                         @if ($can('menu_kesiswaan_kegiatan') || $can('menu_kesiswaan'))
                             <a href="{{ route('dashboard.kesiswaan.kegiatan.index') }}"
                                 class="dash-nav-nested-link {{ request()->routeIs('dashboard.kesiswaan.kegiatan.*') ? 'active' : '' }}">

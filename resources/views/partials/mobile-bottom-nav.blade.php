@@ -203,8 +203,12 @@
 @endphp
 
 @if (!empty($items) && $can('menu_dashboard'))
-    <nav class="mobile-bottom-nav">
-        @foreach ($items as $item)
+    @php
+        // 4 pintasan utama + ikon ke-5 untuk membuka sidebar.
+        $navShortcuts = array_slice(array_values($items), 0, 4);
+    @endphp
+    <nav class="mobile-bottom-nav" aria-label="Navigasi utama">
+        @foreach ($navShortcuts as $item)
             <a href="{{ $item['href'] }}"
                 class="mobile-nav-item {{ !empty($item['prominent']) ? 'item-prominent' : '' }} {{ !empty($item['active']) ? 'active' : '' }}">
                 <div class="{{ !empty($item['prominent']) ? 'prominent-btn' : 'mobile-nav-icon' }}">
@@ -213,5 +217,12 @@
                 <span class="mobile-nav-label">{{ $item['label'] }}</span>
             </a>
         @endforeach
+        <button type="button" class="mobile-nav-item mobile-nav-toggle" data-sidebar-toggle
+            aria-label="Buka Menu Sidebar" title="Buka Menu" aria-controls="dashSidebar" aria-expanded="false">
+            <span class="mobile-nav-icon">
+                <i class="fas fa-bars-staggered"></i>
+            </span>
+            <span class="mobile-nav-label">Menu</span>
+        </button>
     </nav>
 @endif

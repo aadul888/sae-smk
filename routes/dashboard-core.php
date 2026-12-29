@@ -483,6 +483,8 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::post('/kepegawaian/kgb', [\App\Http\Controllers\KepegawaianGtkController::class, 'storeKgb'])->name('kepegawaian.kgb.store')->middleware('permission:menu_kepegawaian,create');
     Route::post('/kepegawaian/cuti', [\App\Http\Controllers\KepegawaianGtkController::class, 'storeCuti'])->name('kepegawaian.cuti.store')->middleware('permission:menu_kepegawaian,create');
     Route::get('/kepegawaian/cuti/{id}/cetak', [\App\Http\Controllers\KepegawaianGtkController::class, 'cetakCuti'])->name('kepegawaian.cuti.cetak')->middleware('permission:menu_kepegawaian,read');
+Route::get('/kepegawaian/duk/cetak', [\App\Http\Controllers\KepegawaianGtkController::class, 'cetakDuk'])->name('kepegawaian.duk.cetak')->middleware('permission:menu_kepegawaian,read');
+Route::get('/kepegawaian/dso/cetak', [\App\Http\Controllers\KepegawaianGtkController::class, 'cetakDso'])->name('kepegawaian.dso.cetak')->middleware('permission:menu_kepegawaian,read');
 
     // Administrasi Tendik — Pencatatan Aktivitas & Pekerjaan Harian
     Route::get('/tendik/aktivitas', [\App\Http\Controllers\TendikAktivitasController::class, 'index'])->name('tendik.aktivitas.index')->middleware('permission:menu_aktivitas_tendik,read');
@@ -560,7 +562,9 @@ Route::post('/presensi/saya/absen', [\App\Http\Controllers\PresensiMandiriContro
     Route::get('/master-data/analisis-pembelajaran/rekap', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'rekap'])->name('analisis-pembelajaran.rekap')->middleware('permission:menu_analisis_pembelajaran,read');
     Route::post('/master-data/analisis-pembelajaran/batas', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'batasSimpan'])->name('analisis-pembelajaran.batas-simpan')->middleware('permission:menu_analisis_pembelajaran,create');
     Route::post('/master-data/analisis-pembelajaran/grid', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'gridSimpan'])->name('analisis-pembelajaran.grid-simpan')->middleware('permission:menu_analisis_pembelajaran,update');
-    Route::post('/master-data/analisis-pembelajaran/struktur', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'strukturSimpan'])->name('analisis-pembelajaran.struktur-simpan')->middleware('permission:menu_analisis_pembelajaran,update');
+Route::post('/master-data/analisis-pembelajaran/grid-mapel', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'gridMapelSimpan'])->name('analisis-pembelajaran.grid-mapel-simpan')->middleware('permission:menu_analisis_pembelajaran,update');
+Route::post('/master-data/analisis-pembelajaran/grid-mapel-tambah', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'gridMapelTambah'])->name('analisis-pembelajaran.grid-mapel-tambah')->middleware('permission:menu_analisis_pembelajaran,update');
+Route::post('/master-data/analisis-pembelajaran/grid-mapel-hapus', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'gridMapelHapus'])->name('analisis-pembelajaran.grid-mapel-hapus')->middleware('permission:menu_analisis_pembelajaran,update');
     Route::post('/master-data/analisis-pembelajaran/referensi/kelompok', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'kelompokSimpan'])->name('analisis-pembelajaran.kelompok-simpan')->middleware('permission:menu_analisis_pembelajaran,create');
     Route::delete('/master-data/analisis-pembelajaran/referensi/kelompok/{id}', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'kelompokHapus'])->name('analisis-pembelajaran.kelompok-hapus')->middleware('permission:menu_analisis_pembelajaran,delete');
     Route::post('/master-data/analisis-pembelajaran/referensi/mapel', [\App\Http\Controllers\AnalisisPembelajaranController::class, 'mapelSimpan'])->name('analisis-pembelajaran.mapel-simpan')->middleware('permission:menu_analisis_pembelajaran,create');

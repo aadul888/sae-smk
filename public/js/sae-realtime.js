@@ -8,7 +8,9 @@
     window.__saeRealtimeInitialized = true;
 
     let eventSource = null;
-    let lastEventId = null;
+    // Mulai dari waktu halaman dibuka agar event lama (mis. presensi baru saja)
+    // tidak diputar ulang sebagai notifikasi tiap reload / pindah halaman.
+    let lastEventId = String(Date.now()) + '-000000';
     let pollTimer = null;
     let isConnected = false;
     let errorCount = 0;

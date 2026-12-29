@@ -2,9 +2,9 @@
     <h1 class="sae-sr-only">@yield('dash_title', 'Dashboard')</h1>
 
     <div class="dash-header-left">
-        <button type="button" class="dash-toggle-btn" id="dashToggleBtn" aria-label="Toggle Sidebar" title="Kecilkan/Perbesar Sidebar">
-            <i class="fas fa-bars-staggered"></i>
-        </button>
+        @if ($showDashBrand ?? false)
+            @include('partials.dash-brand')
+        @endif
     </div>
 
     <div class="dash-header-right">

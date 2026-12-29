@@ -13,17 +13,14 @@ use Illuminate\Support\Facades\DB;
 /**
  * Analisis pembagian jam mengajar (rencana manual, lepas dari Dapodik).
  *
- * Mapel & kelompok diisi manual di tab Referensi, jam per kelas di Struktur
- * Kurikulum, lalu pembagian jam per rombel di Input Analisis. Hasilnya disimpan
+ * Mapel & kelompok diisi manual di tab Referensi, lalu pembagian jam per
+ * rombel di Input Analisis memakai mapel dari Referensi. Hasilnya disimpan
  * di `pembelajaran_analisis` (dipakai jadwal lewat `sumber=analisis`) dan tidak
  * pernah menulis ke tabel Dapodik.
  */
 class AnalisisPembelajaranController extends Controller
 {
     private const PERMISSION = 'menu_analisis_pembelajaran';
-
-    /** Kolom jam struktur kurikulum: kelas × semester. */
-    private const JAM_FIELDS = ['jam_x1', 'jam_x2', 'jam_xi1', 'jam_xi2', 'jam_xii1', 'jam_xii2'];
 
     /** Kata umum yang diabaikan saat mencocokkan mapel dengan bidang studi guru. */
     private const LINIER_STOPWORDS = [
@@ -45,10 +42,7 @@ class AnalisisPembelajaranController extends Controller
         }
 
         $tab = (string) $request->get('tab', 'dashboard');
-        if ($tab === 'batas') {
-            $tab = 'struktur';
-        }
-        if (!in_array($tab, ['dashboard', 'input', 'struktur', 'referensi'], true)) {
+        if (!in_array($tab, ['dashboard', 'input', 'referensi'], true)) {
             $tab = 'dashboard';
         }
 
@@ -63,45 +57,20 @@ class AnalisisPembelajaranController extends Controller
                 'jurusan_id_str',
             ]);
 
-        // Daftar jurusan disamakan dengan menu Kompetensi Keahlian:
-        // digabung per PROGRAM keahlian (kelas X + XI/XII satu jurusan nyata).
-        $jurusanList = collect(ProgramKeahlian::mergeRows(
-            $rombelList
-                ->filter(fn($r) => filled($r->jurusan_id))
-                ->map(fn($r) => ['kode' => $r->jurusan_id, 'nama' => $r->jurusan_id_str ?: $r->jurusan_id])
-                ->values()
-        ))->map(fn($r) => [
-            'id'   => $r['nama'],
-            'nama' => $r['nama'],
-        ])->sortBy('nama')->values();
-
-        $jurusan = '';
-        if ($tab === 'struktur') {
-            $diminta = trim((string) $request->get('jurusan', ''));
-            $jurusan = $jurusanList->firstWhere('id', $diminta)['id'] ?? '';
-            if ($jurusan === '' && $jurusanList->isNotEmpty()) {
-                $jurusan = $jurusanList->first()['id'];
-            }
-        }
-
         $data = [
-            'tab'         => $tab,
-            'rombelList'  => $rombelList,
-            'jurusan'     => $jurusan,
-            'jurusanList' => $jurusanList,
-            'canCreate'   => RolePermission::canAccess($user, self::PERMISSION, 'create'),
-            'canUpdate'   => RolePermission::canAccess($user, self::PERMISSION, 'update'),
-            'canDelete'   => RolePermission::canAccess($user, self::PERMISSION, 'delete'),
+            'tab'        => $tab,
+            'rombelList' => $rombelList,
+            'canCreate'  => RolePermission::canAccess($user, self::PERMISSION, 'create'),
+            'canUpdate'  => RolePermission::canAccess($user, self::PERMISSION, 'update'),
+            'canDelete'  => RolePermission::canAccess($user, self::PERMISSION, 'delete'),
         ];
 
         if ($tab === 'dashboard') {
             $data += $this->dashboardPayload($rombelList);
         } elseif ($tab === 'input') {
             $data += $this->gridPayload($rombelList);
-        } elseif ($tab === 'referensi') {
-            $data += $this->referensiPayload();
         } else {
-            $data += $this->strukturPayload($jurusan);
+            $data += $this->referensiPayload();
         }
 
         return view('dashboard.analisis-pembelajaran', $data);
@@ -116,21 +85,23 @@ class AnalisisPembelajaranController extends Controller
             return $this->denied();
         }
 
-        $mapel = DB::table('referensi_mapel')
-            ->orderBy('urutan')
-            ->orderBy('nama')
-            ->get(['id', 'mata_pelajaran_id', 'nama'])
+        $mapel = $this->mapelOpsi()
             ->map(fn($r) => [
                 'mata_pelajaran_id'    => $r->mata_pelajaran_id ?: 'REF-' . $r->id,
                 'nama_mata_pelajaran'  => $r->nama,
             ])
             ->values();
 
-        $guru = DB::table('gtk')
-            ->whereNotNull('nama')
-            ->orderBy('nama')
-            ->limit(2000)
-            ->get(['ptk_id', 'nama', 'nip', 'nuptk', 'jenis_kelamin']);
+        $gelarMap = $this->gelarMap();
+        $guru = $this->guruUrutDuk()
+            ->map(fn($g) => [
+                'ptk_id'        => $g->ptk_id,
+                'nama'          => $this->namaBergelar($g->nama, $g->ptk_id, $gelarMap),
+                'nip'           => $g->nip ?? null,
+                'nuptk'         => $g->nuptk ?? null,
+                'jenis_kelamin' => $g->jenis_kelamin ?? null,
+            ])
+            ->values();
 
         return response()->json(['mapel' => $mapel, 'guru' => $guru]);
     }
@@ -174,7 +145,7 @@ class AnalisisPembelajaranController extends Controller
 
         $validated = $request->validate([
             'tingkat_pendidikan_id' => 'required|in:10,11,12',
-            'jurusan_id'            => 'nullable|string|max:50',
+            'jurusan_id'            => 'nullable|string|max:150',
             'mata_pelajaran_id'     => 'required|string|max:50',
             'nama_mata_pelajaran'   => 'nullable|string|max:200',
             'jam_maksimal'          => 'required|integer|min:0|max:60',
@@ -236,18 +207,20 @@ class AnalisisPembelajaranController extends Controller
 
         $validated = $request->validate([
             'rombongan_belajar_id' => 'required|string|max:50',
-            'mata_pelajaran_id'    => 'required|string|max:50',
-            'nama_mata_pelajaran'  => 'required|string|max:200',
+            'mata_pelajaran_id'    => 'nullable|string|max:50',
+            'nama_mata_pelajaran'  => 'nullable|string|max:200',
             'ptk_id'               => 'nullable|string|max:50',
             'jam'                  => 'required|integer|min:0|max:40',
         ]);
 
         $ptkId = $validated['ptk_id'] ?? null;
+        $mapelId = filled($validated['mata_pelajaran_id'] ?? null) ? $validated['mata_pelajaran_id'] : null;
+        $namaMapel = (string) ($validated['nama_mata_pelajaran'] ?? '');
         $jam = (int) $validated['jam'];
 
         $query = DB::table('pembelajaran_analisis')
-            ->where('rombongan_belajar_id', $validated['rombongan_belajar_id'])
-            ->where('mata_pelajaran_id', $validated['mata_pelajaran_id']);
+            ->where('rombongan_belajar_id', $validated['rombongan_belajar_id']);
+        $mapelId !== null ? $query->where('mata_pelajaran_id', $mapelId) : $query->whereNull('mata_pelajaran_id');
         $ptkId ? $query->where('ptk_id', $ptkId) : $query->whereNull('ptk_id');
         $row = $query->first();
 
@@ -257,15 +230,15 @@ class AnalisisPembelajaranController extends Controller
             }
         } elseif ($row) {
             DB::table('pembelajaran_analisis')->where('id', $row->id)->update([
-                'nama_mata_pelajaran'    => $validated['nama_mata_pelajaran'],
+                'nama_mata_pelajaran'    => $namaMapel,
                 'jam_mengajar_per_minggu' => $jam,
                 'updated_at'              => now(),
             ]);
         } else {
             DB::table('pembelajaran_analisis')->insert([
                 'rombongan_belajar_id'    => $validated['rombongan_belajar_id'],
-                'mata_pelajaran_id'       => $validated['mata_pelajaran_id'],
-                'nama_mata_pelajaran'     => $validated['nama_mata_pelajaran'],
+                'mata_pelajaran_id'       => $mapelId,
+                'nama_mata_pelajaran'     => $namaMapel,
                 'ptk_id'                  => $ptkId,
                 'jam_mengajar_per_minggu'  => $jam,
                 'created_at'              => now(),
@@ -273,91 +246,238 @@ class AnalisisPembelajaranController extends Controller
             ]);
         }
 
+        // Baris jam nyata sudah tersimpan: rencana mapel guru yang belum punya jam
+        // untuk kombinasi ini tidak perlu ditampilkan lagi.
+        if ($ptkId && $jam > 0 && \Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru')) {
+            $plan = DB::table('analisis_mapel_guru')->where('ptk_id', $ptkId);
+            $mapelId !== null ? $plan->where('mata_pelajaran_id', $mapelId) : $plan->whereNull('mata_pelajaran_id');
+            $plan->delete();
+        }
+
         $rombel = DB::table('rombongan_belajar')
             ->where('rombongan_belajar_id', $validated['rombongan_belajar_id'])
-            ->first(['tingkat_pendidikan_id', 'jurusan_id']);
+            ->first(['nama', 'tingkat_pendidikan_id', 'jurusan_id', 'jurusan_id_str']);
 
-        $total = (int) DB::table('pembelajaran_analisis')
-            ->where('rombongan_belajar_id', $validated['rombongan_belajar_id'])
-            ->where('mata_pelajaran_id', $validated['mata_pelajaran_id'])
-            ->sum('jam_mengajar_per_minggu');
+        $totalQuery = DB::table('pembelajaran_analisis')
+            ->where('rombongan_belajar_id', $validated['rombongan_belajar_id']);
+        $mapelId !== null ? $totalQuery->where('mata_pelajaran_id', $mapelId) : $totalQuery->whereNull('mata_pelajaran_id');
+        $total = (int) $totalQuery->sum('jam_mengajar_per_minggu');
 
-        $max = $rombel
-            ? ($this->batasLookup())($rombel->tingkat_pendidikan_id, $rombel->jurusan_id, $validated['mata_pelajaran_id'])
+        $max = $rombel && $mapelId !== null
+            ? ($this->batasLookup())(
+                $rombel->tingkat_pendidikan_id,
+                $rombel->jurusan_id,
+                $mapelId,
+                $rombel->jurusan_id_str
+            )
             : 0;
+        $over = $max > 0 && $total > $max;
+
+        $message = $over
+            ? sprintf(
+                'Total %d JP untuk %s di %s melebihi batas maksimal (%d JP).',
+                $total,
+                $namaMapel ?: ($mapelId ?? 'mapel'),
+                $rombel->nama ?? 'rombel',
+                $max
+            )
+            : null;
 
         return response()->json([
-            'status' => 'success',
-            'jam'    => $jam,
-            'total'  => $total,
-            'max'    => $max,
-            'over'   => $max > 0 && $total > $max,
+            'status'  => 'success',
+            'jam'     => $jam,
+            'total'   => $total,
+            'max'     => $max,
+            'over'    => $over,
+            'message' => $message,
         ]);
     }
 
     /**
-     * Simpan satu sel jam struktur kurikulum (mapel × kelas × semester).
+     * Ganti/kosongkan mapel untuk baris guru pada Input Analisis.
+     * Mapel_id null/'' berarti baris dibiarkan tanpa mapel (diisi manual nanti).
      */
-    public function strukturSimpan(Request $request): JsonResponse
+    public function gridMapelSimpan(Request $request): JsonResponse
     {
-        if (!$this->allow($request, 'update')) {
+        if (!$this->allow($request, 'update') && !$this->allow($request, 'create')) {
             return $this->denied();
         }
 
         $validated = $request->validate([
-            'mapel_id'   => 'required|integer',
-            'field'      => 'required|in:' . implode(',', self::JAM_FIELDS),
-            'jam'        => 'required|integer|min:0|max:60',
-            'jurusan_id' => 'nullable|string|max:50',
+            'ptk_id'              => 'required|string|max:50',
+            'mapel_lama'          => 'nullable|string|max:50',
+            'mapel_baru'          => 'nullable|string|max:50',
+            'nama_mata_pelajaran' => 'nullable|string|max:200',
+            'plan_id'             => 'nullable|integer',
         ]);
 
-        $mapelId = (int) $validated['mapel_id'];
-        $jam = (int) $validated['jam'];
-        $jurusanId = trim((string) ($validated['jurusan_id'] ?? ''));
-        $field = $validated['field'];
+        $ptkId = $validated['ptk_id'];
+        $lama = filled($validated['mapel_lama'] ?? null) ? $validated['mapel_lama'] : null;
+        $baru = filled($validated['mapel_baru'] ?? null) ? $validated['mapel_baru'] : null;
+        $nama = (string) ($validated['nama_mata_pelajaran'] ?? '');
+        $planId = $validated['plan_id'] ?? null;
+        $hasPlanTable = \Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru');
 
-        $saved = false;
-
-        if ($jurusanId !== '') {
-            $row = DB::table('referensi_mapel_jurusan')
-                ->where('mapel_id', $mapelId)
-                ->where('jurusan_id', $jurusanId)
-                ->first();
-
-            if ($row) {
-                DB::table('referensi_mapel_jurusan')->where('id', $row->id)->update([
-                    $field      => $jam,
-                    'updated_at' => now(),
-                ]);
-                $saved = true;
+        // Baris rencana mapel (belum punya jam/rombel).
+        if ($planId && $hasPlanTable) {
+            $plan = DB::table('analisis_mapel_guru')->where('id', $planId)->where('ptk_id', $ptkId);
+            if ($baru === null) {
+                $plan->delete();
+                $planId = null;
             } else {
-                // Baris pertama jurusan: salin jam global dulu agar semester lain tidak nol.
-                $global = DB::table('referensi_mapel')->where('id', $mapelId)->first();
-                if ($global) {
-                    $attrs = ['mapel_id' => $mapelId, 'jurusan_id' => $jurusanId];
-                    foreach (self::JAM_FIELDS as $f) {
-                        $attrs[$f] = (int) $global->$f;
-                    }
-                    $attrs[$field] = $jam;
-
-                    DB::table('referensi_mapel_jurusan')->insert($attrs + [
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                    $saved = true;
-                }
+                $plan->update([
+                    'mata_pelajaran_id'   => $baru,
+                    'nama_mata_pelajaran' => $nama,
+                    'updated_at'          => now(),
+                ]);
             }
+
+            return response()->json([
+                'status'              => 'success',
+                'mata_pelajaran_id'   => $baru,
+                'nama_mata_pelajaran' => $nama,
+                'plan_id'             => $planId,
+            ]);
+        }
+
+        $query = DB::table('pembelajaran_analisis')->where('ptk_id', $ptkId);
+        $lama !== null ? $query->where('mata_pelajaran_id', $lama) : $query->whereNull('mata_pelajaran_id');
+        $adaReal = (clone $query)->exists();
+
+        if ($adaReal && $baru !== null && $baru !== $lama) {
+            $bentrok = DB::table('pembelajaran_analisis as a')
+                ->where('a.ptk_id', $ptkId)
+                ->where('a.mata_pelajaran_id', $baru)
+                ->whereExists(function ($q) use ($ptkId, $lama) {
+                    $q->select(DB::raw(1))
+                        ->from('pembelajaran_analisis as b')
+                        ->whereColumn('b.rombongan_belajar_id', 'a.rombongan_belajar_id')
+                        ->where('b.ptk_id', $ptkId);
+                    $lama !== null
+                        ? $q->where('b.mata_pelajaran_id', $lama)
+                        : $q->whereNull('b.mata_pelajaran_id');
+                })
+                ->exists();
+
+            if ($bentrok) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Guru ini sudah punya baris dengan mata pelajaran tersebut di rombel yang sama.',
+                ], 422);
+            }
+        }
+
+        if ($adaReal) {
+            $query->update([
+                'mata_pelajaran_id'   => $baru,
+                'nama_mata_pelajaran' => $nama,
+                'updated_at'          => now(),
+            ]);
         } else {
-            $saved = DB::table('referensi_mapel')
-                ->where('id', $mapelId)
-                ->update([$field => $jam, 'updated_at' => now()]) > 0;
+            // Guru belum punya baris jam: simpan sebagai rencana mapel.
+            $adaPlanLama = false;
+            $planLama = null;
+            if ($hasPlanTable && $lama !== null) {
+                $planLama = DB::table('analisis_mapel_guru')
+                    ->where('ptk_id', $ptkId)
+                    ->where('mata_pelajaran_id', $lama)
+                    ->first();
+                $adaPlanLama = (bool) $planLama;
+            }
+
+            if ($adaPlanLama) {
+                if ($baru === null) {
+                    DB::table('analisis_mapel_guru')->where('id', $planLama->id)->delete();
+                    $planId = null;
+                } else {
+                    DB::table('analisis_mapel_guru')->where('id', $planLama->id)->update([
+                        'mata_pelajaran_id'   => $baru,
+                        'nama_mata_pelajaran' => $nama,
+                        'updated_at'          => now(),
+                    ]);
+                    $planId = $planLama->id;
+                }
+            } elseif ($hasPlanTable && $baru !== null) {
+                $planId = DB::table('analisis_mapel_guru')->insertGetId([
+                    'ptk_id'              => $ptkId,
+                    'mata_pelajaran_id'   => $baru,
+                    'nama_mata_pelajaran' => $nama,
+                    'created_at'          => now(),
+                    'updated_at'          => now(),
+                ]);
+            }
         }
 
         return response()->json([
-            'status'  => 'success',
-            'message' => $saved ? 'Jam struktur kurikulum disimpan.' : 'Tidak ada perubahan.',
-            'saved'   => $saved,
+            'status'              => 'success',
+            'mata_pelajaran_id'   => $baru,
+            'nama_mata_pelajaran' => $nama,
+            'plan_id'             => $planId,
         ]);
+    }
+
+    /**
+     * Tambah baris mapel kosong untuk seorang guru (bisa >1 mapel per guru).
+     */
+    public function gridMapelTambah(Request $request): JsonResponse
+    {
+        if (!$this->allow($request, 'update') && !$this->allow($request, 'create')) {
+            return $this->denied();
+        }
+
+        $validated = $request->validate(['ptk_id' => 'required|string|max:50']);
+        if (!\Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru')) {
+            return response()->json(['status' => 'error', 'message' => 'Tabel rencana mapel belum tersedia.'], 500);
+        }
+
+        $id = DB::table('analisis_mapel_guru')->insertGetId([
+            'ptk_id'              => $validated['ptk_id'],
+            'mata_pelajaran_id'   => null,
+            'nama_mata_pelajaran' => '',
+            'created_at'          => now(),
+            'updated_at'          => now(),
+        ]);
+
+        return response()->json(['status' => 'success', 'plan_id' => $id]);
+    }
+
+    /**
+     * Hapus satu baris mapel guru beserta jam & jadwal analisisnya.
+     */
+    public function gridMapelHapus(Request $request): JsonResponse
+    {
+        if (!$this->allow($request, 'update') && !$this->allow($request, 'delete') && !$this->allow($request, 'create')) {
+            return $this->denied();
+        }
+
+        $validated = $request->validate([
+            'ptk_id'   => 'required|string|max:50',
+            'mapel_id' => 'nullable|string|max:50',
+            'plan_id'  => 'nullable|integer',
+        ]);
+
+        $ptkId = $validated['ptk_id'];
+        $mapel = filled($validated['mapel_id'] ?? null) ? $validated['mapel_id'] : null;
+        $planId = $validated['plan_id'] ?? null;
+
+        if ($planId && \Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru')) {
+            DB::table('analisis_mapel_guru')->where('id', $planId)->where('ptk_id', $ptkId)->delete();
+        } else {
+            $q = DB::table('pembelajaran_analisis')->where('ptk_id', $ptkId);
+            $mapel !== null ? $q->where('mata_pelajaran_id', $mapel) : $q->whereNull('mata_pelajaran_id');
+            $ids = (clone $q)->pluck('id')->all();
+            if ($ids) {
+                DB::table('pembelajaran_analisis')->whereIn('id', $ids)->delete();
+                DB::table('jadwal_kbm')->whereIn('pembelajaran_id', array_map(fn($id) => 'ANL-' . $id, $ids))->delete();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru')) {
+                $p = DB::table('analisis_mapel_guru')->where('ptk_id', $ptkId);
+                $mapel !== null ? $p->where('mata_pelajaran_id', $mapel) : $p->whereNull('mata_pelajaran_id');
+                $p->delete();
+            }
+        }
+
+        return response()->json(['status' => 'success']);
     }
 
     public function kelompokSimpan(Request $request): JsonResponse
@@ -420,6 +540,7 @@ class AnalisisPembelajaranController extends Controller
             'id'          => 'nullable|integer',
             'kelompok_id' => 'required|integer|exists:referensi_kelompok_mapel,id',
             'nama'        => 'required|string|max:200',
+            'nama_lokal'  => 'nullable|string|max:200',
             'urutan'      => 'nullable|integer|min:1|max:999',
         ]);
 
@@ -430,9 +551,11 @@ class AnalisisPembelajaranController extends Controller
             ? DB::table('referensi_mapel')->where('id', (int) $id)->value('mata_pelajaran_id')
             : null;
 
+        $namaLokal = trim((string) ($validated['nama_lokal'] ?? ''));
         $attrs = [
             'kelompok_id'       => (int) $validated['kelompok_id'],
             'nama'              => $validated['nama'],
+            'nama_lokal'        => $namaLokal === '' ? null : $namaLokal,
             'mata_pelajaran_id' => $kodeLama ?: SingkatanMapel::unik($validated['nama'], $id ? (int) $id : null),
         ];
 
@@ -484,6 +607,7 @@ class AnalisisPembelajaranController extends Controller
                 'g.jabatan_ptk_id_str',
                 'r.tingkat_pendidikan_id',
                 'r.jurusan_id',
+                'r.jurusan_id_str',
                 'r.nama as nama_rombel'
             )
             ->get();
@@ -495,7 +619,7 @@ class AnalisisPembelajaranController extends Controller
         foreach ($rows->groupBy(fn($r) => $r->rombongan_belajar_id . '|' . $r->mata_pelajaran_id) as $items) {
             $first = $items->first();
             $total = (int) $items->sum('jam_mengajar_per_minggu');
-            $max = $batas($first->tingkat_pendidikan_id, $first->jurusan_id, $first->mata_pelajaran_id);
+            $max = $batas($first->tingkat_pendidikan_id, $first->jurusan_id, $first->mata_pelajaran_id, $first->jurusan_id_str ?? null);
             if ($max > 0 && $total > $max) {
                 $pelanggaran[] = [
                     'tingkat'             => $first->tingkat_pendidikan_id,
@@ -556,7 +680,61 @@ class AnalisisPembelajaranController extends Controller
             'rombel_total'       => $rombelList->count(),
         ];
 
-        return compact('stats', 'guruRows', 'pelanggaran', 'tidakLinier');
+        // Data grafik Ringkasan Analisis (semua dari Input Analisis).
+        $tingkatLabel = fn($t) => match ((string) $t) {
+            '10' => 'Kelas X',
+            '11' => 'Kelas XI',
+            '12' => 'Kelas XII',
+            default => 'Kelas ' . ($t ?: '-'),
+        };
+        $tingkatRows = $rows
+            ->groupBy(fn($r) => (string) ($r->tingkat_pendidikan_id ?? ''))
+            ->map(fn($items, $t) => ['label' => $tingkatLabel($t), 'jp' => (int) $items->sum('jam_mengajar_per_minggu')])
+            ->sortKeys()
+            ->values();
+
+        $mapelRows = $rows
+            ->groupBy(fn($r) => ($r->nama_mata_pelajaran ?: $r->mata_pelajaran_id ?: 'Tanpa mapel'))
+            ->map(fn($items, $nama) => ['nama' => (string) $nama, 'jp' => (int) $items->sum('jam_mengajar_per_minggu')])
+            ->sortByDesc('jp')
+            ->take(10)
+            ->values();
+
+        $guruTop = collect($guruRows)->take(12)->values();
+
+        $chartData = [
+            'total' => (int) $rows->sum('jam_mengajar_per_minggu'),
+            'guru' => [
+                'labels' => $guruTop->pluck('nama_guru')->all(),
+                'data'   => $guruTop->pluck('total_jp')->map(fn($v) => (int) $v)->all(),
+                'status' => $guruTop->pluck('status')->all(),
+            ],
+            'statusGuru' => [
+                'labels' => ['Kelebihan (>40 JP)', 'Ideal (24–40 JP)', 'Kekurangan (<24 JP)'],
+                'data'   => [
+                    (int) $stats['guru_lebih'],
+                    max(0, count($guruRows) - (int) $stats['guru_lebih'] - (int) $stats['guru_kurang']),
+                    (int) $stats['guru_kurang'],
+                ],
+            ],
+            'linier' => [
+                'labels' => ['Linier', 'Tidak Linier'],
+                'data'   => [
+                    max(0, count($guruRows) - (int) $stats['guru_tidak_linier']),
+                    (int) $stats['guru_tidak_linier'],
+                ],
+            ],
+            'tingkat' => [
+                'labels' => $tingkatRows->pluck('label')->all(),
+                'data'   => $tingkatRows->pluck('jp')->map(fn($v) => (int) $v)->all(),
+            ],
+            'mapel' => [
+                'labels' => $mapelRows->pluck('nama')->all(),
+                'data'   => $mapelRows->pluck('jp')->map(fn($v) => (int) $v)->all(),
+            ],
+        ];
+
+        return compact('stats', 'guruRows', 'pelanggaran', 'tidakLinier', 'chartData');
     }
 
     /**
@@ -580,8 +758,10 @@ class AnalisisPembelajaranController extends Controller
                 'a.rombongan_belajar_id',
                 'a.jam_mengajar_per_minggu',
                 'g.nama as nama_guru',
+                'r.nama as nama_rombel',
                 'r.tingkat_pendidikan_id',
-                'r.jurusan_id'
+                'r.jurusan_id',
+                'r.jurusan_id_str'
             )
             ->get();
 
@@ -590,33 +770,120 @@ class AnalisisPembelajaranController extends Controller
             ->groupBy(fn($r) => $r->rombongan_belajar_id . '|' . $r->mata_pelajaran_id)
             ->map(fn($items) => (int) $items->sum('jam_mengajar_per_minggu'));
 
-        $gridRows = $rows->groupBy(fn($r) => ($r->ptk_id ?: '-') . '|' . $r->mata_pelajaran_id)
-            ->map(function ($items) use ($batas, $rombelMapelTotal) {
+        // Guru tampil otomatis sesuai urutan DUK (hanya Kepala Sekolah & Guru);
+        // bila belum punya baris analisis, tampilkan baris kosong yang bisa diisi.
+        $dukList = $this->guruUrutDuk();
+        $dukIds = $dukList->pluck('ptk_id')->flip();
+        $dukById = $dukList->keyBy('ptk_id');
+        $gelarMap = $this->gelarMap();
+
+        $existingRows = $rows->groupBy(fn($r) => ($r->ptk_id ?: '-') . '|' . ($r->mata_pelajaran_id ?? ''))
+            ->map(function ($items) use ($batas, $rombelMapelTotal, $dukById, $gelarMap) {
                 $first = $items->first();
                 $cells = [];
                 $over = [];
 
                 foreach ($items as $item) {
                     $cells[$item->rombongan_belajar_id] = (int) $item->jam_mengajar_per_minggu;
-                    $max = $batas($item->tingkat_pendidikan_id ?? null, $item->jurusan_id, $item->mata_pelajaran_id);
-                    $total = $rombelMapelTotal[$item->rombongan_belajar_id . '|' . $item->mata_pelajaran_id] ?? 0;
+                    $max = $item->mata_pelajaran_id
+                        ? $batas($item->tingkat_pendidikan_id ?? null, $item->jurusan_id, $item->mata_pelajaran_id, $item->jurusan_id_str ?? null)
+                        : 0;
+                    $total = $rombelMapelTotal[$item->rombongan_belajar_id . '|' . ($item->mata_pelajaran_id ?? '')] ?? 0;
                     if ($max > 0 && $total > $max) {
                         $over[$item->rombongan_belajar_id] = $max;
                     }
                 }
 
+                $duk = $first->ptk_id ? ($dukById[$first->ptk_id] ?? null) : null;
+                $nama = $first->nama_guru ?: ($duk->nama ?? 'Belum Ditugaskan');
+
                 return [
                     'ptk_id'              => $first->ptk_id,
-                    'nama_guru'           => $first->nama_guru ?: 'Belum Ditugaskan',
+                    'nama_guru'           => $this->namaBergelar($nama, $first->ptk_id, $gelarMap),
+                    'nip'                 => $duk->nip ?? '',
                     'mata_pelajaran_id'   => $first->mata_pelajaran_id,
                     'nama_mata_pelajaran' => $first->nama_mata_pelajaran,
                     'cells'               => $cells,
                     'over'                => $over,
                     'total'               => array_sum($cells),
                 ];
-            })
-            ->sortBy(fn($r) => ($r['nama_guru'] ?: '') . '|' . $r['nama_mata_pelajaran'])
-            ->values();
+            });
+
+        $plannedByPtk = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('analisis_mapel_guru')) {
+            $plannedByPtk = DB::table('analisis_mapel_guru')->orderBy('id')->get()->groupBy('ptk_id');
+        }
+
+        $gridRows = collect();
+        $noUrut = 0;
+        foreach ($dukList as $guru) {
+            $noUrut++;
+            $namaGuru = $this->namaBergelar($guru->nama, $guru->ptk_id, $gelarMap);
+            $guruRows = $existingRows
+                ->filter(fn($r) => $r['ptk_id'] === $guru->ptk_id)
+                ->values();
+
+            foreach ($plannedByPtk[$guru->ptk_id] ?? collect() as $plan) {
+                $duplikat = $plan->mata_pelajaran_id !== null && $guruRows->contains(
+                    fn($r) => ($r['mata_pelajaran_id'] ?? null) === $plan->mata_pelajaran_id
+                );
+                if ($duplikat) {
+                    continue;
+                }
+                $guruRows->push([
+                    'ptk_id'              => $guru->ptk_id,
+                    'nama_guru'           => $namaGuru,
+                    'nip'                 => $guru->nip ?? '',
+                    'plan_id'             => $plan->id,
+                    'mata_pelajaran_id'   => $plan->mata_pelajaran_id,
+                    'nama_mata_pelajaran' => $plan->nama_mata_pelajaran,
+                    'cells'               => [],
+                    'over'                => [],
+                    'total'               => 0,
+                ]);
+            }
+
+            if ($guruRows->isEmpty()) {
+                $guruRows = collect([[
+                    'ptk_id'              => $guru->ptk_id,
+                    'nama_guru'           => $namaGuru,
+                    'nip'                 => $guru->nip ?? '',
+                    'plan_id'             => null,
+                    'mata_pelajaran_id'   => null,
+                    'nama_mata_pelajaran' => '',
+                    'cells'               => [],
+                    'over'                => [],
+                    'total'               => 0,
+                ]]);
+            }
+
+            $guruRows = $guruRows
+                ->sortBy(fn($r) => in_array($r['mata_pelajaran_id'] ?? '', [null, ''], true) ? '~' : $r['mata_pelajaran_id'])
+                ->values();
+
+            $jumlahMapel = $guruRows->count();
+            foreach ($guruRows as $idx => $row) {
+                $row['no'] = $noUrut;
+                $row['kode_mapel'] = $jumlahMapel > 1
+                    ? $noUrut . $this->suffixMapel($idx)
+                    : (string) $noUrut;
+                $row['is_first'] = $idx === 0;
+                $row['rowspan'] = $jumlahMapel;
+                $gridRows->push($row);
+            }
+        }
+        $existingRows
+            ->reject(fn($r) => $r['ptk_id'] && $dukIds->has($r['ptk_id']))
+            ->sortBy(fn($r) => ($r['nama_guru'] ?: '') . '|' . ($r['nama_mata_pelajaran'] ?? ''))
+            ->each(function ($r) use ($gridRows) {
+                $r['no'] = '-';
+                $r['kode_mapel'] = '-';
+                $r['is_first'] = true;
+                $r['rowspan'] = 1;
+                $gridRows->push($r);
+            });
+
+        $mapelOptions = $this->mapelOpsi();
 
         $columnTotals = [];
         $grandTotal = 0;
@@ -635,111 +902,100 @@ class AnalisisPembelajaranController extends Controller
             ])
             ->values();
 
+        // Validasi: total jam per rombel+mapel terhadap batas maksimal (bila diatur).
+        $pelanggaranGrid = [];
+        foreach ($rows->groupBy(fn($r) => $r->rombongan_belajar_id . '|' . ($r->mata_pelajaran_id ?? '')) as $items) {
+            $first = $items->first();
+            $max = $first->mata_pelajaran_id
+                ? $batas($first->tingkat_pendidikan_id ?? null, $first->jurusan_id, $first->mata_pelajaran_id, $first->jurusan_id_str ?? null)
+                : 0;
+            $total = (int) $items->sum('jam_mengajar_per_minggu');
+            if ($max > 0 && $total > $max) {
+                $pelanggaranGrid[] = [
+                    'nama_rombel'         => $first->nama_rombel ?: '-',
+                    'nama_mata_pelajaran' => $first->nama_mata_pelajaran ?: ($first->mata_pelajaran_id ?: '-'),
+                    'jam'                 => $total,
+                    'max'                 => $max,
+                    'selisih'             => $total - $max,
+                ];
+            }
+        }
+        usort($pelanggaranGrid, fn($a, $b) => $b['selisih'] <=> $a['selisih']);
+
         return compact(
             'columns',
             'columnGroups',
             'columnTotals',
             'grandTotal',
-            'gridRows'
+            'gridRows',
+            'mapelOptions',
+            'pelanggaranGrid'
         );
     }
+
     /**
-     * Data tab 3: struktur kurikulum (kelompok → mapel, kolom kelas × semester).
+     * Seluruh guru diurutkan sesuai DUK (Daftar Urut Kepangkatan)
+     * memakai logika yang sama dengan menu Kepegawaian → Tab DUK.
      */
-    private function strukturPayload(?string $jurusanId = ''): array
+    private function guruUrutDuk()
     {
-        $fields = self::JAM_FIELDS;
-        $kelompok = DB::table('referensi_kelompok_mapel')->orderBy('urutan')->orderBy('kode')->get();
-        $mapel = DB::table('referensi_mapel')->orderBy('urutan')->orderBy('nama')->get();
+        $ptkPendidik = DB::table('gtk')
+            ->whereIn('jenis_ptk_id_str', ['Guru', 'Kepala Sekolah'])
+            ->pluck('ptk_id')
+            ->flip();
 
-        // Jam per jurusan (bila ada) menimpa jam global pada referensi_mapel.
-        $override = $jurusanId
-            ? DB::table('referensi_mapel_jurusan')->where('jurusan_id', $jurusanId)->get()->keyBy('mapel_id')
-            : collect();
-
-        $jamMapel = function ($m) use ($fields, $override): array {
-            $row = $override[$m->id] ?? null;
-            $jam = [];
-            foreach ($fields as $f) {
-                $jam[$f] = (int) ($row ? $row->$f : $m->$f);
-            }
-
-            return $jam;
-        };
-
-        $mapelByKelompok = $mapel->groupBy('kelompok_id');
-        $children = $kelompok->groupBy(fn($k) => (string) ($k->parent_id ?? ''));
-
-        $sums = [];
-        $compute = function ($k) use (&$compute, &$sums, $mapelByKelompok, $children, $fields, $jamMapel): array {
-            $jam = array_fill_keys($fields, 0);
-
-            foreach ($mapelByKelompok[$k->id] ?? [] as $m) {
-                foreach ($jamMapel($m) as $f => $n) {
-                    $jam[$f] += $n;
-                }
-            }
-            foreach ($children[(string) $k->id] ?? [] as $kid) {
-                $sub = $compute($kid);
-                foreach ($fields as $f) {
-                    $jam[$f] += $sub[$f];
-                }
-            }
-
-            return $sums[$k->id] = $jam;
-        };
-
-        $lines = [];
-        $grand = array_fill_keys($fields, 0);
-
-        $pushMapel = function ($k) use (&$lines, $mapelByKelompok, $jamMapel): void {
-            foreach ($mapelByKelompok[$k->id] ?? [] as $m) {
-                $lines[] = ['type' => 'mapel', 'row' => $m, 'jam' => $jamMapel($m), 'bucket' => $k->id];
-            }
-        };
-
-        foreach ($children[''] ?? [] as $root) {
-            $rootJam = $compute($root);
-            foreach ($fields as $f) {
-                $grand[$f] += $rootJam[$f];
-            }
-
-            $lines[] = ['type' => 'group', 'kode' => $root->kode, 'nama' => $root->nama, 'child' => false];
-            $kids = $children[(string) $root->id] ?? collect();
-
-            if ($kids->isEmpty()) {
-                $pushMapel($root);
-                $lines[] = ['type' => 'subtotal', 'kode' => $root->kode, 'id' => $root->id];
-            } else {
-                foreach ($kids as $kid) {
-                    $lines[] = ['type' => 'group', 'kode' => $kid->kode, 'nama' => $kid->nama, 'child' => true];
-                    $pushMapel($kid);
-                    $lines[] = ['type' => 'subtotal', 'kode' => $kid->kode, 'id' => $kid->id];
-                }
-                $lines[] = ['type' => 'subtotal', 'kode' => $root->kode, 'id' => $root->id];
-            }
-        }
-
-        $strukturColumns = [
-            ['label' => 'X', 'fields' => ['jam_x1', 'jam_x2']],
-            ['label' => 'XI', 'fields' => ['jam_xi1', 'jam_xi2']],
-            ['label' => 'XII', 'fields' => ['jam_xii1', 'jam_xii2']],
-        ];
-
-        return [
-            'strukturLines'     => $lines,
-            'strukturColumns'   => $strukturColumns,
-            'strukturSubtotals' => $sums,
-            'strukturGrand'     => $grand,
-        ];
+        return app(\App\Services\KepegawaianLaporanService::class)
+            ->duk('semua')
+            ->filter(fn($g) => filled($g->nama ?? null) && $ptkPendidik->has($g->ptk_id))
+            ->values();
     }
 
+    /** Peta gelar depan/belakang GTK dari `gtk_meta` (bila tabel tersedia). */
+    private function gelarMap()
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('gtk_meta')) {
+            return collect();
+        }
+
+        return DB::table('gtk_meta')
+            ->get(['ptk_id', 'gelar_depan', 'gelar_belakang'])
+            ->keyBy('ptk_id');
+    }
+
+    /** Nama guru dengan gelar yang sudah diatur di profil GTK. */
+    private function namaBergelar(?string $nama, ?string $ptkId, $gelarMap = null): string
+    {
+        if (!$ptkId) {
+            return (string) $nama;
+        }
+
+        $gelarMap ??= $this->gelarMap();
+        $meta = $gelarMap[$ptkId] ?? null;
+
+        return \App\Services\GtkMetaService::namaLengkap(
+            $nama,
+            $meta->gelar_depan ?? null,
+            $meta->gelar_belakang ?? null
+        );
+    }
+
+    /** Sufiks kode mapel: A..Z, lalu AA, AB, dst. */
+    private function suffixMapel(int $index): string
+    {
+        $suffix = '';
+        $n = $index;
+        do {
+            $suffix = chr(65 + ($n % 26)) . $suffix;
+            $n = intdiv($n, 26) - 1;
+        } while ($n >= 0);
+
+        return $suffix;
+    }
     /**
      * Data tab Referensi: kelompok mapel + daftar mapel.
      */
     private function referensiPayload(): array
     {
-        $fields = self::JAM_FIELDS;
         $kelompok = DB::table('referensi_kelompok_mapel')->orderBy('urutan')->orderBy('kode')->get();
         $namaById = $kelompok->pluck('nama', 'id');
 
@@ -751,24 +1007,40 @@ class AnalisisPembelajaranController extends Controller
         ])->values();
 
         $mapelRefList = DB::table('referensi_mapel')->orderBy('urutan')->orderBy('nama')->get()
-            ->map(function ($m) use ($namaById, $fields) {
-                $row = [
-                    'id'                => $m->id,
-                    'kelompok_id'       => $m->kelompok_id,
-                    'kelompok'          => $namaById[$m->kelompok_id] ?? '-',
-                    'nama'              => $m->nama,
-                    'mata_pelajaran_id' => $m->mata_pelajaran_id,
-                    'urutan'            => (int) $m->urutan,
-                ];
-
-                foreach ($fields as $f) {
-                    $row[$f] = (int) $m->$f;
-                }
-
-                return $row;
-            })->values();
+            ->map(fn($m) => [
+                'id'                => $m->id,
+                'kelompok_id'       => $m->kelompok_id,
+                'kelompok'          => $namaById[$m->kelompok_id] ?? '-',
+                'nama'              => $m->nama,
+                'nama_lokal'        => $m->nama_lokal,
+                'mata_pelajaran_id' => $m->mata_pelajaran_id,
+                'urutan'            => (int) $m->urutan,
+            ])->values();
 
         return compact('kelompokList', 'mapelRefList');
+    }
+
+    /**
+     * Opsi mapel untuk Input Analisis, diambil dari Referensi mapel.
+     * Memakai nama mapel lokal bila diisi, selain itu nama mapel asli.
+     */
+    private function mapelOpsi()
+    {
+        return DB::table('referensi_mapel')
+            ->orderBy('urutan')
+            ->orderBy('nama')
+            ->get(['id', 'mata_pelajaran_id', 'nama', 'nama_lokal'])
+            ->map(function ($m) {
+                $lokal = trim((string) ($m->nama_lokal ?? ''));
+
+                return (object) [
+                    'id'                => $m->id,
+                    'mata_pelajaran_id' => $m->mata_pelajaran_id,
+                    'nama'              => $lokal !== '' ? $lokal : (string) $m->nama,
+                    'nama_asli'         => $m->nama,
+                ];
+            })
+            ->values();
     }
 
     /** Nomor urut berikutnya (baris baru selalu di belakang). */
@@ -800,14 +1072,13 @@ class AnalisisPembelajaranController extends Controller
     }
 
     /**
-     * Peta batas jam maksimal per minggu.
-     * Urutan: exact (tingkat+jurusan+mapel) → umum (tingkat+mapel) → struktur kurikulum.
+     * Peta batas jam maksimal per minggu (diatur manual).
+     * Urutan: exact (tingkat+jurusan+mapel) → umum (tingkat+mapel).
      */
     private function batasLookup(): \Closure
     {
         $exact = [];
         $umum = [];
-        $struktur = [];
 
         foreach (AnalisisJamMaksimal::get() as $row) {
             $key = $row->tingkat_pendidikan_id . '|' . $row->mata_pelajaran_id;
@@ -818,53 +1089,35 @@ class AnalisisPembelajaranController extends Controller
             }
         }
 
-        // Fallback: jam maksimal per minggu dari struktur kurikulum (semester tertinggi).
-        $tingkatFields = [
-            '10' => ['jam_x1', 'jam_x2'],
-            '11' => ['jam_xi1', 'jam_xi2'],
-            '12' => ['jam_xii1', 'jam_xii2'],
-        ];
-
-        foreach (DB::table('referensi_mapel')->whereNotNull('mata_pelajaran_id')->get() as $row) {
-            foreach ($tingkatFields as $tingkat => [$a, $b]) {
-                $jam = max((int) $row->$a, (int) $row->$b);
-                if ($jam > 0) {
-                    $struktur[$tingkat . '|' . $row->mata_pelajaran_id] = $jam;
-                }
-            }
-        }
-
-        // Struktur per jurusan mengalahkan struktur global di atas.
-        $strukturJurusan = [];
-        if (DB::getSchemaBuilder()->hasTable('referensi_mapel_jurusan')) {
-            $rows = DB::table('referensi_mapel_jurusan as j')
-                ->join('referensi_mapel as m', 'j.mapel_id', '=', 'm.id')
-                ->whereNotNull('m.mata_pelajaran_id')
-                ->get(['j.*', 'm.mata_pelajaran_id']);
-
-            foreach ($rows as $row) {
-                foreach ($tingkatFields as $tingkat => [$a, $b]) {
-                    $jam = max((int) $row->$a, (int) $row->$b);
-                    if ($jam > 0) {
-                        $strukturJurusan[$tingkat . '|' . $row->jurusan_id . '|' . $row->mata_pelajaran_id] = $jam;
-                    }
-                }
-            }
-        }
-
-        return function (?string $tingkat, ?string $jurusan, ?string $mapel) use ($exact, $umum, $struktur, $strukturJurusan): int {
+        return function (?string $tingkat, ?string $jurusan, ?string $mapel, ?string $namaJurusan = null) use ($exact, $umum): int {
             $key = (string) $tingkat . '|' . (string) $mapel;
 
-            $value = null;
+            // Urutan prioritas: kompetensi keahlian → program keahlian → id mentah.
+            $candidates = [];
+            $namaJurusan = trim((string) $namaJurusan);
+            if ($namaJurusan !== '') {
+                $candidates[] = $namaJurusan;
+                $program = ProgramKeahlian::resolve($namaJurusan);
+                if ($program !== '') {
+                    $candidates[] = $program;
+                }
+            }
             if ($jurusan) {
-                // Struktur disimpan per program keahlian; rombel memakai id mentah.
-                $nama = ProgramKeahlian::programOfId((string) $jurusan) ?: (string) $jurusan;
-                foreach (array_unique([$nama, (string) $jurusan]) as $j) {
-                    $value = $exact[$key . '|' . $j] ?? $strukturJurusan[$key . '|' . $j] ?? $value;
+                $programId = ProgramKeahlian::programOfId((string) $jurusan);
+                if ($programId !== '') {
+                    $candidates[] = $programId;
+                }
+                $candidates[] = (string) $jurusan;
+            }
+            $candidates = array_values(array_unique($candidates));
+
+            foreach ($candidates as $j) {
+                if (isset($exact[$key . '|' . $j])) {
+                    return (int) $exact[$key . '|' . $j];
                 }
             }
 
-            return (int) ($value ?? $umum[$key] ?? $struktur[$key] ?? 0);
+            return (int) ($umum[$key] ?? 0);
         };
     }
 

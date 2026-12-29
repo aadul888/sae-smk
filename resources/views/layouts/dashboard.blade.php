@@ -78,6 +78,9 @@
 
         <!-- Konten Utama Dashboard -->
         <div class="dash-main">
+            @php
+                $showDashBrand = request()->routeIs('dashboard.admin', 'dashboard.guru', 'dashboard.tendik', 'dashboard.peserta-didik', 'dashboard.orang-tua');
+            @endphp
             <!-- Header Khusus Dashboard -->
             @include('partials.dash-header')
 
@@ -101,7 +104,7 @@
             @endif
 
             <!-- Body View -->
-            <main class="dash-body" id="main" tabindex="-1">
+            <main class="dash-body {{ $showDashBrand ? 'dash-body--brand' : '' }}" id="main" tabindex="-1">
                 @include('partials.flash-messages')
                 @include('partials.form-error-focus')
 

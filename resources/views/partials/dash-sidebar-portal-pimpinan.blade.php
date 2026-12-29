@@ -16,10 +16,10 @@
         $wakaSubLinks = [
             'WAKA_KURIKULUM' => [
                 ['dashboard.kalender-pendidikan.index', 'Kalender Pendidikan', 'fa-calendar-days', 'menu_kalender_pendidikan', 'dashboard.kalender-pendidikan.*'],
-                ['dashboard.jadwal-kbm.index', 'Jadwal KBM', 'fa-calendar-alt', 'menu_jadwal_kbm', 'dashboard.jadwal-kbm.*'],
                 ['dashboard.rombel.index', 'Rombel', 'fa-chalkboard-user', 'menu_rombel', 'dashboard.rombel.*'],
                 ['dashboard.pembelajaran.index', 'Pembelajaran', 'fa-book-bookmark', 'menu_pembelajaran', 'dashboard.pembelajaran.*'],
                 ['dashboard.analisis-pembelajaran.index', 'Analisis Pembelajaran', 'fa-calculator', 'menu_analisis_pembelajaran', 'dashboard.analisis-pembelajaran.*'],
+                ['dashboard.jadwal-kbm.index', 'Jadwal KBM', 'fa-calendar-alt', 'menu_jadwal_kbm', 'dashboard.jadwal-kbm.*'],
                 ['dashboard.presensi-mengajar.index', 'Presensi Guru Mengajar', 'fa-calendar-check', 'menu_presensi_mengajar', 'dashboard.presensi-mengajar.*'],
                 ['dashboard.agenda-kbm.index', 'Jurnal & Agenda KBM', 'fa-book-open-reader', 'menu_agenda_kbm', 'dashboard.agenda-kbm.*'],
                 [null, 'Supervisi / Observasi Kelas', 'fa-clipboard-check', null, null, true],
@@ -80,6 +80,7 @@
             'GURU_BK' => [
                 ['dashboard.kesiswaan.peserta-didik.index', 'Peserta Didik', 'fa-user-graduate', 'menu_kesiswaan_peserta_didik', 'dashboard.kesiswaan.peserta-didik*'],
                 ['dashboard.kesiswaan.kedisiplinan.index', 'Kedisiplinan & Konseling', 'fa-shield-halved', 'menu_kesiswaan_kedisiplinan', 'dashboard.kesiswaan.kedisiplinan*'],
+                ['dashboard.kesiswaan.aduan.index', 'Aduan Bullying', 'fa-bullhorn', 'menu_kesiswaan_kedisiplinan', 'dashboard.kesiswaan.aduan.*'],
                 ['dashboard.kesiswaan.kegiatan.index', 'Kegiatan & Ekskul', 'fa-futbol', 'menu_kesiswaan_kegiatan', 'dashboard.kesiswaan.kegiatan*'],
                 ['dashboard.presensi.index', 'Presensi Peserta Didik', 'fa-clipboard-user', 'menu_presensi_peserta_didik', 'dashboard.presensi.index'],
                 ['dashboard.e-izin.index', 'e-Izin Peserta Didik', 'fa-file-signature', 'menu_e_izin', 'dashboard.e-izin.*'],

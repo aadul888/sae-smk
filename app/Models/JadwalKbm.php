@@ -94,36 +94,28 @@ class JadwalKbm extends Model
             }
         }
 
-        // B. Cek Pembiasaan
-        if (!empty($pengaturan->pembiasaan['aktif'])) {
-            $pHari = $pengaturan->pembiasaan['hari'] ?? 'Jumat';
-            $pJam = (int) ($pengaturan->pembiasaan['jam_ke'] ?? 1);
-            if ($hari === $pHari && (int) $jamKeMulai <= $pJam && (int) $jamKeSelesai >= $pJam) {
-                $pNama = $pengaturan->pembiasaan['nama'] ?? 'Pembiasaan';
+        // B. Cek Pembiasaan (bisa lebih dari satu hari / program berbeda per hari)
+        foreach (JadwalPengaturan::getPembiasaanForHari($hari) as $pJam => $pItem) {
+            if ((int) $jamKeMulai <= $pJam && (int) $jamKeSelesai >= $pJam) {
                 return [
                     'has_conflict'  => true,
                     'type'          => 'routine',
-                    'message'       => "Bentrok Kegiatan Rutin: Hari {$hari} Jam Ke-{$pJam} dialokasikan untuk {$pNama}. Tidak dapat menjadwalkan pelajaran KBM pada jam tersebut.",
+                    'message'       => "Bentrok Kegiatan Rutin: Hari {$hari} Jam Ke-{$pJam} dialokasikan untuk {$pItem['nama']}. Tidak dapat menjadwalkan pelajaran KBM pada jam tersebut.",
                     'conflict_with' => null,
                 ];
             }
         }
 
-        // C. Cek Istirahat
-        if (!empty($pengaturan->istirahat) && is_array($pengaturan->istirahat)) {
-            foreach ($pengaturan->istirahat as $ist) {
-                if (!empty($ist['aktif']) && !empty($ist['jam_ke'])) {
-                    $iJam = (int) $ist['jam_ke'];
-                    if ((int) $jamKeMulai <= $iJam && (int) $jamKeSelesai >= $iJam) {
-                        $iNama = $ist['nama'] ?? 'Istirahat';
-                        return [
-                            'has_conflict'  => true,
-                            'type'          => 'routine',
-                            'message'       => "Bentrok Waktu Istirahat: Jam Ke-{$iJam} adalah waktu {$iNama} sekolah. Tidak dapat menjadwalkan pelajaran KBM pada jam tersebut.",
-                            'conflict_with' => null,
-                        ];
-                    }
-                }
+        // C. Cek Istirahat (mendukung lebih dari satu jam istirahat)
+        foreach (JadwalPengaturan::getIstirahatList() as $ist) {
+            $iJam = (int) $ist['jam_ke'];
+            if ((int) $jamKeMulai <= $iJam && (int) $jamKeSelesai >= $iJam) {
+                return [
+                    'has_conflict'  => true,
+                    'type'          => 'routine',
+                    'message'       => "Bentrok Waktu Istirahat: Jam Ke-{$iJam} adalah waktu {$ist['nama']} sekolah. Tidak dapat menjadwalkan pelajaran KBM pada jam tersebut.",
+                    'conflict_with' => null,
+                ];
             }
         }
 

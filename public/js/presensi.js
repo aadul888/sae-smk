@@ -691,6 +691,7 @@ document.addEventListener('DOMContentLoaded', function () {
             dataObj['require_camera'] = document.getElementById('settingRequireCamera')?.checked ? 1 : 0;
             dataObj['allow_rfid'] = document.getElementById('settingAllowRfid')?.checked ? 1 : 0;
             dataObj['allow_qr'] = document.getElementById('settingAllowQr')?.checked ? 1 : 0;
+            dataObj['allow_mandiri'] = document.getElementById('settingAllowMandiri')?.checked ? 1 : 0;
             dataObj['require_location'] = document.getElementById('settingRequireLocation')?.checked ? 1 : 0;
             dataObj['radius_meter'] = parseInt(document.getElementById('inputRadiusMeter')?.value || '100', 10);
             dataObj['latitude'] = document.getElementById('inputLatitude')?.value || null;

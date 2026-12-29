@@ -555,6 +555,19 @@
                         </table>
                     </div>
                 </div>
+
+                <div id="bioEkskulSection"
+                    style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-weight: 700; color: var(--text-color); font-size: var(--text-base, 0.875rem);"><i
+                                class="fas fa-people-group text-primary me-1"></i> Ekstrakurikuler</span>
+                        <span id="bioJmlEkskul" class="badge"
+                            style="background: rgba(99,102,241,0.15); color: var(--primary); font-size: var(--text-xs, 0.75rem); padding: 2px 7px;">0
+                            Ekskul</span>
+                    </div>
+                    <div id="bioEkskulList" style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
+                        Belum terdaftar pada ekstrakurikuler.</div>
+                </div>
             </div>
 
             <div

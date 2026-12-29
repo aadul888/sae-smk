@@ -185,9 +185,12 @@ class JadwalPrintService
             }
         }
 
-        if (!empty($pengaturan->pembiasaan['aktif'])) {
-            $pemHari = $pengaturan->pembiasaan['hari'] ?? 'Jumat';
-            $pemJam = (int) ($pengaturan->pembiasaan['jam_ke'] ?? 1);
+        foreach (JadwalPengaturan::getPembiasaanList() as $pem) {
+            $pemHari = $pem['hari'];
+            $pemJam = (int) $pem['jam_ke'];
+            if (!in_array($pemHari, $hariList, true)) {
+                continue;
+            }
             $key = $pemHari . '_' . $pemJam;
             if (!isset($routinesMap[$key])) {
                 $routinesMap[$key] = (object) [
@@ -197,34 +200,29 @@ class JadwalPrintService
                     'jam_mulai'           => null,
                     'jam_selesai'         => null,
                     'mata_pelajaran_id'   => 'PEMBIASAAN',
-                    'nama_mata_pelajaran' => $pengaturan->pembiasaan['nama'] ?? 'Pembiasaan',
+                    'nama_mata_pelajaran' => $pem['nama'],
                 ];
             }
         }
 
-        if (!empty($pengaturan->istirahat) && is_array($pengaturan->istirahat)) {
-            foreach ($pengaturan->istirahat as $ist) {
-                if (!empty($ist['aktif']) && !empty($ist['jam_ke'])) {
-                    $istJam = (int) $ist['jam_ke'];
-                    $istNama = $ist['nama'] ?? 'Istirahat';
-                    foreach ($hariList as $h) {
-                        $maxSlotsHari = count(JadwalPengaturan::getSlots($h));
-                        if ($istJam > $maxSlotsHari) {
-                            continue;
-                        }
-                        $key = $h . '_' . $istJam;
-                        if (!isset($routinesMap[$key])) {
-                            $routinesMap[$key] = (object) [
-                                'hari'                => $h,
-                                'jam_ke_mulai'        => $istJam,
-                                'jam_ke_selesai'      => $istJam,
-                                'jam_mulai'           => null,
-                                'jam_selesai'         => null,
-                                'mata_pelajaran_id'   => 'ISTIRAHAT',
-                                'nama_mata_pelajaran' => $istNama,
-                            ];
-                        }
-                    }
+        foreach (JadwalPengaturan::getIstirahatList() as $ist) {
+            $istJam = (int) $ist['jam_ke'];
+            foreach ($hariList as $h) {
+                $maxSlotsHari = count(JadwalPengaturan::getSlots($h));
+                if ($istJam > $maxSlotsHari) {
+                    continue;
+                }
+                $key = $h . '_' . $istJam;
+                if (!isset($routinesMap[$key])) {
+                    $routinesMap[$key] = (object) [
+                        'hari'                => $h,
+                        'jam_ke_mulai'        => $istJam,
+                        'jam_ke_selesai'      => $istJam,
+                        'jam_mulai'           => null,
+                        'jam_selesai'         => null,
+                        'mata_pelajaran_id'   => 'ISTIRAHAT',
+                        'nama_mata_pelajaran' => $ist['nama'],
+                    ];
                 }
             }
         }

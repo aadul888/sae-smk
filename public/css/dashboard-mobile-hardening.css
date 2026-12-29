@@ -60,7 +60,7 @@
     }
 
     /* 4. Guard lebar: media dan blok kode tidak boleh melebihi layar. */
-    .dash-main img,
+    .dash-main img:not(.dash-header-avatar):not(.dash-user-dropdown-avatar),
     .dash-main video,
     .dash-main canvas,
     .dash-main iframe,

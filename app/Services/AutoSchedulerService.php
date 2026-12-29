@@ -99,15 +99,7 @@ class AutoSchedulerService
         $dailySlotCounts = JadwalPengaturan::getDailySlotCounts();
         $jpTingkat = $options['jp_tingkat'] ?? JadwalPengaturan::getJpTingkat();
 
-        $istirahatJamKe = null;
-        if (!empty($pengaturan->istirahat) && is_array($pengaturan->istirahat)) {
-            foreach ($pengaturan->istirahat as $ist) {
-                if (!isset($ist['aktif']) || !empty($ist['aktif'])) {
-                    $istirahatJamKe = (int) ($ist['jam_ke'] ?? null);
-                    break;
-                }
-            }
-        }
+        $istirahatJamKe = JadwalPengaturan::getIstirahatJamKeList();
 
         $hariList = $options['hari_aktif'] ?? $pengaturan->hari_aktif;
         if (empty($hariList) || !is_array($hariList)) {
@@ -234,11 +226,11 @@ class AutoSchedulerService
             $upacaraJamKe = max(1, (int)($pengaturan->upacara['jam_ke'] ?? 1));
         }
 
-        $pembiasaanHari = null;
-        $pembiasaanJamKe = null;
-        if (!empty($pengaturan->pembiasaan['aktif'])) {
-            $pembiasaanHari = $pengaturan->pembiasaan['hari'] ?? 'Jumat';
-            $pembiasaanJamKe = max(1, (int)($pengaturan->pembiasaan['jam_ke'] ?? 1));
+        $pembiasaanMap = [];
+        foreach (JadwalPengaturan::getPembiasaanList() as $pb) {
+            if (!empty($pengaturan->pembiasaan['aktif'])) {
+                $pembiasaanMap[$pb['hari']] = $pb['jam_ke'];
+            }
         }
 
         try {
@@ -256,8 +248,7 @@ class AutoSchedulerService
                 $istirahatJamKe,
                 $upacaraHari,
                 $upacaraJamKe,
-                $pembiasaanHari,
-                $pembiasaanJamKe,
+                $pembiasaanMap,
                 $strictValidation,
                 $pengaturan,
                 $seed,
@@ -290,20 +281,22 @@ class AutoSchedulerService
                 if ($upacaraHari && $upacaraJamKe) {
                     $rombelOccupied[$rId][$upacaraHari][$upacaraJamKe] = true;
                 }
-                if ($pembiasaanHari && $pembiasaanJamKe) {
-                    $rombelOccupied[$rId][$pembiasaanHari][$pembiasaanJamKe] = true;
+                foreach ($pembiasaanMap as $pbHari => $pbJamKe) {
+                    if (in_array($pbHari, $hariList, true)) {
+                        $rombelOccupied[$rId][$pbHari][$pbJamKe] = true;
+                    }
                 }
             }
 
-            // Kunci mutlak (Hard Lock) slot istirahat pada seluruh rombel dan seluruh guru di hari kerja reguler
-            if ($istirahatJamKe) {
-                foreach (['Senin', 'Selasa', 'Rabu', 'Kamis'] as $h) {
-                    if (in_array($h, $hariList, true)) {
+            // Kunci mutlak (Hard Lock) slot istirahat pada seluruh rombel dan seluruh guru di hari aktif
+            if (!empty($istirahatJamKe)) {
+                foreach ($hariList as $h) {
+                    foreach ($istirahatJamKe as $brkJam) {
                         foreach ($selectedRombelIds as $rId) {
-                            $rombelOccupied[$rId][$h][$istirahatJamKe] = true;
+                            $rombelOccupied[$rId][$h][$brkJam] = true;
                         }
                         foreach ($allPtkList as $gId) {
-                            $guruOccupied[$gId][$h][$istirahatJamKe] = true;
+                            $guruOccupied[$gId][$h][$brkJam] = true;
                         }
                     }
                 }
@@ -347,6 +340,9 @@ class AutoSchedulerService
                     ->leftJoin('gtk as g', 'p.ptk_id', '=', 'g.ptk_id')
                     ->whereIn('p.rombongan_belajar_id', $selectedRombelIds)
                     ->whereNotNull('p.ptk_id')
+                    ->whereNotNull('p.mata_pelajaran_id')
+                    ->where('p.mata_pelajaran_id', '<>', '')
+                    ->where('p.nama_mata_pelajaran', '<>', '')
                     ->where('p.jam_mengajar_per_minggu', '>', 0)
                     ->select(
                         DB::raw("CONCAT('" . \App\Support\PembelajaranSumber::PREFIX . "', p.id) as pembelajaran_id"),
@@ -399,9 +395,12 @@ class AutoSchedulerService
                 $rombelPhysCap = 0;
                 foreach ($hariList as $h) {
                     $slotsThisDay = $rSlots[$h] ?? 0;
-                    if ($h === 'Senin' && $upacaraJamKe && $slotsThisDay >= $upacaraJamKe) $slotsThisDay -= 1;
-                    if ($h === 'Jumat' && $pembiasaanJamKe && $slotsThisDay >= $pembiasaanJamKe) $slotsThisDay -= 1;
-                    if ($istirahatJamKe && $h !== 'Jumat' && $slotsThisDay >= $istirahatJamKe) $slotsThisDay -= 1;
+                    $rawDaySlots = $slotsThisDay;
+                    if ($h === $upacaraHari && $upacaraJamKe && $slotsThisDay >= $upacaraJamKe) $slotsThisDay -= 1;
+                    if (isset($pembiasaanMap[$h]) && $slotsThisDay >= $pembiasaanMap[$h]) $slotsThisDay -= 1;
+                    foreach ($istirahatJamKe as $brkJam) {
+                        if ($brkJam <= $rawDaySlots) $slotsThisDay -= 1;
+                    }
                     $rombelPhysCap += max(0, $slotsThisDay);
                 }
                 $req = $rombelRequiredJjm[$rId] ?? 0;
@@ -837,7 +836,7 @@ class AutoSchedulerService
         int $dur,
         array &$rombelOccupied,
         array $dailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         bool $allowGaps = false,
         bool $isPkl = false
     ): array {
@@ -872,7 +871,7 @@ class AutoSchedulerService
         array &$rombelOccupied,
         array &$guruOccupied,
         array $dailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots
     ): void {
         $this->placementService->compactRombelSchedules($batchInserts, $rombelOccupied, $guruOccupied, $dailySlotCounts, $istirahatJamKe, $slots);
@@ -887,7 +886,7 @@ class AutoSchedulerService
         array &$rombelPureKbmJp,
         array &$guruDayJp,
         array $rombelDailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots,
         mixed $rombelMap,
         array $hariList,
@@ -909,7 +908,7 @@ class AutoSchedulerService
         array &$rombelPureKbmJp,
         array &$guruDayJp,
         array $rombelDailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots,
         mixed $rombelMap,
         array $hariList,
@@ -940,7 +939,7 @@ class AutoSchedulerService
         return AutoSchedulerSupport::isTeacherUnavailable($gPref, $h, $startK, $endK);
     }
 
-    public function decomposeJjmIntoBlocks(int $jjm, int $maxBlock = 3, ?int $istirahatJamKe = null): array
+    public function decomposeJjmIntoBlocks(int $jjm, int $maxBlock = 3, int|array|null $istirahatJamKe = null): array
     {
         return AutoSchedulerSupport::decomposeJjmIntoBlocks($jjm, $maxBlock, $istirahatJamKe);
     }
@@ -958,7 +957,7 @@ class AutoSchedulerService
         array $rombelDailySlotCounts,
         array $hariList,
         int $maxJpPerSession,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         mixed $guruPreferences,
         ?int $seed,
         float $budget
@@ -976,7 +975,7 @@ class AutoSchedulerService
         array $guruOccupied,
         array $rombelDailySlotCounts,
         array $hariList,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         mixed $guruPreferences,
         ?int $seed,
         float $seconds = 6.0

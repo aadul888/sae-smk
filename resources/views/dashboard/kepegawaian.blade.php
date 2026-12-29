@@ -39,6 +39,19 @@
                     title="Buat Pengajuan Cuti / Izin" aria-label="Buat Pengajuan Cuti / Izin">
                     <i class="fas fa-plus"></i>
                 </button>
+            @elseif($tab === 'duk')
+                <a href="{{ route('dashboard.kepegawaian.duk.cetak', ['status' => $filterStatus ?: 'semua', 'q' => $search ?? '']) }}"
+                    target="_blank" class="btn btn-primary"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Cetak Daftar Urut Kepangkatan" aria-label="Cetak Daftar Urut Kepangkatan">
+                    <i class="fas fa-print"></i>
+                </a>
+            @elseif($tab === 'dso')
+                <a href="{{ route('dashboard.kepegawaian.dso.cetak') }}" target="_blank" class="btn btn-primary"
+                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
+                    title="Cetak Daftar Statistik Organisasi" aria-label="Cetak Daftar Statistik Organisasi">
+                    <i class="fas fa-print"></i>
+                </a>
             @endif
         </div>
     </div>
@@ -148,14 +161,24 @@
                     <span class="badge badge-danger" style="margin-left: 6px;">{{ $nb }}</span>
                 @endif
             </a>
+            <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'duk']) }}"
+                class="periode-nav-tab {{ $tab === 'duk' ? 'active' : '' }}">
+                <i class="fas fa-layer-group"></i> DUK
+            </a>
+            <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'dso']) }}"
+                class="periode-nav-tab {{ $tab === 'dso' ? 'active' : '' }}">
+                <i class="fas fa-chart-pie"></i> DSO
+            </a>
         </div>
     </div>
 
     <!-- Unified Datatable Kepegawaian GTK (Toolbar + Table + Pagination dalam 1 Card Terpadu) -->
     <div class="card datatable-card-wrapper" id="tableDataContainer">
         <!-- 1. Toolbar Header Datatable Baku SAE (Entries, Filters & Live Search) -->
-        <div class="datatable-toolbar">
-            <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
+        @if ($tab !== 'dso')
+            <div class="datatable-toolbar">
+            <div
+                style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
                     <div class="toolbar-entries">
                         <label for="perPageSelect" style="margin: 0;">Tampilkan</label>
@@ -200,6 +223,17 @@
                         @endif
                     @endif
 
+                    @if ($tab === 'duk')
+                        <select id="filterStatus" name="status" class="toolbar-filter-select" style="height: 38px;">
+                            <option value="semua" {{ ($filterStatus ?? '') === 'semua' ? 'selected' : '' }}>Semua Status
+                            </option>
+                            @foreach ($statusKepegawaianList as $s)
+                                <option value="{{ $s }}" {{ ($filterStatus ?? '') === $s ? 'selected' : '' }}>
+                                    {{ $s }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+
                     @if (!empty($search) || !empty($filterJenis) || !empty($filterStatus) || !empty($filterGender))
                         <a href="{{ route('dashboard.kepegawaian.index', ['tab' => $tab]) }}"
                             class="btn btn-outline btn-reset-filter"
@@ -213,7 +247,7 @@
                 <div class="live-search-wrap" style="height: 38px;">
                     <i class="fas fa-search search-icon"></i>
                     <input type="text" id="liveSearch" name="q"
-                        placeholder="{{ $tab === 'kgb' ? 'Cari nama GTK / NIP / nomor SK...' : ($tab === 'cuti' ? 'Cari nama GTK / keperluan...' : 'Cari nama / NIP / NUPTK / NIK...') }}"
+                        placeholder="{{ $tab === 'kgb' ? 'Cari nama GTK / NIP / nomor SK...' : ($tab === 'cuti' ? 'Cari nama GTK / keperluan...' : ($tab === 'duk' ? 'Cari nama / NIP / NUPTK / NIK...' : 'Cari nama / NIP / NUPTK / NIK...')) }}"
                         value="{{ $search ?? '' }}" autocomplete="off">
                     <button type="button" id="clearSearch" class="clear-search {{ !empty($search) ? 'visible' : '' }}"
                         title="Hapus pencarian" aria-label="Hapus pencarian">
@@ -221,7 +255,8 @@
                     </button>
                 </div>
             </div>
-        </div>
+            </div>
+        @endif
 
         <!-- 2. Konten Data Sesuai Tab Aktif -->
 
@@ -697,6 +732,10 @@
                     @include('partials.datatable-pagination', ['paginator' => $cutiList])
                 </div>
             @endif
+        @elseif($tab === 'duk')
+            @include('dashboard.kepegawaian.partials.tab-duk')
+        @elseif($tab === 'dso')
+            @include('dashboard.kepegawaian.partials.tab-dso')
         @endif
     </div>
 

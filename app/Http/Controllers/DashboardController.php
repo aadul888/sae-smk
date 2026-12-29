@@ -181,7 +181,6 @@ class DashboardController extends Controller
             'izin_hari'          => 0,
             'sakit_hari'         => 0,
             'alpa_hari'          => 0,
-            'poin_prestasi'      => 45,
             'poin_pelanggaran'   => 0
         ];
 
@@ -359,6 +358,66 @@ class DashboardController extends Controller
             ? \App\Models\PipRiwayat::terdaftar($pd->peserta_didik_id, $pd->nisn ?? null)
             : false;
 
+        // Widget presensi mandiri (5 status warna) + data ring statistik.
+        $pengaturanPresensi = \App\Models\PresensiPengaturan::getPengaturan();
+        $statusHariIni = \App\Models\KalenderPendidikan::getStatusHari(now()->toDateString(), 'pd');
+        $isLiburPresensi = ($statusHariIni['mode'] === 'libur')
+            || ($statusHariIni['is_libur'] ?? false)
+            || !$pengaturanPresensi->isHariAktif(now());
+        $agendaLiburPresensi = $statusHariIni['nama_agenda']
+            ?: ($statusHariIni['agenda']->nama_kegiatan ?? 'Hari ini bukan hari aktif belajar.');
+
+        $presensiHariIni = null;
+        if ($pd && Table::exists('presensi_harian')) {
+            $presensiHariIni = \App\Models\PresensiHarian::where('peserta_didik_id', $pd->peserta_didik_id)
+                ->whereDate('tanggal', now()->toDateString())
+                ->first();
+        }
+
+        $sessionUser = session('user');
+        $sessionPdId = is_array($sessionUser)
+            ? ($sessionUser['peserta_didik_id'] ?? null)
+            : ($sessionUser->peserta_didik_id ?? null);
+
+        $presensiWidget = [
+            'aktif' => (bool) $pengaturanPresensi->is_active,
+            'berlakukanMandiri' => (bool) $pengaturanPresensi->allow_mandiri,
+            'libur' => $isLiburPresensi,
+            'alasanLibur' => $agendaLiburPresensi,
+            'canSubmit' => !empty($sessionPdId),
+            'requireCamera' => (bool) $pengaturanPresensi->require_camera,
+            'requireLocation' => (bool) $pengaturanPresensi->require_location,
+            'latitude' => $pengaturanPresensi->getEffectiveLatitude(),
+            'longitude' => $pengaturanPresensi->getEffectiveLongitude(),
+            'radius' => $pengaturanPresensi->getEffectiveRadius(),
+            'jamMasukMulai' => substr($pengaturanPresensi->jam_masuk_mulai ?: '06:00:00', 0, 5),
+            'jamMasukSelesai' => substr($pengaturanPresensi->jam_masuk_selesai ?: '07:15:00', 0, 5),
+            'jamPulangMulai' => substr($pengaturanPresensi->jam_pulang_mulai ?: '14:30:00', 0, 5),
+            'toleransi' => (int) $pengaturanPresensi->toleransi_terlambat_menit,
+            'sudahMasuk' => ($presensiHariIni && !empty($presensiHariIni->jam_masuk))
+                ? substr($presensiHariIni->jam_masuk, 0, 5) : null,
+            'sudahPulang' => ($presensiHariIni && !empty($presensiHariIni->jam_pulang))
+                ? substr($presensiHariIni->jam_pulang, 0, 5) : null,
+            'storeUrl' => route('dashboard.presensi.saya.absen.store'),
+        ];
+
+        $statRings = [
+            'kehadiran' => [
+                'pct' => (int) round($stats['presensi_bulan_ini']),
+                'nilai' => $stats['presensi_bulan_ini'] . '%',
+                'sub' => '',
+                'label' => 'Tingkat Kehadiran Bulan Ini',
+                'warna' => 'var(--accent)',
+            ],
+            'pelanggaran' => [
+                'pct' => (int) min(100, max(0, $stats['poin_pelanggaran'])),
+                'nilai' => (string) $stats['poin_pelanggaran'],
+                'sub' => 'Poin',
+                'label' => 'Pelanggaran / Disiplin',
+                'warna' => 'var(--danger)',
+            ],
+        ];
+
         return view('dashboard.peserta-didik', compact(
             'stats',
             'presensi_terakhir',
@@ -371,7 +430,9 @@ class DashboardController extends Controller
             'isJadwalDiberlakukan',
             'modeAktif',
             'hariIni',
-            'pipTerdaftar'
+            'pipTerdaftar',
+            'presensiWidget',
+            'statRings'
         ));
     }
 

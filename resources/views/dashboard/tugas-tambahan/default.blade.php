@@ -11,7 +11,7 @@
         'WAKA_SARPRAS' => 'Waka Sarpras',
         'STAF_WAKA_SARPRAS' => 'Staf Waka Sarpras',
         'KAPROG' => 'Kepala Program Keahlian',
-        'GURU_BK' => 'Guru Bimbingan Konseling (BP/BK)',
+        'GURU_BK' => 'Guru BK',
     ][$duty->kode] ?? $duty->nama;
 @endphp
 

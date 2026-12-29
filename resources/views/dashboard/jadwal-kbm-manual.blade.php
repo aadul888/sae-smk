@@ -25,49 +25,6 @@
                 Susun jam dan mata pelajaran per kelas secara terstruktur dan anti-bentrok.
             </p>
             <div class="banner-badge-row" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <!-- Pemberlakuan Jadwal Aktif oleh Admin (Eksklusif: Otomatis vs Manual) -->
-                @if ($isAdmin)
-                    <div class="pemberlakuan-badge-wrap" style="display: inline-flex; align-items: center; gap: 8px;">
-                        @if ($isManualAktif)
-                            <span class="badge"
-                                style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); border: 1px solid rgba(16,185,129,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-check-circle"></i> Manual Aktif
-                            </span>
-                            <button type="button" class="btn btn-outline btn-toggle-pemberlakuan" data-mode="manual"
-                                data-status="draft" data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
-                                onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
-                                title="Alihkan ke Status Draft (Sembunyikan dari Guru/Siswa)"
-                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: rgba(245,158,11,0.4); color: var(--warning, #f59e0b); cursor: pointer;">
-                                <i class="fas fa-pause"></i>
-                            </button>
-                        @elseif ($isOtomatisAktif)
-                            <span class="badge"
-                                style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-clock"></i> Draft
-                            </span>
-                            <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
-                                data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
-                                onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
-                                title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa (Menonaktifkan Jadwal Otomatis)"
-                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
-                                <i class="fas fa-play"></i>
-                            </button>
-                        @else
-                            <span class="badge"
-                                style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fas fa-clock"></i> Draft
-                            </span>
-                            <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
-                                data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
-                                onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
-                                title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa"
-                                style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
-                                <i class="fas fa-play"></i>
-                            </button>
-                        @endif
-                    </div>
-                @endif
-
                 <!-- Selector Rombel (Admin, Wali Kelas, & Guru Mapel) -->
                 @if (($isAdmin || !$isLockedRombel || $rombelList->count() > 1) && $rombelList->isNotEmpty())
                     <div style="display: flex; align-items: center; gap: 6px;">
@@ -89,6 +46,49 @@
         </div>
 
         <div class="dash-banner-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <!-- Pemberlakuan Jadwal Aktif oleh Admin (Eksklusif: Otomatis vs Manual) -->
+            @if ($canUpdate)
+                <div class="pemberlakuan-badge-wrap" style="display: inline-flex; align-items: center; gap: 8px;">
+                    @if ($isManualAktif)
+                        <span class="badge"
+                            style="background: rgba(16,185,129,0.15); color: var(--success, #10b981); border: 1px solid rgba(16,185,129,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-check-circle"></i> Manual Aktif
+                        </span>
+                        <button type="button" class="btn btn-outline btn-toggle-pemberlakuan" data-mode="manual"
+                            data-status="draft" data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
+                            onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
+                            title="Alihkan ke Status Draft (Sembunyikan dari Guru/Siswa)"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); border-color: rgba(245,158,11,0.4); color: var(--warning, #f59e0b); cursor: pointer;">
+                            <i class="fas fa-pause"></i>
+                        </button>
+                    @elseif ($isOtomatisAktif)
+                        <span class="badge"
+                            style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-clock"></i> Draft
+                        </span>
+                        <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
+                            data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
+                            onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
+                            title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa (Menonaktifkan Jadwal Otomatis)"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    @else
+                        <span class="badge"
+                            style="background: rgba(245,158,11,0.15); color: var(--warning, #f59e0b); border: 1px solid rgba(245,158,11,0.3); font-size: var(--text-sm, 0.8125rem); padding: 6px 12px; border-radius: var(--radius-md, 8px); display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-clock"></i> Draft
+                        </span>
+                        <button type="button" class="btn btn-toggle-pemberlakuan" data-mode="manual" data-status="aktif"
+                            data-url="{{ route('dashboard.jadwal-kbm.toggle-pemberlakuan') }}"
+                            onclick="if(window.handleTogglePemberlakuan){window.handleTogglePemberlakuan(this);}"
+                            title="Berlakukan Jadwal Manual Ini ke Seluruh Guru & Siswa"
+                            style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); background: var(--success, #10b981); color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(16,185,129,0.3); cursor: pointer;">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    @endif
+                </div>
+            @endif
+
             @if ($activeRombel)
                 @if (!empty($hasOtomatisSchedule) && ($isAdmin || !empty($isWaliKelas) || !empty($isGuru)))
                     <button type="button" class="btn btn-outline" id="btnSalinOtomatis"
@@ -262,7 +262,7 @@
         <!-- Sub-Menu Navigasi Jadwal KBM (Di Bawah Card Rekap) -->
         <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
             <div class="jadwal-subnav-desktop">
-                @if ($role === 'guru' || $isAdmin)
+                @if ($role === 'guru')
                     <a href="{{ route('dashboard.jadwal-pelajaran.index', ['view' => 'guru']) }}" class="periode-nav-tab">
                         <i class="fas fa-calendar-days me-1"></i> Jadwal Mengajar
                     </a>

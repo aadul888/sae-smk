@@ -9,7 +9,9 @@ use App\Models\GtkCutiIzin;
 use App\Models\Sekolah;
 use App\Models\RolePermission;
 use App\Services\ImageOptimizerService;
+use App\Services\KepegawaianLaporanService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -122,6 +124,28 @@ class KepegawaianGtkController extends Controller
         }
         $cutiList = $cutiQuery->orderBy('tanggal_mulai', 'desc')->paginate($perPage)->withQueryString();
 
+        $laporanService = app(KepegawaianLaporanService::class);
+
+        // 5. Tab DUK (Daftar Urut Kepangkatan)
+        $dukList = collect();
+        if ($tab === 'duk') {
+            if (!$request->has('status')) {
+                $filterStatus = 'semua';
+            }
+            $dukRows = $laporanService->duk($filterStatus ?: null, $search);
+            $page = max(1, (int) $request->query('page', 1));
+            $dukList = new LengthAwarePaginator(
+                $dukRows->forPage($page, $perPage)->values(),
+                $dukRows->count(),
+                $perPage,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        }
+
+        // 6. Tab DSO (Daftar Statistik Organisasi)
+        $dsoData = $tab === 'dso' ? $laporanService->dso() : [];
+
         // Statistik Ringkasan Kepegawaian
         $stats = [
             'total_guru'       => Gtk::where(function ($q) {
@@ -159,6 +183,8 @@ class KepegawaianGtkController extends Controller
             'tendikList',
             'kgbList',
             'cutiList',
+            'dukList',
+            'dsoData',
             'stats',
             'kgbJatuhTempoCount',
             'jenisBerkasOptions',
@@ -326,6 +352,47 @@ class KepegawaianGtkController extends Controller
 
         return view('dashboard.kepegawaian.cetak-cuti', compact(
             'cuti',
+            'sekolah',
+            'sekolahMeta',
+            'kepsek'
+        ));
+    }
+
+    /**
+     * Cetak Daftar Urut Kepangkatan (DUK) Format A4 Landscape
+     */
+    public function cetakDuk(Request $request)
+    {
+        $status = $request->query('status', 'semua');
+        $search = trim($request->query('q', ''));
+        $rows = app(KepegawaianLaporanService::class)->duk($status === 'semua' ? null : $status, $search);
+
+        $sekolah = Sekolah::first();
+        $sekolahMeta = \App\Models\SekolahMeta::first();
+        $kepsek = Gtk::where('jenis_ptk_id_str', 'like', '%kepala sekolah%')->first();
+
+        return view('dashboard.kepegawaian.cetak-duk', compact(
+            'rows',
+            'status',
+            'search',
+            'sekolah',
+            'sekolahMeta',
+            'kepsek'
+        ));
+    }
+
+    /**
+     * Cetak Daftar Statistik Organisasi (DSO) Format A4
+     */
+    public function cetakDso()
+    {
+        $dsoData = app(KepegawaianLaporanService::class)->dso();
+        $sekolah = Sekolah::first();
+        $sekolahMeta = \App\Models\SekolahMeta::first();
+        $kepsek = Gtk::where('jenis_ptk_id_str', 'like', '%kepala sekolah%')->first();
+
+        return view('dashboard.kepegawaian.cetak-dso', compact(
+            'dsoData',
             'sekolah',
             'sekolahMeta',
             'kepsek'

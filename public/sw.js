@@ -6,7 +6,7 @@
    PRECACHE_ASSETS. Tanpa itu perangkat lama tetap menyajikan berkas basi.
    ========================================================================== */
 
-const CACHE_NAME = "sae-pwa-v1.9.1";
+const CACHE_NAME = "sae-pwa-v1.9.16";
 const OFFLINE_URL = "/offline";
 
 // Aset inti yang di-precache saat instalasi service worker
@@ -29,6 +29,7 @@ const PRECACHE_ASSETS = [
     "/css/dashboard-mobile-tables.css",
     "/css/dashboard-mobile-hardening.css",
     "/css/dashboard-minimal.css",
+    "/css/dashboard-peserta-didik.css",
     "/css/presensi.css",
     // Kartu pelajar CSS dipecah dari kartu-pelajar.css (urutan = cascade,
     // lihat resources/views/partials/kartu-pelajar-css.blade.php)
@@ -46,6 +47,7 @@ const PRECACHE_ASSETS = [
     "/js/dashboard.js",
     "/js/mobile-ui.js",
     "/js/table-scroll-hint.js",
+    "/js/peserta-didik.js",
     "/js/presensi-scan.js",
     "/vendor/jsqr/jsqr.min.js",
     "/vendor/fontawesome/css/all.min.css",
@@ -57,6 +59,9 @@ const PRECACHE_ASSETS = [
     "/vendor/sweetalert2/sweetalert2.all.min.js",
     "/vendor/chartjs/chart.umd.min.js",
     "/img/logo-icon.png",
+    "/img/banner/banner-sekolah.svg",
+    "/img/banner/banner-id-card.svg",
+    "/img/banner/banner-informasi.svg",
     "/img/icons/sae-icon-192x192.png",
     "/img/icons/sae-icon-512x512.png",
     "/img/icons/icon-192x192.png",

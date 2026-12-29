@@ -177,12 +177,47 @@ class JadwalPengaturanService
             'nama'         => 'Upacara Bendera',
         ];
 
+        $pembiasaanJamKe = max(1, (int) $request->input('pembiasaan.jam_ke', 1));
+        $pembiasaanDurasi = max(10, min(90, (int) $request->input('pembiasaan.durasi_menit', 40)));
+        $pembiasaanItems = [];
+        $rawItems = $request->input('pembiasaan.items');
+        if (is_array($rawItems)) {
+            foreach ($rawItems as $it) {
+                if (!is_array($it) || empty($it['aktif'])) {
+                    continue;
+                }
+                $hari = $it['hari'] ?? null;
+                if (!in_array($hari, JadwalPengaturan::HARI_SEKOLAH, true)) {
+                    continue;
+                }
+                $nama = trim((string) ($it['nama'] ?? ''));
+                $pembiasaanItems[] = [
+                    'hari'         => $hari,
+                    'nama'         => $nama !== '' ? $nama : 'Pembiasaan',
+                    'aktif'        => true,
+                    'jam_ke'       => max(1, (int) ($it['jam_ke'] ?? $pembiasaanJamKe)),
+                    'durasi_menit' => max(10, min(90, (int) ($it['durasi_menit'] ?? $pembiasaanDurasi))),
+                ];
+            }
+        } elseif ($request->filled('pembiasaan.hari')) {
+            // Kompatibilitas format lama: satu hari saja
+            $hariLama = $request->input('pembiasaan.hari');
+            if (in_array($hariLama, JadwalPengaturan::HARI_SEKOLAH, true)) {
+                $pembiasaanItems[] = [
+                    'hari'         => $hariLama,
+                    'nama'         => $request->input('pembiasaan.nama') ?: 'Pembiasaan',
+                    'aktif'        => true,
+                    'jam_ke'       => $pembiasaanJamKe,
+                    'durasi_menit' => $pembiasaanDurasi,
+                ];
+            }
+        }
+
         $pembiasaanConfig = [
             'aktif'        => !empty($request->input('pembiasaan.aktif')),
-            'hari'         => $request->input('pembiasaan.hari', 'Jumat'),
-            'jam_ke'       => (int) $request->input('pembiasaan.jam_ke', 1),
-            'durasi_menit' => (int) $request->input('pembiasaan.durasi_menit', 40),
-            'nama'         => $request->input('pembiasaan.nama') ?: 'Pembiasaan',
+            'jam_ke'       => $pembiasaanJamKe,
+            'durasi_menit' => $pembiasaanDurasi,
+            'items'        => $pembiasaanItems,
         ];
 
         $istirahatConfig = [];

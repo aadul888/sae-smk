@@ -24,6 +24,21 @@
                 request()->routeIs('dashboard.presensi.kelas*') ||
                 $isJadwalGuruActive;
         @endphp
+        @if ($role === 'guru')
+            <a href="{{ route('dashboard.sarpras.pengajuan.index') }}"
+                class="dash-nav-link {{ request()->routeIs('dashboard.sarpras.pengajuan*') ? 'active' : '' }}">
+                <span class="nav-icon"><i class="fas fa-fw fa-clipboard-list"></i></span>
+                <span class="nav-label">Pengajuan Barang</span>
+                @if (($n = $notifBadge(route('dashboard.sarpras.pengajuan.index'))) > 0)
+                    <span class="dash-nav-count">{{ $n }}</span>
+                @endif
+            </a>
+            <a href="{{ route('dashboard.aduan-bullying.index') }}"
+                class="dash-nav-link {{ request()->routeIs('dashboard.aduan-bullying*') ? 'active' : '' }}">
+                <span class="nav-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
+                <span class="nav-label">Aduan Bullying</span>
+            </a>
+        @endif
         @if ($hasAkademik)
             <div class="dash-nav-group {{ $isAkademikActive ? 'open active-group' : '' }}">
                 <button type="button" class="dash-nav-toggle">

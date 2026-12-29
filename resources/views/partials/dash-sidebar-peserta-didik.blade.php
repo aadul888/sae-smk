@@ -96,6 +96,11 @@
                             <span class="dash-nav-count">{{ $n }}</span>
                         @endif
                     </a>
+                    <a href="{{ route('dashboard.aduan-bullying.index') }}"
+                        class="dash-nav-sublink {{ request()->routeIs('dashboard.aduan-bullying*') ? 'active' : '' }}">
+                        <span class="nav-icon sub-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
+                        <span class="nav-label">Aduan Bullying</span>
+                    </a>
                 @endif
 
                 @if ($can('menu_jadwal_pelajaran') || $can('menu_jadwal_kbm'))

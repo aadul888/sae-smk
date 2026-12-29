@@ -22,12 +22,24 @@ class AutoSchedulerSwapResolver
         array &$rombelPureKbmJp,
         array &$guruDayJp,
         array $rombelDailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots,
         mixed $rombelMap,
         array $hariList,
         ?object $pengaturan
     ): void {
+        $breakSlots = AutoSchedulerSupport::normalizeBreakSlots($istirahatJamKe);
+        $pembiasaanMap = [];
+        foreach (\App\Models\JadwalPengaturan::getPembiasaanList() as $pb) {
+            $pembiasaanMap[$pb['hari']] = $pb['jam_ke'];
+        }
+        $isRoutineSlot = function (string $h, int $k) use ($breakSlots, $pembiasaanMap, $pengaturan): bool {
+            if (in_array($k, $breakSlots, true)) return true;
+            if ($k === 1 && $h === 'Senin' && !empty($pengaturan->upacara['aktif'])) return true;
+            if (($pembiasaanMap[$h] ?? null) === $k) return true;
+            return false;
+        };
+
         for ($round = 0; $round < 3; $round++) {
             $unallocatedAfterSwap = [];
             $anySwapped = false;
@@ -41,9 +53,7 @@ class AutoSchedulerSwapResolver
                     $dayMax = isset($rombelDailySlotCounts[$rId][$h]) ? $rombelDailySlotCounts[$rId][$h] : ($rombelDailySlotCounts[$h] ?? 12);
 
                     for ($k = 1; $k <= $dayMax; $k++) {
-                        if ($istirahatJamKe && $k === $istirahatJamKe) continue;
-                        if ($k === 1 && $h === 'Senin' && !empty($pengaturan->upacara['aktif'])) continue;
-                        if ($k === 1 && $h === 'Jumat' && !empty($pengaturan->pembiasaan['aktif'])) continue;
+                        if ($isRoutineSlot($h, $k)) continue;
 
                         if ($gId && !empty($guruOccupied[$gId][$h][$k])) continue;
 
@@ -139,9 +149,7 @@ class AutoSchedulerSwapResolver
                                 foreach ($hariList as $altH) {
                                     $altDayMax = isset($rombelDailySlotCounts[$rId][$altH]) ? $rombelDailySlotCounts[$rId][$altH] : ($rombelDailySlotCounts[$altH] ?? 12);
                                     for ($altK = 1; $altK <= $altDayMax; $altK++) {
-                                        if ($istirahatJamKe && $altK === $istirahatJamKe) continue;
-                                        if ($altK === 1 && $altH === 'Senin' && !empty($pengaturan->upacara['aktif'])) continue;
-                                        if ($altK === 1 && $altH === 'Jumat' && !empty($pengaturan->pembiasaan['aktif'])) continue;
+                                        if ($isRoutineSlot($altH, $altK)) continue;
 
                                         if ($altH === $h && $altK >= $bStart && $altK <= $bEnd) continue;
 
@@ -220,9 +228,7 @@ class AutoSchedulerSwapResolver
                     foreach ($hariList as $h) {
                         $dayMax = isset($rombelDailySlotCounts[$rId][$h]) ? $rombelDailySlotCounts[$rId][$h] : ($rombelDailySlotCounts[$h] ?? 12);
                         for ($k = 1; $k <= $dayMax; $k++) {
-                            if ($istirahatJamKe && $k === $istirahatJamKe) continue;
-                            if ($k === 1 && $h === 'Senin' && !empty($pengaturan->upacara['aktif'])) continue;
-                            if ($k === 1 && $h === 'Jumat' && !empty($pengaturan->pembiasaan['aktif'])) continue;
+                            if ($isRoutineSlot($h, $k)) continue;
 
                             if (!empty($rombelOccupied[$rId][$h][$k])) continue;
                             if (empty($guruOccupied[$gId][$h][$k])) continue;
@@ -349,12 +355,24 @@ class AutoSchedulerSwapResolver
         array &$rombelPureKbmJp,
         array &$guruDayJp,
         array $rombelDailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots,
         mixed $rombelMap,
         array $hariList,
         ?object $pengaturan
     ): void {
+        $breakSlots = AutoSchedulerSupport::normalizeBreakSlots($istirahatJamKe);
+        $pembiasaanMap = [];
+        foreach (\App\Models\JadwalPengaturan::getPembiasaanList() as $pb) {
+            $pembiasaanMap[$pb['hari']] = $pb['jam_ke'];
+        }
+        $isRoutineSlot = function (string $h, int $k) use ($breakSlots, $pembiasaanMap, $pengaturan): bool {
+            if (in_array($k, $breakSlots, true)) return true;
+            if ($k === 1 && $h === 'Senin' && !empty($pengaturan->upacara['aktif'])) return true;
+            if (($pembiasaanMap[$h] ?? null) === $k) return true;
+            return false;
+        };
+
         for ($round = 0; $round < 5; $round++) {
             $stillUnallocated = [];
             $anySwapped = false;
@@ -368,9 +386,7 @@ class AutoSchedulerSwapResolver
                 foreach ($hariList as $h) {
                     $dayMax = isset($rombelDailySlotCounts[$rId][$h]) ? $rombelDailySlotCounts[$rId][$h] : 12;
                     for ($k = 1; $k <= $dayMax; $k++) {
-                        if ($istirahatJamKe && $k === $istirahatJamKe && $h !== 'Jumat') continue;
-                        if ($k === 1 && $h === 'Senin' && !empty($pengaturan->upacara['aktif'])) continue;
-                        if ($k === 1 && $h === 'Jumat' && !empty($pengaturan->pembiasaan['aktif'])) continue;
+                        if ($isRoutineSlot($h, $k)) continue;
                         if (empty($rombelOccupied[$rId][$h][$k])) {
                             $emptySlots[] = ['hari' => $h, 'jam_ke' => $k];
                         }

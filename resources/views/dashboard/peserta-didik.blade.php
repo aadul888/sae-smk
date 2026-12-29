@@ -58,84 +58,145 @@
         </div>
     @endif
 
-    <!-- Welcome Banner -->
-    <div class="dash-banner">
-        <div>
-            <span class="dash-banner-greeting">{{ $greeting }}</span>
-            @php
-                $currentNisn = $pd->nisn ?? session('user.nisn');
-                $kelasSiswa = session('user.kelas', $pd->nama_rombel ?? 'XII RPL 1');
-            @endphp
-            <h2 class="dash-banner-name">
-                {{ $displayPdName }}@if ($kelasSiswa)<span class="dash-banner-meta"> &bull; {{ $kelasSiswa }}</span>@endif
-            </h2>
-            <p class="dash-banner-desc">
-                Ringkasan presensi, nilai, dan info akademik Anda.
-            </p>
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
-                @if ($currentNisn)
-                    <button type="button" class="btn-copy-nisn badge badge-info" data-nisn="{{ $currentNisn }}"
-                        title="NISN — klik untuk salin"
-                        style="cursor: pointer; font-family: var(--font-family-mono, monospace); border-style: dashed;">
-                        <span class="nisn-text">NISN {{ $currentNisn }}</span>
-                    </button>
-                @endif
-                <span class="badge badge-success">Aktif</span>
-                <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+    <!-- Welcome Banner (slider: sapaan + kartu pelajar + informasi sekolah) -->
+    @php
+        $currentNisn = $pd->nisn ?? session('user.nisn');
+        $kelasSiswa = session('user.kelas', $pd->nama_rombel ?? 'XII RPL 1');
+    @endphp
+    <div class="dash-banner dash-banner-slider" data-dash-slider>
+        <div class="dash-slider-track">
+            <div class="dash-slide dash-slide-welcome is-active" data-slide>
+                <div>
+                    <span class="dash-banner-greeting">{{ $greeting }}</span>
+                    <h2 class="dash-banner-name">
+                        {{ $displayPdName }}@if ($kelasSiswa)<span class="dash-banner-meta"> &bull; {{ $kelasSiswa }}</span>@endif
+                    </h2>
+                    <p class="dash-banner-desc">
+                        Ringkasan presensi, nilai, dan info akademik Anda.
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                        @if ($currentNisn)
+                            <button type="button" class="btn-copy-nisn badge badge-info" data-nisn="{{ $currentNisn }}"
+                                title="NISN — klik untuk salin"
+                                style="cursor: pointer; font-family: var(--font-family-mono, monospace); border-style: dashed;">
+                                <span class="nisn-text">NISN {{ $currentNisn }}</span>
+                            </button>
+                        @endif
+                        <span class="badge badge-success">Aktif</span>
+                        <span class="badge badge-primary">TA. {{ \App\Support\SemesterHelper::getActiveSemesterLabel() }}</span>
+                    </div>
+                </div>
             </div>
+            @if ($currentNisn)
+                @include('partials.dash-slide-id', ['cardType' => 'pelajar', 'cardId' => $currentNisn])
+            @endif
+            @include('partials.dash-slide-info', ['infoRole' => $userRole ?? 'peserta_didik'])
         </div>
-        @if ($currentNisn)
-            <div class="dash-banner-actions">
-                <button type="button" class="btn btn-outline" onclick="openKartuPelajarModal('{{ $currentNisn }}')"
-                    style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); border-color: var(--accent, #06b6d4); color: var(--accent, #06b6d4);"
-                    title="Lihat / Cetak Kartu Pelajar Digital" aria-label="Lihat / Cetak Kartu Pelajar Digital">
-                    <i class="fas fa-id-card"></i>
-                </button>
-            </div>
-        @endif
     </div>
 
-    <!-- Stats Counter -->
-    <div class="dash-stat-grid">
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background: rgba(6,182,212,0.15); color: var(--accent);">
-                <i class="fas fa-calendar-check"></i>
-            </div>
-            <div class="dash-stat-info">
-                <div class="dash-stat-value">{{ $stats['presensi_bulan_ini'] }}%</div>
-                <div class="dash-stat-label">Tingkat Kehadiran Bulan Ini</div>
+    @if ($presensiWidget['berlakukanMandiri'])
+    <!-- Kartu Utama: Presensi Mandiri (5 kondisi warna) -->
+    <div class="pd-presensi-hero" id="pdPresensi" data-state="gray"
+        data-aktif="{{ $presensiWidget['aktif'] ? '1' : '0' }}"
+        data-libur="{{ $presensiWidget['libur'] ? '1' : '0' }}"
+        data-alasan-libur="{{ $presensiWidget['alasanLibur'] }}"
+        data-can-submit="{{ $presensiWidget['canSubmit'] ? '1' : '0' }}"
+        data-require-camera="{{ $presensiWidget['requireCamera'] ? '1' : '0' }}"
+        data-require-location="{{ $presensiWidget['requireLocation'] ? '1' : '0' }}"
+        data-lat="{{ $presensiWidget['latitude'] ?? '' }}"
+        data-lon="{{ $presensiWidget['longitude'] ?? '' }}"
+        data-radius="{{ $presensiWidget['radius'] }}"
+        data-jam-masuk-mulai="{{ $presensiWidget['jamMasukMulai'] }}"
+        data-jam-masuk-selesai="{{ $presensiWidget['jamMasukSelesai'] }}"
+        data-jam-pulang-mulai="{{ $presensiWidget['jamPulangMulai'] }}"
+        data-toleransi="{{ $presensiWidget['toleransi'] }}"
+        data-sudah-masuk="{{ $presensiWidget['sudahMasuk'] ?? '' }}"
+        data-sudah-pulang="{{ $presensiWidget['sudahPulang'] ?? '' }}"
+        data-store-url="{{ $presensiWidget['storeUrl'] }}">
+
+        <div class="pd-presensi-head">
+            <h3 class="pd-presensi-title"><i class="fas fa-clock-rotate-left me-1"></i> Presensi Mandiri</h3>
+            <div class="pd-presensi-now">
+                <span class="pd-presensi-clock" id="pdPresensiClock">--:--:--</span>
+                <span class="pd-presensi-date" id="pdPresensiDate">--</span>
             </div>
         </div>
 
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background: rgba(16,185,129,0.15); color: var(--success, #10b981);">
-                <i class="fas fa-user-check"></i>
-            </div>
-            <div class="dash-stat-info">
-                <div class="dash-stat-value">{{ $stats['hadir_hari'] }} Hari</div>
-                <div class="dash-stat-label">Total Hadir (Izin: {{ $stats['izin_hari'] }})</div>
-            </div>
+        <div class="pd-presensi-btn-wrap">
+            <button type="button" class="pd-presensi-btn" id="pdPresensiBtn"
+                aria-label="Presensi mandiri" title="Presensi mandiri">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+            </button>
         </div>
 
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background: rgba(99,102,241,0.15); color: var(--primary);">
-                <i class="fas fa-star"></i>
-            </div>
-            <div class="dash-stat-info">
-                <div class="dash-stat-value">{{ $stats['poin_prestasi'] }} Poin</div>
-                <div class="dash-stat-label">Poin Prestasi &amp; Sikap</div>
-            </div>
-        </div>
+        <p class="pd-presensi-state" id="pdPresensiState" aria-live="polite">Memuat status presensi...</p>
+        <p class="pd-presensi-hint" id="pdPresensiHint">Mendeteksi waktu, izin, dan lokasi.</p>
 
-        <div class="dash-stat-card">
-            <div class="dash-stat-icon" style="background: rgba(239,68,68,0.15); color: var(--danger, #ef4444);">
-                <i class="fas fa-shield-halved"></i>
+        <div class="pd-presensi-meta">
+            <span><i class="fas fa-door-open"></i> Masuk {{ $presensiWidget['jamMasukMulai'] }}–{{ $presensiWidget['jamMasukSelesai'] }}</span>
+            <span><i class="fas fa-right-from-bracket"></i> Pulang {{ $presensiWidget['jamPulangMulai'] }}</span>
+            @if ($presensiWidget['latitude'] !== null && $presensiWidget['longitude'] !== null)
+                <span><i class="fas fa-location-dot"></i> Radius {{ $presensiWidget['radius'] }} m</span>
+            @endif
+            @if ($presensiWidget['sudahMasuk'])
+                <span><i class="fas fa-circle-check"></i> Masuk {{ $presensiWidget['sudahMasuk'] }}</span>
+            @endif
+            @if ($presensiWidget['sudahPulang'])
+                <span><i class="fas fa-circle-check"></i> Pulang {{ $presensiWidget['sudahPulang'] }}</span>
+            @endif
+        </div>
+    </div>
+
+    <!-- Modal Kamera Selfie Presensi -->
+    <div class="pd-modal" id="pdPresensiModal" role="dialog" aria-modal="true"
+        aria-labelledby="pdPresensiModalTitle" hidden>
+        <div class="pd-modal-dialog">
+            <div class="pd-modal-head">
+                <h3 class="pd-modal-title" id="pdPresensiModalTitle">Presensi Mandiri</h3>
+                <button type="button" class="pd-modal-close" id="pdPresensiClose" title="Tutup" aria-label="Tutup">
+                    <i class="fas fa-xmark"></i>
+                </button>
             </div>
-            <div class="dash-stat-info">
-                <div class="dash-stat-value">{{ $stats['poin_pelanggaran'] }} Poin</div>
-                <div class="dash-stat-label">Pelanggaran / Disiplin</div>
+            <div class="pd-modal-now">
+                <span class="pd-modal-clock" id="pdPresensiModalClock">--:--:--</span>
+                <span class="pd-modal-date" id="pdPresensiModalDate">--</span>
+            </div>
+            <div class="pd-modal-alert" id="pdPresensiAlert" role="alert"></div>
+            <div class="pd-modal-lokasi" id="pdPresensiLokasi">Mendeteksi lokasi...</div>
+            <div class="pd-modal-camera">
+                <video id="pdPresensiVideo" autoplay playsinline muted></video>
+                <img id="pdPresensiPreview" alt="Pratinjau foto presensi">
+                <div class="pd-modal-placeholder" id="pdPresensiPlaceholder">
+                    <i class="fas fa-camera"></i>
+                    <span>Menyiapkan kamera...</span>
+                </div>
+            </div>
+            <div class="pd-modal-actions">
+                <button type="button" class="pd-modal-shutter" id="pdPresensiAmbil" style="display: none;"
+                    aria-label="Ambil foto dan kirim presensi" title="Ambil foto &amp; kirim presensi">
+                    <i class="fas fa-camera" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
+    </div>
+    @endif
+
+    <!-- Stats Counter: Ring Chart -->
+    <div class="dash-stat-grid pd-ring-grid">
+        @foreach ($statRings as $ring)
+            <div class="dash-stat-card pd-ring-card">
+                <div class="pd-ring" style="--pd-pct: {{ $ring['pct'] }}; --pd-ring-color: {{ $ring['warna'] }};"
+                    role="img" aria-label="{{ $ring['label'] }}: {{ $ring['nilai'] }}">
+                    <span class="pd-ring-body">
+                        <span class="pd-ring-value">{{ $ring['nilai'] }}</span>
+                        @if ($ring['sub'] !== '')
+                            <span class="pd-ring-sub">{{ $ring['sub'] }}</span>
+                        @endif
+                    </span>
+                </div>
+                <div class="pd-ring-label">{{ $ring['label'] }}</div>
+            </div>
+        @endforeach
     </div>
 
     @if (!empty($pipTerdaftar))

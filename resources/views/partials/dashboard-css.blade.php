@@ -19,6 +19,7 @@
         'dashboard-mobile-tables.css',
         'dashboard-mobile-hardening.css',
         'dashboard-minimal.css',
+        'dashboard-peserta-didik.css',
     ] as $dashCssFile)
     @php
         $dashCssPath = public_path('css/' . $dashCssFile);

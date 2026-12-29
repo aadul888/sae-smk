@@ -309,6 +309,7 @@ class PesertaDidikQueryService
             'meta' => $meta,
             'foto_url' => $meta?->foto_url,
             'foto_size' => $meta?->formatted_foto_size,
+            'ekskul' => \App\Models\EkskulAnggota::untukSiswa((string) $pesertaDidik->peserta_didik_id),
             'pembelajaran' => $pembelajaran,
             'total_mapel' => $pembelajaran->count(),
             'total_jam' => $pembelajaran->sum(fn($p) => (int) ($p->jam_mengajar_per_minggu ?? 0)),

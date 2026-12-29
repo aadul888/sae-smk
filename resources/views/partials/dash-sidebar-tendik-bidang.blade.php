@@ -1,4 +1,19 @@
     {{-- Layanan Tendik (Per-Bidang Langsung: Kepegawaian, Persuratan, Kesiswaan, dsb.) --}}
+    @if ($role === 'tendik' && !$hasKepalaTas)
+        <a href="{{ route('dashboard.sarpras.pengajuan.index') }}"
+            class="dash-nav-link {{ request()->routeIs('dashboard.sarpras.pengajuan*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="fas fa-fw fa-clipboard-list"></i></span>
+            <span class="nav-label">Pengajuan Barang</span>
+            @if (($n = $notifBadge(route('dashboard.sarpras.pengajuan.index'))) > 0)
+                <span class="dash-nav-count">{{ $n }}</span>
+            @endif
+        </a>
+        <a href="{{ route('dashboard.aduan-bullying.index') }}"
+            class="dash-nav-link {{ request()->routeIs('dashboard.aduan-bullying*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
+            <span class="nav-label">Aduan Bullying</span>
+        </a>
+    @endif
     @php
         $isTendikRole = $role === 'tendik';
         $tendikDutyList = collect($userDuties)->filter(function ($d) {
@@ -69,6 +84,16 @@
                     @if (($n = $notifBadge(route('dashboard.kepegawaian.index', ['tab' => 'cuti']))) > 0)
                         <span class="dash-nav-count">{{ $n }}</span>
                     @endif
+                </a>
+                <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'duk']) }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'duk' ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-layer-group"></i></span>
+                    <span class="nav-label">DUK</span>
+                </a>
+                <a href="{{ route('dashboard.kepegawaian.index', ['tab' => 'dso']) }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.kepegawaian.*') && request()->query('tab') === 'dso' ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-chart-pie"></i></span>
+                    <span class="nav-label">DSO</span>
                 </a>
             </div>
         </div>

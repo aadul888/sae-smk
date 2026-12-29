@@ -15,7 +15,7 @@ class AutoSchedulerPlacementService
         int $dur,
         array &$rombelOccupied,
         array $dailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe = [],
         bool $allowGaps = false,
         bool $isPkl = false
     ): array {
@@ -23,44 +23,42 @@ class AutoSchedulerPlacementService
             ? $dailySlotCounts[$rId][$h] 
             : ($dailySlotCounts[$h] ?? 12);
         $rOcc = $rombelOccupied[$rId][$h] ?? [];
-
-        $morningMax = ($h === 'Jumat' || !$istirahatJamKe) ? $dayMax : ($istirahatJamKe - 1);
+        $breaks = AutoSchedulerSupport::normalizeBreakSlots($istirahatJamKe);
         $candidates = [];
 
-        // 1. Sesi Pagi
+        $rangeFree = function (int $startK, int $endK) use (&$rOcc, $breaks): bool {
+            if (AutoSchedulerSupport::rangeHasBreak($startK, $endK, $breaks)) {
+                return false;
+            }
+            for ($k = $startK; $k <= $endK; $k++) {
+                if (!empty($rOcc[$k])) return false;
+            }
+            return true;
+        };
+
+        // 1. Sesi Pagi (sebelum istirahat pertama, atau seluruh rentang jika tanpa istirahat)
+        $firstBreak = $breaks[0] ?? null;
+        $morningMax = $firstBreak ? min($dayMax, $firstBreak - 1) : $dayMax;
         for ($startK = 1; $startK <= ($morningMax - $dur + 1); $startK++) {
             $endK = $startK + $dur - 1;
-            $free = true;
-            for ($k = $startK; $k <= $endK; $k++) {
-                if (!empty($rOcc[$k])) { $free = false; break; }
-            }
-            if ($free) {
-                $candidates[] = [
-                    'start' => $startK,
-                    'end'   => $endK,
-                    'split' => false,
-                ];
+            if ($rangeFree($startK, $endK)) {
+                $candidates[] = ['start' => $startK, 'end' => $endK, 'split' => false];
             }
         }
 
-        // 2. Bridge Across Break (Pagi -> Siang)
-        if ($h !== 'Jumat' && $istirahatJamKe && $dur > 1) {
-            for ($pagiFit = min($dur - 1, $morningMax); $pagiFit >= 1; $pagiFit--) {
-                $siangFit = $dur - $pagiFit;
-                $sp = $morningMax - $pagiFit + 1;
-                $ep = $morningMax;
-                $ss = $istirahatJamKe + 1;
-                $es = $ss + $siangFit - 1;
+        // 2. Bridge Across Break (Pagi -> Siang) untuk setiap jam istirahat
+        if ($dur > 1) {
+            foreach ($breaks as $br) {
+                if ($br <= 1 || $br >= $dayMax) continue;
+                for ($pagiFit = min($dur - 1, $br - 1); $pagiFit >= 1; $pagiFit--) {
+                    $siangFit = $dur - $pagiFit;
+                    $sp = $br - $pagiFit;
+                    $ep = $br - 1;
+                    $ss = $br + 1;
+                    $es = $ss + $siangFit - 1;
 
-                if ($es <= $dayMax && $sp >= 1) {
-                    $free = true;
-                    for ($k = $sp; $k <= $ep; $k++) {
-                        if (!empty($rOcc[$k])) { $free = false; break; }
-                    }
-                    for ($k = $ss; $k <= $es; $k++) {
-                        if (!empty($rOcc[$k])) { $free = false; break; }
-                    }
-                    if ($free) {
+                    if ($es > $dayMax || $sp < 1) continue;
+                    if ($rangeFree($sp, $ep) && $rangeFree($ss, $es)) {
                         $candidates[] = [
                             'start_pagi'  => $sp,
                             'end_pagi'    => $ep,
@@ -75,41 +73,23 @@ class AutoSchedulerPlacementService
             }
         }
 
-        // 3. Sesi Siang
-        if ($h !== 'Jumat' && $istirahatJamKe) {
-            $afternoonStart = $istirahatJamKe + 1;
+        // 3. Sesi setelah istirahat pertama (siang)
+        if ($firstBreak) {
+            $afternoonStart = $firstBreak + 1;
             for ($startK = $afternoonStart; $startK <= ($dayMax - $dur + 1); $startK++) {
                 $endK = $startK + $dur - 1;
-                $free = true;
-                for ($k = $startK; $k <= $endK; $k++) {
-                    if (!empty($rOcc[$k])) { $free = false; break; }
-                }
-                if ($free) {
-                    $candidates[] = [
-                        'start' => $startK,
-                        'end'   => $endK,
-                        'split' => false,
-                    ];
+                if ($rangeFree($startK, $endK)) {
+                    $candidates[] = ['start' => $startK, 'end' => $endK, 'split' => false];
                 }
             }
         }
 
-        // 4. Fallback Cadangan
+        // 4. Fallback Cadangan (boleh ada lubang, tetap tidak boleh menabrak istirahat)
         if (empty($candidates) && $allowGaps) {
             for ($startK = 1; $startK <= ($dayMax - $dur + 1); $startK++) {
                 $endK = $startK + $dur - 1;
-                if ($istirahatJamKe && $startK <= $istirahatJamKe && $endK >= $istirahatJamKe) continue;
-
-                $free = true;
-                for ($k = $startK; $k <= $endK; $k++) {
-                    if (!empty($rOcc[$k])) { $free = false; break; }
-                }
-                if ($free) {
-                    $candidates[] = [
-                        'start' => $startK,
-                        'end'   => $endK,
-                        'split' => false,
-                    ];
+                if ($rangeFree($startK, $endK)) {
+                    $candidates[] = ['start' => $startK, 'end' => $endK, 'split' => false];
                     break;
                 }
             }
@@ -220,9 +200,10 @@ class AutoSchedulerPlacementService
         array &$rombelOccupied,
         array &$guruOccupied,
         array $dailySlotCounts,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         array $slots
     ): void {
+        $breaks = AutoSchedulerSupport::normalizeBreakSlots($istirahatJamKe);
         usort($batchInserts, function ($a, $b) {
             if ($a['rombongan_belajar_id'] !== $b['rombongan_belajar_id']) {
                 return strcmp($a['rombongan_belajar_id'], $b['rombongan_belajar_id']);
@@ -248,50 +229,10 @@ class AutoSchedulerPlacementService
                 $end   = (int) $item['jam_ke_selesai'];
                 $dur   = $end - $start + 1;
 
-                if ($istirahatJamKe && $start > $istirahatJamKe) {
-                    $morningMax = $istirahatJamKe - 1;
-                    for ($mStart = 1; $mStart <= ($morningMax - $dur + 1); $mStart++) {
-                        $mEnd = $mStart + $dur - 1;
-                        $mFree = true;
-                        for ($mk = $mStart; $mk <= $mEnd; $mk++) {
-                            if (!empty($rombelOccupied[$rId][$h][$mk])) {
-                                $mFree = false;
-                                break;
-                            }
-                            if ($gId && !empty($guruOccupied[$gId][$h][$mk])) {
-                                $mFree = false;
-                                break;
-                            }
-                        }
-
-                        if ($mFree) {
-                            for ($k = $start; $k <= $end; $k++) {
-                                unset($rombelOccupied[$rId][$h][$k]);
-                                if ($gId) unset($guruOccupied[$gId][$h][$k]);
-                            }
-
-                            for ($k = $mStart; $k <= $mEnd; $k++) {
-                                $rombelOccupied[$rId][$h][$k] = true;
-                                if ($gId) $guruOccupied[$gId][$h][$k] = true;
-                            }
-
-                            $item['jam_ke_mulai'] = $mStart;
-                            $item['jam_ke_selesai'] = $mEnd;
-                            $item['jam_mulai'] = $slots[$mStart]['mulai'] ? (strlen($slots[$mStart]['mulai']) === 5 ? $slots[$mStart]['mulai'] . ':00' : $slots[$mStart]['mulai']) : $item['jam_mulai'];
-                            $item['jam_selesai'] = $slots[$mEnd]['selesai'] ? (strlen($slots[$mEnd]['selesai']) === 5 ? $slots[$mEnd]['selesai'] . ':00' : $slots[$mEnd]['selesai']) : $item['jam_selesai'];
-
-                            $anyMoved = true;
-                            break;
-                        }
-                    }
-                    if ($anyMoved) continue;
-                }
-
-                $minAllowed = ($istirahatJamKe && $start > $istirahatJamKe) ? ($istirahatJamKe + 1) : 1;
-                for ($targetStart = $minAllowed; $targetStart < $start; $targetStart++) {
+                for ($targetStart = 1; $targetStart < $start; $targetStart++) {
                     $targetEnd = $targetStart + $dur - 1;
 
-                    if ($istirahatJamKe && $start <= $istirahatJamKe && $targetEnd >= $istirahatJamKe) {
+                    if ($breaks && AutoSchedulerSupport::rangeHasBreak($targetStart, $targetEnd, $breaks)) {
                         continue;
                     }
 

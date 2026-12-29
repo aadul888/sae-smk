@@ -34,84 +34,36 @@
         };
     @endphp
 
-    <!-- Desktop Segmented Tabs -->
-    <div class="dash-tabs-nav dash-desktop-tabs">
-        <a href="{{ $tabUrl('admin') }}" class="btn {{ $activeTab === 'admin' ? 'btn-primary' : 'btn-outline' }}">
-            <i class="fas fa-user-shield me-1"></i> Administrator ({{ $counts['admin'] }})
-        </a>
-        <a href="{{ $tabUrl('guru') }}" class="btn {{ $activeTab === 'guru' ? 'btn-primary' : 'btn-outline' }}">
-            <i class="fas fa-chalkboard-user me-1"></i> Guru ({{ $counts['guru'] }})
-        </a>
-        <a href="{{ $tabUrl('tendik') }}" class="btn {{ $activeTab === 'tendik' ? 'btn-primary' : 'btn-outline' }}">
-            <i class="fas fa-id-badge me-1"></i> Tendik ({{ $counts['tendik'] }})
-        </a>
-        <a href="{{ $tabUrl('peserta_didik') }}"
-            class="btn {{ $activeTab === 'peserta_didik' ? 'btn-primary' : 'btn-outline' }}">
-            <i class="fas fa-user-graduate me-1"></i> Peserta Didik ({{ $counts['peserta_didik'] }})
-        </a>
-        <a href="{{ $tabUrl('tugas_tambahan') }}"
-            class="btn {{ $activeTab === 'tugas_tambahan' ? 'btn-primary' : 'btn-outline' }}">
-            <i class="fas fa-briefcase me-1"></i> Tugas Tambahan ({{ $counts['tugas_tambahan'] ?? 0 }})
-        </a>
-    </div>
+    <!-- Tab Navigasi Baku SAE (.periode-nav-wrapper) -->
+    <div class="periode-nav-wrapper" style="margin-bottom: 16px;">
+        @php
+            $penggunaTabs = [
+                'admin' => 'Administrator',
+                'guru' => 'Guru',
+                'tendik' => 'Tendik',
+                'peserta_didik' => 'Peserta Didik',
+                'tugas_tambahan' => 'Tugas Tambahan',
+            ];
+        @endphp
+        <div class="periode-nav-desktop">
+            @foreach ($penggunaTabs as $tabKey => $tabLabel)
+                <a href="{{ $tabUrl($tabKey) }}"
+                    class="periode-nav-tab {{ $activeTab === $tabKey ? 'active' : '' }}">
+                    {{ $tabLabel }} ({{ $counts[$tabKey] ?? 0 }})
+                </a>
+            @endforeach
+        </div>
 
-    <!-- Mobile Custom Dropdown Selector -->
-    <div class="dash-mobile-tab-select-wrap">
-        <div class="dash-custom-dropdown">
-            <button type="button" class="custom-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
-                <div class="custom-dropdown-trigger-label">
-                    <i
-                        class="fas {{ $activeTab === 'admin' ? 'fa-user-shield' : ($activeTab === 'guru' ? 'fa-chalkboard-user' : ($activeTab === 'tendik' ? 'fa-id-badge' : ($activeTab === 'tugas_tambahan' ? 'fa-briefcase' : 'fa-user-graduate'))) }} text-primary me-2"></i>
-                    <span>{{ $activeTab === 'admin' ? 'Administrator' : ($activeTab === 'guru' ? 'Guru' : ($activeTab === 'tendik' ? 'Tendik' : ($activeTab === 'tugas_tambahan' ? 'Tugas Tambahan' : 'Peserta Didik'))) }}</span>
-                    <span class="badge badge-primary badge-sm ms-2">{{ $counts[$activeTab] ?? 0 }}</span>
-                </div>
-                <i class="fas fa-chevron-down custom-dropdown-arrow"></i>
-            </button>
-            <div class="custom-dropdown-menu" role="listbox">
-                <a href="{{ $tabUrl('admin') }}"
-                    class="custom-dropdown-item {{ $activeTab === 'admin' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-user-shield text-primary me-2"></i>
-                        <span>Administrator</span>
-                    </div>
-                    <span
-                        class="badge {{ $activeTab === 'admin' ? 'badge-primary' : 'badge-outline' }} badge-sm">{{ $counts['admin'] }}</span>
-                </a>
-                <a href="{{ $tabUrl('guru') }}" class="custom-dropdown-item {{ $activeTab === 'guru' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-chalkboard-user text-primary me-2"></i>
-                        <span>Guru</span>
-                    </div>
-                    <span
-                        class="badge {{ $activeTab === 'guru' ? 'badge-primary' : 'badge-outline' }} badge-sm">{{ $counts['guru'] }}</span>
-                </a>
-                <a href="{{ $tabUrl('tendik') }}"
-                    class="custom-dropdown-item {{ $activeTab === 'tendik' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-id-badge text-primary me-2"></i>
-                        <span>Tendik</span>
-                    </div>
-                    <span
-                        class="badge {{ $activeTab === 'tendik' ? 'badge-primary' : 'badge-outline' }} badge-sm">{{ $counts['tendik'] }}</span>
-                </a>
-                <a href="{{ $tabUrl('peserta_didik') }}"
-                    class="custom-dropdown-item {{ $activeTab === 'peserta_didik' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-user-graduate text-primary me-2"></i>
-                        <span>Peserta Didik</span>
-                    </div>
-                    <span
-                        class="badge {{ $activeTab === 'peserta_didik' ? 'badge-primary' : 'badge-outline' }} badge-sm">{{ $counts['peserta_didik'] }}</span>
-                </a>
-                <a href="{{ $tabUrl('tugas_tambahan') }}"
-                    class="custom-dropdown-item {{ $activeTab === 'tugas_tambahan' ? 'active' : '' }}">
-                    <div class="dropdown-item-left">
-                        <i class="fas fa-briefcase text-primary me-2"></i>
-                        <span>Tugas Tambahan</span>
-                    </div>
-                    <span
-                        class="badge {{ $activeTab === 'tugas_tambahan' ? 'badge-primary' : 'badge-outline' }} badge-sm">{{ $counts['tugas_tambahan'] ?? 0 }}</span>
-                </a>
+        <div class="periode-nav-mobile">
+            <div class="periode-mobile-select-box" style="margin-bottom: 0;">
+                <label>Pilih Kategori</label>
+                <select id="penggunaTabMobile" class="periode-mobile-select form-select">
+                    @foreach ($penggunaTabs as $tabKey => $tabLabel)
+                        <option value="{{ $tabUrl($tabKey) }}" @selected($activeTab === $tabKey)>
+                            {{ $tabLabel }} ({{ $counts[$tabKey] ?? 0 }})
+                        </option>
+                    @endforeach
+                </select>
             </div>
         </div>
     </div>
@@ -550,8 +502,7 @@
                         <input type="text" name="alamat" id="inputAlamat">
                     </div>
                     <div class="form-group-compact full-width">
-                        <label><i class="fas fa-id-card text-primary me-1"></i> UID Kartu RFID (Akses Kiosk
-                            Terminal)</label>
+                        <label>UID Kartu RFID (Kiosk Terminal)</label>
                         <input type="text" name="rfid_uid" id="inputRfidUid"
                             placeholder="Tempel kartu RFID atau ketik UID..." autocomplete="off">
                         <div class="input-hint">Digunakan untuk membuka akses layar pemindai terminal kiosk presensi secara
@@ -585,7 +536,7 @@
         <div class="card" style="max-width: 580px; width: 92%; max-height: 90vh; overflow-y: auto; margin: 0; border-radius: var(--radius-xl, 16px); padding: 22px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 700; color: var(--text-color); margin: 0;">
-                    <i class="fas fa-user-plus text-primary me-2"></i> Tambah Penugasan Tugas Tambahan
+                    Tambah Penugasan
                 </h3>
                 <button type="button" id="btnCloseDutyModal"
                     style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: var(--text-md, 1rem);" aria-label="Tutup"><i
@@ -602,10 +553,7 @@
                             data-people-search="{{ route('dashboard.people.search') }}" data-people-kind="personel"
                             data-people-target="#dutyPersonelId" data-people-require-selection="true">
                         <input type="hidden" id="dutyPersonelId" name="ptk_id">
-                        <small class="d-block mt-1"
-                            style="color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">
-                            <i class="fas fa-info-circle text-primary me-1"></i> Ketik minimal 2 huruf. GTK Dapodik maupun pengguna manual (di luar Dapodik) dapat dipilih.
-                        </small>
+                        <div class="input-hint">Ketik minimal 2 huruf. GTK Dapodik maupun pengguna manual dapat dipilih.</div>
                     </div>
 
                     <div class="form-group-compact full-width">
@@ -618,9 +566,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <small class="d-block mt-1" style="color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">
-                            <i class="fas fa-circle-info text-primary me-1"></i> Jabatan wakasek hanya untuk <strong>1 orang</strong> per bidang. Staf bidang wakasek dan Guru BP/BK boleh dipegang <strong>lebih dari satu orang</strong>.
-                        </small>
+                        <div class="input-hint">Jabatan wakasek <strong>1 orang</strong> per bidang; Staf Waka dan Guru BK boleh lebih dari satu.</div>
                     </div>
 
                     <div class="form-group-compact full-width" id="dutyRombelWrap" style="display: none;">
@@ -636,7 +582,7 @@
                     <div class="form-group-compact full-width" id="dutyJurusanWrap" style="display: none;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <label style="margin: 0; font-weight: 700; color: var(--text-color);">
-                                <i class="fas fa-graduation-cap text-primary me-1"></i> Cakupan Jurusan / Keahlian
+                                Cakupan Jurusan / Keahlian
                             </label>
                             <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">
                                 Centang sesuai penugasan
@@ -647,7 +593,6 @@
                                 <div class="jurusan-group-box" style="border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); background: var(--bg-card, rgba(255,255,255,0.03)); padding: 8px 10px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed var(--border-color); padding-bottom: 4px;">
                                         <div style="font-weight: 700; font-size: var(--text-sm, 0.8125rem); color: var(--text-color); display: flex; align-items: center; gap: 6px;">
-                                            <i class="fas fa-folder-tree text-primary" style="font-size: var(--text-xs, 0.75rem);"></i>
                                             <span>{{ $group['name'] }}</span>
                                             @if(!empty($group['singkatan']))
                                                 <span class="badge badge-primary ms-1" style="font-size: var(--text-xs, 0.75rem); padding: 2px 6px;">{{ $group['singkatan'] }}</span>
@@ -678,9 +623,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <small style="display: block; margin-top: 5px; color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">
-                            <i class="fas fa-info-circle text-primary me-1"></i> Pilih Program Keahlian (Kelas X) dan/atau Konsentrasi Keahlian (Kelas XI &amp; XII). Kosongkan jika berlaku lintas semua jurusan sekolah.
-                        </small>
+                        <div class="input-hint">Pilih Kelas X (Program) dan/atau XI–XII (Konsentrasi). Kosongkan untuk semua jurusan.</div>
                     </div>
 
                     <div class="form-group-compact">
@@ -722,7 +665,7 @@
             style="max-width: 580px; width: 92%; max-height: 90vh; overflow-y: auto; margin: 0; border-radius: var(--radius-xl, 16px); padding: 22px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <h3 style="font-size: var(--text-lg, 1.125rem); font-weight: 700; color: var(--text-color); margin: 0;">
-                    <i class="fas fa-pen-to-square text-primary me-2"></i> Ubah Penugasan Tugas Tambahan
+                    Ubah Penugasan
                 </h3>
                 <button type="button" id="btnCloseEditDuty" onclick="closeEditDutyModal()"
                     style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: var(--text-md, 1rem);" aria-label="Tutup"><i
@@ -743,7 +686,7 @@
                     <div class="form-group-compact full-width" id="editDutyJurusanWrap" style="display: none;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <label style="margin: 0; font-weight: 700; color: var(--text-color);">
-                                <i class="fas fa-graduation-cap text-primary me-1"></i> Cakupan Jurusan / Keahlian
+                                Cakupan Jurusan / Keahlian
                             </label>
                             <span style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted);">
                                 Centang sesuai penugasan
@@ -754,7 +697,6 @@
                                 <div class="jurusan-group-box" style="border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); background: var(--bg-card, rgba(255,255,255,0.03)); padding: 8px 10px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px dashed var(--border-color); padding-bottom: 4px;">
                                         <div style="font-weight: 700; font-size: var(--text-sm, 0.8125rem); color: var(--text-color); display: flex; align-items: center; gap: 6px;">
-                                            <i class="fas fa-folder-tree text-primary" style="font-size: var(--text-xs, 0.75rem);"></i>
                                             <span>{{ $group['name'] }}</span>
                                             @if(!empty($group['singkatan']))
                                                 <span class="badge badge-primary ms-1" style="font-size: var(--text-xs, 0.75rem); padding: 2px 6px;">{{ $group['singkatan'] }}</span>
@@ -785,9 +727,7 @@
                                 </div>
                             @endforeach
                         </div>
-                        <small style="display: block; margin-top: 5px; color: var(--text-muted); font-size: var(--text-xs, 0.75rem);">
-                            <i class="fas fa-info-circle text-primary me-1"></i> Pilih Program Keahlian (Kelas X) dan/atau Konsentrasi Keahlian (Kelas XI &amp; XII). Kosongkan jika berlaku lintas semua jurusan sekolah.
-                        </small>
+                        <div class="input-hint">Pilih Kelas X (Program) dan/atau XI–XII (Konsentrasi). Kosongkan untuk semua jurusan.</div>
                     </div>
 
                     <div class="form-group-compact full-width" id="editDutyRombelWrap" style="display: none;">

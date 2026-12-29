@@ -845,6 +845,7 @@
     .dash-header .dash-icon-btn,
     .dash-header .theme-toggle-btn,
     .dash-header .dash-user-btn,
+    .dash-header .dash-header-avatar,
     .dash-header .dash-user-btn .dash-user-avatar,
     .dash-header .dash-user-btn .dash-user-avatar-placeholder {
         width: 44px !important;

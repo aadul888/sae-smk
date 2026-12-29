@@ -256,6 +256,15 @@
                                 <td data-label="Aksi" style="padding: 14px 18px; text-align: right;">
                                     <div class="table-actions" style="justify-content: flex-end; gap: 6px;">
                                         @if ($canUpdate)
+                                            <button type="button" class="btn-icon btn-restock-bhp"
+                                                data-id="{{ $item->id }}" data-nama="{{ $item->nama_item }}"
+                                                data-satuan="{{ $item->satuan }}"
+                                                data-stoktotal="{{ (float) $item->stok_total }}"
+                                                data-stoktersedia="{{ (float) $item->stok_tersedia }}"
+                                                data-exp="{{ $item->tgl_kedaluwarsa }}"
+                                                data-sumber="{{ $item->sumber_dana }}" title="Re-stock Bahan">
+                                                <i class="fas fa-boxes-packing"></i>
+                                            </button>
                                             <button type="button" class="btn-icon btn-edit-bhp"
                                                 data-id="{{ $item->id }}" data-lab="{{ $item->ruang_lab_nama }}"
                                                 data-kode="{{ $item->kode_item }}" data-nama="{{ $item->nama_item }}"

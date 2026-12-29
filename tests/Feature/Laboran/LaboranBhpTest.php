@@ -51,6 +51,53 @@ class LaboranBhpTest extends LaboranTestCase
         $this->assertStringStartsWith('BHP-', $row->kode_item);
     }
 
+    public function test_restock_bhp_menambah_stok_dan_jumlah_baik(): void
+    {
+        $id = DB::table('laboran_bahan_alat')->insertGetId([
+            'ruang_lab_nama' => 'Lab Kimia', 'kode_item' => 'BHP-RESTOCK-1', 'nama_item' => 'Alkohol Restock',
+            'jenis' => 'bahan_habis_pakai', 'stok_total' => 4, 'stok_tersedia' => 2,
+            'jumlah_baik' => 2, 'jumlah_rusak_ringan' => 2,
+            'satuan' => 'botol', 'kondisi' => 'baik', 'jurusan_id' => self::JUR_ATPH,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->withSession($this->adminSession())
+            ->postJson(route('dashboard.laboran.bhp.restock', $id), [
+                'jumlah' => 6, 'tanggal_pengadaan' => '2026-12-28',
+            ])->assertStatus(200)->assertJson(['status' => 'success']);
+
+        $row = DB::table('laboran_bahan_alat')->where('id', $id)->first();
+        $this->assertEquals(10, (float) $row->stok_total);
+        $this->assertEquals(8, (float) $row->stok_tersedia);
+        $this->assertEquals(8, (float) $row->jumlah_baik);
+        $this->assertEquals(2, (float) $row->jumlah_rusak_ringan);
+    }
+
+    public function test_update_bhp_menyinkronkan_kondisi_dan_validasi_stok(): void
+    {
+        $id = DB::table('laboran_bahan_alat')->insertGetId([
+            'ruang_lab_nama' => 'Lab Kimia', 'kode_item' => 'BHP-UPDATE-1', 'nama_item' => 'Aquades Update',
+            'jenis' => 'bahan_habis_pakai', 'stok_total' => 10, 'stok_tersedia' => 10,
+            'jumlah_baik' => 10, 'satuan' => 'botol', 'kondisi' => 'baik', 'jurusan_id' => self::JUR_ATPH,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $payload = [
+            'ruang_lab_nama' => 'Lab Kimia', 'nama_item' => 'Aquades Update',
+            'stok_total' => 12, 'stok_tersedia' => 12, 'satuan' => 'botol', 'kondisi' => 'baik',
+        ];
+        $this->withSession($this->adminSession())
+            ->putJson(route('dashboard.laboran.bhp.update', $id), $payload)
+            ->assertStatus(200)->assertJson(['status' => 'success']);
+
+        $row = DB::table('laboran_bahan_alat')->where('id', $id)->first();
+        $this->assertEquals(12, (float) $row->jumlah_baik);
+
+        $this->withSession($this->adminSession())
+            ->putJson(route('dashboard.laboran.bhp.update', $id), array_merge($payload, ['stok_tersedia' => 20]))
+            ->assertStatus(422)->assertJsonValidationErrors('stok_tersedia');
+    }
+
     public function test_import_bhp_memaksa_jenis_bahan(): void
     {
         $temp = tempnam(sys_get_temp_dir(), 'bhp') . '.csv';

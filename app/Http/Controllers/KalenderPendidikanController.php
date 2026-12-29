@@ -12,7 +12,7 @@ use Carbon\Carbon;
 
 class KalenderPendidikanController extends Controller
 {
-    private const SORTABLE = ['nama_kegiatan', 'tipe', 'mode_presensi', 'tanggal_mulai', 'tanggal_selesai'];
+    private const SORTABLE = ['nama_kegiatan', 'tipe', 'mode_presensi', 'tanggal_mulai', 'tanggal_selesai', 'created_by'];
 
     /**
      * Pastikan agenda tidak memaksa hari aktif (luring/daring) pada rentang yang
@@ -99,8 +99,15 @@ class KalenderPendidikanController extends Controller
         $currYear = (int) $now->year;
         $defaultTa = ($now->month >= 7) ? "{$currYear}/" . ($currYear + 1) : ($currYear - 1) . "/{$currYear}";
         $tahunAjaran  = trim($request->get('tahun_ajaran', $defaultTa));
+        if (!preg_match('/^\d{4}\/\d{4}$/', $tahunAjaran)) {
+            $tahunAjaran = $defaultTa;
+        }
         $semester     = trim($request->get('semester', 'semua')); // 'semua' | '1' | '2'
-        $bulan        = trim($request->get('bulan', ''));
+        if (!in_array($semester, ['semua', '1', '2'], true)) {
+            $semester = 'semua';
+        }
+        $bulanRaw     = trim($request->get('bulan', ''));
+        $bulan        = preg_match('/^(0?[1-9]|1[0-2])$/', $bulanRaw) ? sprintf('%02d', (int) $bulanRaw) : '';
 
         // Mode Tampilan: 'kalender' (Visual Grid) atau 'tabel' (Data Table)
         $view = trim($request->get('view', 'kalender'));
@@ -114,19 +121,23 @@ class KalenderPendidikanController extends Controller
             $scope = (!empty($bulan)) ? 'bulan' : (($semester !== 'semua' && $semester !== '') ? 'semester' : 'tahun');
         }
 
-        // Normalisasi parameter sesuai scope aktif
-        if ($scope === 'tahun') {
-            $bulan = '';
-            $semester = 'semua';
-        } elseif ($scope === 'semester') {
-            $bulan = '';
-            if ($semester === 'semua' || empty($semester)) {
-                $semester = ($now->month >= 7) ? '1' : '2';
-            }
-        } elseif ($scope === 'bulan') {
-            if (empty($bulan)) {
+        if ($view === 'kalender') {
+            // Normalisasi parameter sesuai scope aktif (khusus tampilan kalender)
+            if ($scope === 'tahun') {
+                $bulan = '';
+                $semester = 'semua';
+            } elseif ($scope === 'semester') {
+                $bulan = '';
+                if ($semester === 'semua' || empty($semester)) {
+                    $semester = ($now->month >= 7) ? '1' : '2';
+                }
+            } elseif ($scope === 'bulan' && empty($bulan)) {
                 $bulan = sprintf('%02d', $now->month);
             }
+        } else {
+            // Tampilan tabel: scope tidak boleh menimpa filter bulan/semester.
+            // Periode sepenuhnya mengikuti tahun_ajaran + semester + bulan yang dipilih.
+            $scope = (!empty($bulan)) ? 'bulan' : (($semester !== 'semua' && $semester !== '') ? 'semester' : 'tahun');
         }
 
         // Resolusi Rentang Tanggal Kalender Akademik
@@ -136,6 +147,18 @@ class KalenderPendidikanController extends Controller
 
         $sort    = in_array($request->get('sort'), self::SORTABLE, true) ? $request->get('sort') : 'tanggal_mulai';
         $sortDir = $request->get('sort_dir', 'asc') === 'desc' ? 'desc' : 'asc';
+
+        // Apakah ada filter/sort/paging non-default aktif? (untuk tombol reset)
+        $hasActiveFilter = $q !== ''
+            || $tipe !== ''
+            || $modePresensi !== ''
+            || $dampak !== ''
+            || $bulan !== ''
+            || $semester !== 'semua'
+            || $tahunAjaran !== $defaultTa
+            || $perPage !== 15
+            || $sort !== 'tanggal_mulai'
+            || $sortDir !== 'asc';
 
         // Hitung Hari Efektif Belajar (HEB) dalam Periode Kalender Terpilih
         $hariEfektif = KalenderPendidikan::hitungHariEfektif($periodStart, $periodEnd, 'pd');
@@ -239,6 +262,7 @@ class KalenderPendidikanController extends Controller
             'sortDir',
             'view',
             'scope',
+            'hasActiveFilter',
             'calendarData',
             'skemaHari',
             'hariAktifSekolah'

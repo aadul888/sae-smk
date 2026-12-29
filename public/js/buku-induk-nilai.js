@@ -566,17 +566,16 @@ document.addEventListener('DOMContentLoaded', function () {
         formSet.addEventListener('submit', async function (e) {
             e.preventDefault();
 
-            // Pastikan textarea tersinkron sebelum submit
+            // Pastikan textarea tersinkron sebelum submit. Semua semester ikut
+            // disimpan agar pemetaan tidak tertinggal di default saat dicetak.
             cols.forEach(syncTextarea);
-
-            // Hanya semester yang sedang aktif/disimpan yang dikirim
-            // (kolom semester lain dinonaktifkan → tidak ikut ter-submit).
-            const activeSem = document.querySelector('.bi-sem-panel.active');
-            const semAktif = activeSem ? activeSem.getAttribute('data-sem') : null;
             cols.forEach(function (col) {
                 const ta = col.querySelector('.bi-hidden-mapel');
-                if (ta) ta.disabled = semAktif !== null && col.getAttribute('data-semester') !== semAktif;
+                if (ta) ta.disabled = false;
             });
+
+            const activeSem = document.querySelector('.bi-sem-panel.active');
+            const semAktif = activeSem ? activeSem.getAttribute('data-sem') : null;
 
             const btn = formSet.querySelector('button[type="submit"]');
             const original = btn ? btn.innerHTML : '';

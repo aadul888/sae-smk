@@ -16,29 +16,106 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    if (toggleBtn && sidebar) {
-        toggleBtn.addEventListener("click", () => {
-            if (window.innerWidth <= 1024) {
-                sidebar.classList.toggle("open");
-                if (backdrop) backdrop.classList.toggle("open");
-            } else {
-                const isMini = document.documentElement.classList.toggle("sidebar-mini");
-                try {
-                    localStorage.setItem("sae_sidebar_mini", isMini ? "1" : "0");
-                } catch (e) {}
-                updateSidebarToggleTooltip(isMini);
-            }
+    if (sidebar) {
+        const syncToggleState = () => {
+            const isOpen = window.innerWidth <= 1024
+                ? sidebar.classList.contains("open")
+                : document.documentElement.classList.contains("sidebar-mini");
+            document.querySelectorAll("#dashToggleBtn, [data-sidebar-toggle]").forEach((btn) => {
+                btn.setAttribute("aria-expanded", String(isOpen));
+            });
+        };
+
+        document.querySelectorAll("#dashToggleBtn, [data-sidebar-toggle]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.toggle("open");
+                    if (backdrop) backdrop.classList.toggle("open");
+                    syncToggleState();
+                } else {
+                    const isMini = document.documentElement.classList.toggle("sidebar-mini");
+                    try {
+                        localStorage.setItem("sae_sidebar_mini", isMini ? "1" : "0");
+                    } catch (e) {}
+                    updateSidebarToggleTooltip(isMini);
+                    syncToggleState();
+                }
+            });
         });
 
         if (backdrop) {
             backdrop.addEventListener("click", () => {
                 sidebar.classList.remove("open");
                 backdrop.classList.remove("open");
+                syncToggleState();
             });
         }
+        syncToggleState();
     }
 
     updateSidebarToggleTooltip(document.documentElement.classList.contains("sidebar-mini"));
+
+    // Slider otomatis banner sapaan / kartu ID / informasi sekolah.
+    document.querySelectorAll("[data-dash-slider]").forEach((slider) => {
+        const slides = Array.from(slider.querySelectorAll("[data-slide]"));
+        if (slides.length < 2) return;
+
+        let current = 0;
+        let timer = null;
+
+        const go = (index) => {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => {
+                const active = i === current;
+                slide.classList.toggle("is-active", active);
+                slide.setAttribute("aria-hidden", active ? "false" : "true");
+                slide.inert = !active;
+            });
+        };
+        const stop = () => {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        };
+        const start = () => {
+            stop();
+            timer = setInterval(() => go(current + 1), 6000);
+        };
+        const restart = () => {
+            stop();
+            start();
+        };
+
+        // Geser manual (swipe / drag kiri-kanan) tanpa titik navigasi.
+        let dragStart = null;
+        slider.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            if (e.target.closest("a, button, input, textarea, select, [role='button']")) return;
+            dragStart = { x: e.clientX, y: e.clientY };
+            stop();
+            try {
+                slider.setPointerCapture(e.pointerId);
+            } catch (_) {}
+        });
+        const endDrag = (e, cancelled) => {
+            if (!dragStart) return;
+            const dx = e.clientX - dragStart.x;
+            const dy = e.clientY - dragStart.y;
+            dragStart = null;
+            if (!cancelled && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+                go(current + (dx < 0 ? 1 : -1));
+            }
+            restart();
+        };
+        slider.addEventListener("pointerup", (e) => endDrag(e, false));
+        slider.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+        document.addEventListener("visibilitychange", () => (document.hidden ? stop() : restart()));
+
+        go(0);
+        start();
+    });
 
     // Auto title tooltip untuk ikon saat sidebar mini
     document.querySelectorAll(".dash-sidebar .dash-nav-link, .dash-sidebar .dash-nav-toggle").forEach((el) => {
@@ -458,6 +535,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     .querySelector('meta[name="csrf-token"]')
                     ?.getAttribute("content") || "";
 
+            // UI langsung dianggap terbaca; server menyimpan status baca (DB / dyn_*).
+            this.classList.remove("unread-item");
+            this.querySelectorAll(".dash-notif-dot").forEach((dot) => dot.remove());
+
             fetch(`/dashboard/notifikasi-transaksi/${transId}/mark-read`, {
                 method: "POST",
                 headers: {
@@ -849,9 +930,17 @@ window.refreshLiveTable = async function (url, options = {}) {
         const curResetBtn = document.querySelector("#btnResetFilter");
         const newResetBtn = doc.querySelector("#btnResetFilter");
         if (curResetBtn && newResetBtn) {
-            curResetBtn.style.display = "";
+            curResetBtn.style.display = newResetBtn.style.display;
         } else if (curResetBtn && !newResetBtn) {
             curResetBtn.style.display = "none";
+        } else if (!curResetBtn && newResetBtn) {
+            const resetAnchor =
+                document.querySelector(".toolbar-row #filterDampak") ||
+                document.querySelector(".toolbar-row .toolbar-filter-select:last-of-type") ||
+                document.querySelector(".toolbar-row .live-search-wrap");
+            if (resetAnchor) {
+                resetAnchor.insertAdjacentElement("afterend", document.importNode(newResetBtn, true));
+            }
         }
 
         // 4d. Jaga agar kursor dan fokus input pengguna TIDAK terganggu saat mengetik

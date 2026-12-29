@@ -305,6 +305,20 @@
                                 barcode atau QR Code digital dari aplikasi mobile peserta didik.</div>
                         </div>
                     </label>
+
+                    <label
+                        style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid {{ $pengaturan->allow_mandiri ? 'var(--primary)' : 'var(--border-color)' }}; border-radius: var(--radius-lg, 12px); background: {{ $pengaturan->allow_mandiri ? 'rgba(99, 102, 241, 0.08)' : 'rgba(255,255,255,0.015)' }}; cursor: pointer;">
+                        <input type="checkbox" id="settingAllowMandiri" name="allow_mandiri"
+                            {{ $pengaturan->allow_mandiri ? 'checked' : '' }}
+                            style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary);">
+                        <div>
+                            <strong style="font-size: var(--text-base, 0.875rem); color: var(--text-color); display: block;">Berlakukan
+                                Presensi Mandiri</strong>
+                            <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); margin-top: 2px;">Menampilkan card
+                                presensi mandiri (GPS + selfie) di dashboard peserta didik. Jika dinonaktifkan, card disembunyikan dan
+                                endpoint presensi mandiri ditolak.</div>
+                        </div>
+                    </label>
                 </div>
             </div>
 

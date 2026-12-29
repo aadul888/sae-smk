@@ -429,6 +429,16 @@ final class PermissionDictionary
                     'icon' => 'fa-plane-departure',
                     'roles' => ['tugas_tambahan'],
                 ],
+                'menu_kepegawaian_duk' => [
+                    'label' => 'Kepegawaian: DUK',
+                    'icon' => 'fa-layer-group',
+                    'roles' => ['tugas_tambahan'],
+                ],
+                'menu_kepegawaian_dso' => [
+                    'label' => 'Kepegawaian: DSO',
+                    'icon' => 'fa-chart-pie',
+                    'roles' => ['tugas_tambahan'],
+                ],
             ],
 
             'Tendik: Keuangan' => [

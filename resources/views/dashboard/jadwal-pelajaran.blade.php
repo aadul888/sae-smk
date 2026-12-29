@@ -31,7 +31,7 @@
                     <i class="fas fa-plus"></i>
                 </button>
             @endif
-            @if ($isGuru || $isViewingGuru)
+            @if ($isGuru)
                 <a href="{{ route('dashboard.presensi-mengajar.index') }}" class="btn btn-outline"
                     style="width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md, 8px); font-size: var(--text-md, 1rem); text-decoration: none;"
                     title="Presensi Mengajar Guru" aria-label="Presensi Mengajar Guru">

@@ -16,7 +16,7 @@ class AutoSchedulerLayoutOptimizer
         array $rombelDailySlotCounts,
         array $hariList,
         int $maxJpPerSession,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         mixed $guruPreferences,
         ?int $seed,
         float $budget
@@ -133,7 +133,7 @@ class AutoSchedulerLayoutOptimizer
         array $guruOccupied,
         array $rombelDailySlotCounts,
         array $hariList,
-        ?int $istirahatJamKe,
+        array $istirahatJamKe,
         mixed $guruPreferences,
         ?int $seed,
         float $seconds = 6.0
@@ -182,7 +182,7 @@ class AutoSchedulerLayoutOptimizer
             }
         }
 
-        $breakAt = $istirahatJamKe;
+        $breakAt = AutoSchedulerSupport::normalizeBreakSlots($istirahatJamKe);
         $buildRuns = function (string $rId, string $h) use (&$cell, &$validK, $breakAt): array {
             $runs = [];
             $cur = null;
@@ -205,12 +205,20 @@ class AutoSchedulerLayoutOptimizer
             $merged = [];
             foreach ($runs as $run) {
                 $li = count($merged) - 1;
-                if ($breakAt && $li >= 0 && $merged[$li]['pid'] === $run['pid']
-                    && $merged[$li]['end'] === $breakAt - 1 && $run['start'] === $breakAt + 1) {
-                    $merged[$li]['end'] = $run['end'];
-                    $merged[$li]['len'] += $run['len'];
-                    $merged[$li]['bridge'] = true;
-                    continue;
+                if ($breakAt && $li >= 0 && $merged[$li]['pid'] === $run['pid']) {
+                    // Gabungkan hanya jika satu-satunya pemisah adalah jam istirahat.
+                    $gapStart = $merged[$li]['end'] + 1;
+                    $gapEnd = $run['start'] - 1;
+                    $gapIsBreak = $gapStart <= $gapEnd;
+                    for ($g = $gapStart; $gapIsBreak && $g <= $gapEnd; $g++) {
+                        if (!in_array($g, $breakAt, true)) $gapIsBreak = false;
+                    }
+                    if ($gapIsBreak) {
+                        $merged[$li]['end'] = $run['end'];
+                        $merged[$li]['len'] += $run['len'];
+                        $merged[$li]['bridge'] = true;
+                        continue;
+                    }
                 }
                 $merged[] = $run;
             }

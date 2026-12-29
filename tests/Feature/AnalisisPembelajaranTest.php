@@ -12,6 +12,8 @@ use Tests\TestCase;
  */
 class AnalisisPembelajaranTest extends TestCase
 {
+    use \Illuminate\Foundation\Testing\DatabaseTransactions;
+
     private array $rombelIds = [];
 
     private array $ptkIds = [];
@@ -92,7 +94,12 @@ class AnalisisPembelajaranTest extends TestCase
     private function buatGuru(string $nama): string
     {
         $id = (string) Str::uuid();
-        DB::table('gtk')->insert(['ptk_id' => $id, 'nama' => $nama, 'jenis_kelamin' => 'L']);
+        DB::table('gtk')->insert([
+            'ptk_id' => $id,
+            'nama' => $nama,
+            'jenis_kelamin' => 'L',
+            'jenis_ptk_id_str' => 'Guru',
+        ]);
         $this->ptkIds[] = $id;
 
         return $id;
@@ -120,7 +127,8 @@ class AnalisisPembelajaranTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Analisis Pembelajaran');
-        $response->assertSeeInOrder(['Ringkasan Analisis', 'Referensi', 'Struktur Kurikulum']);
+        $response->assertSeeInOrder(['Ringkasan Analisis', 'Referensi', 'Input Analisis']);
+        $response->assertDontSee('Struktur Kurikulum');
         $response->assertSee('Referensi');
         $response->assertSee('Input Analisis');
         // Sidebar Master Data: Analisis Pembelajaran sejajar sebelum Pembelajaran.
@@ -269,11 +277,6 @@ class AnalisisPembelajaranTest extends TestCase
 
         $session = $this->withSession($this->adminSession());
 
-        $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'struktur']))
-            ->assertOk()
-            ->assertSee('Struktur Kurikulum')
-            ->assertSee('struktur-grid-wrap', false);
-
         $batas = $session->postJson(route('dashboard.analisis-pembelajaran.batas-simpan'), [
             'tingkat_pendidikan_id' => '11',
             'jurusan_id'            => null,
@@ -327,7 +330,7 @@ class AnalisisPembelajaranTest extends TestCase
             ->count());
     }
 
-    public function test_referensi_dan_struktur_kurikulum(): void
+    public function test_referensi_mapel_dan_nama_lokal_dipakai_input_analisis(): void
     {
         $session = $this->withSession($this->adminSession());
 
@@ -343,131 +346,43 @@ class AnalisisPembelajaranTest extends TestCase
         $mapel = $session->postJson(route('dashboard.analisis-pembelajaran.mapel-simpan'), [
             'kelompok_id' => $kelompokId,
             'nama'        => 'Mapel QA',
+            'nama_lokal'  => 'Mapel QA Lokal',
             'urutan'      => 1,
         ]);
-        $mapel->assertOk()->assertJsonPath('data.mata_pelajaran_id', 'MQ');
+        $mapel->assertOk()
+            ->assertJsonPath('data.mata_pelajaran_id', 'MQ')
+            ->assertJsonPath('data.nama_lokal', 'Mapel QA Lokal');
         $mapelId = $mapel->json('data.id');
         $this->mapelRefIds[] = $mapelId;
 
-        $simpan = $session->postJson(route('dashboard.analisis-pembelajaran.struktur-simpan'), [
-            'mapel_id' => $mapelId,
-            'field'    => 'jam_x1',
-            'jam'      => 4,
-        ]);
-        $simpan->assertOk()->assertJsonPath('saved', true);
-
-        $struktur = $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'struktur']));
-        $struktur->assertOk()
-            ->assertSee('Struktur Kurikulum')
-            ->assertSee('QA. Kelompok QA')
-            ->assertSee('Mapel QA')
-            ->assertSee('sk-cell', false);
+        // Input Analisis mengambil nama mapel dari Referensi (nama lokal bila diisi).
+        $session->getJson(route('dashboard.analisis-pembelajaran.opsi'))
+            ->assertOk()
+            ->assertJsonFragment(['nama_mata_pelajaran' => 'Mapel QA Lokal']);
 
         $referensi = $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'referensi']));
         $referensi->assertOk()
             ->assertSee('Kelompok Mapel')
             ->assertSee('Kelompok QA')
+            ->assertSee('Nama Mapel Lokal')
+            ->assertSee('Mapel QA Lokal')
             ->assertSee('Mapel QA');
 
-        $this->assertSame(4, (int) DB::table('referensi_mapel')->where('id', $mapelId)->value('jam_x1'));
-
-        // Jam maksimal dashboard ikut struktur kurikulum bila batas manual kosong.
-        $session->postJson(route('dashboard.analisis-pembelajaran.struktur-simpan'), [
-            'mapel_id' => $mapelId,
-            'field'    => 'jam_xi1',
-            'jam'      => 2,
-        ])->assertOk();
-        $session->postJson(route('dashboard.analisis-pembelajaran.struktur-simpan'), [
-            'mapel_id' => $mapelId,
-            'field'    => 'jam_xi2',
-            'jam'      => 3,
-        ])->assertOk();
-
-        $rombelId = $this->buatRombel('QA STR ' . substr(uniqid(), -4));
-        $ptkId = $this->buatGuru('Guru QA Struktur');
-        $this->buatPembelajaran($rombelId, $ptkId, 'MQ', 'Mapel QA', 5);
-
-        $grid = $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
-            'rombongan_belajar_id' => $rombelId,
-            'mata_pelajaran_id'    => 'MQ',
-            'nama_mata_pelajaran'  => 'Mapel QA',
-            'ptk_id'               => $ptkId,
-            'jam'                  => 5,
-        ]);
-        $grid->assertOk()
-            ->assertJsonPath('max', 3)
-            ->assertJsonPath('over', true);
-
-        $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'dashboard']))
-            ->assertOk()
-            ->assertSee('+2 JP');
-
-        $ubah = $session->postJson(route('dashboard.analisis-pembelajaran.mapel-simpan'), [
+        // Kosongkan nama lokal ? kembali memakai nama mapel asli.
+        $session->postJson(route('dashboard.analisis-pembelajaran.mapel-simpan'), [
             'id'          => $mapelId,
             'kelompok_id' => $kelompokId,
             'nama'        => 'Mapel QA Edit',
+            'nama_lokal'  => '',
             'urutan'      => 2,
-        ]);
-        $ubah->assertOk();
+        ])->assertOk()->assertJsonPath('data.nama_lokal', null);
+
+        $session->getJson(route('dashboard.analisis-pembelajaran.opsi'))
+            ->assertOk()
+            ->assertJsonFragment(['nama_mata_pelajaran' => 'Mapel QA Edit']);
 
         $session->deleteJson(route('dashboard.analisis-pembelajaran.mapel-hapus', ['id' => $mapelId]))->assertOk();
         $session->deleteJson(route('dashboard.analisis-pembelajaran.kelompok-hapus', ['id' => $kelompokId]))->assertOk();
-    }
-
-    public function test_struktur_jam_per_jurusan_menimpa_jam_global(): void
-    {
-        $session = $this->withSession($this->adminSession());
-
-        $kelompokId = $session->postJson(route('dashboard.analisis-pembelajaran.kelompok-simpan'), [
-            'kode' => 'QJ',
-            'nama' => 'Kelompok QJ',
-        ])->assertOk()->json('data.id');
-        $this->kelompokRefIds[] = $kelompokId;
-
-        $mapelId = $session->postJson(route('dashboard.analisis-pembelajaran.mapel-simpan'), [
-            'kelompok_id' => $kelompokId,
-            'nama'        => 'Mapel QJ',
-        ])->assertOk()->json('data.id');
-        $this->mapelRefIds[] = $mapelId;
-
-        // Jam global dulu (tanpa jurusan).
-        $session->postJson(route('dashboard.analisis-pembelajaran.struktur-simpan'), [
-            'mapel_id' => $mapelId,
-            'field'    => 'jam_x1',
-            'jam'      => 2,
-        ])->assertOk()->assertJsonPath('saved', true);
-
-        // Rombel berjurusan supaya selector jurusan muncul di halaman.
-        $rombelId = (string) Str::uuid();
-        DB::table('rombongan_belajar')->insert([
-            'rombongan_belajar_id'  => $rombelId,
-            'nama'                  => 'QJ Rombel',
-            'tingkat_pendidikan_id' => '11',
-            'jenis_rombel'          => 1,
-            'jenis_rombel_str'      => 'Kelas',
-            'jurusan_id'            => 'QJ1',
-            'jurusan_id_str'        => 'Jurusan QJ',
-        ]);
-        $this->rombelIds[] = $rombelId;
-
-        $session->postJson(route('dashboard.analisis-pembelajaran.struktur-simpan'), [
-            'mapel_id'   => $mapelId,
-            'field'      => 'jam_x1',
-            'jam'        => 5,
-            'jurusan_id' => 'Jurusan QJ',
-        ])->assertOk()->assertJsonPath('saved', true);
-
-        // Global tetap, jam jurusan tersimpan terpisah (semester lain ikut disalin).
-        $this->assertSame(2, (int) DB::table('referensi_mapel')->where('id', $mapelId)->value('jam_x1'));
-        $this->assertSame(5, (int) DB::table('referensi_mapel_jurusan')
-            ->where('mapel_id', $mapelId)->where('jurusan_id', 'Jurusan QJ')->value('jam_x1'));
-
-        $session->get(route('dashboard.analisis-pembelajaran.index', [
-            'tab'     => 'struktur',
-            'jurusan' => 'Jurusan QJ',
-        ]))->assertOk()
-            ->assertSee('Jurusan QJ')
-            ->assertSee('data-jurusan="Jurusan QJ"', false);
     }
 
     public function test_auto_generate_jadwal_memakai_sumber_analisis(): void
@@ -498,6 +413,187 @@ class AnalisisPembelajaranTest extends TestCase
             ->where('rombongan_belajar_id', $rombelId)
             ->where('pembelajaran_id', 'like', 'ANL-%')
             ->count());
+    }
+
+    public function test_input_analisis_menampilkan_semua_guru_urut_duk_dan_mapel_bisa_dikosongkan(): void
+    {
+        $session = $this->withSession($this->adminSession());
+        $rombelId = $this->buatRombel('QA DUK ' . substr(uniqid(), -4));
+        $guruBaru = $this->buatGuru('Guru QA DUK Kosong ' . substr(uniqid(), -4));
+        $guruLama = $this->buatGuru('Guru QA DUK Edit ' . substr(uniqid(), -4));
+        DB::table('gtk_meta')->insert([
+            'ptk_id' => $guruLama,
+            'gelar_depan' => 'Dr.',
+            'gelar_belakang' => 'M.Pd.',
+        ]);
+
+        // Semua guru tampil di tab Input Analisis walau belum punya baris analisis.
+        $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'input']))
+            ->assertOk()
+            ->assertSee('ag-mapel-select', false)
+            ->assertSee('data-no-live-search', false)
+            ->assertSee('— Mapel belum diisi —')
+            ->assertSee('NIP: -')
+            ->assertSee('Kode Mapel')
+            ->assertSee('Dr. Guru QA DUK Edit', false)
+            ->assertSee(', M.Pd.', false)
+            ->assertSee('Guru QA DUK Kosong', false)
+            ->assertSee('Guru QA DUK Edit', false);
+
+        // Urutan opsi guru mengikuti DUK yang sama dengan menu Kepegawaian.
+        $ptkPendidik = DB::table('gtk')
+            ->whereIn('jenis_ptk_id_str', ['Guru', 'Kepala Sekolah'])
+            ->pluck('ptk_id')
+            ->flip();
+        $dukIds = app(\App\Services\KepegawaianLaporanService::class)
+            ->duk('semua')
+            ->filter(fn($g) => filled($g->nama ?? null) && $ptkPendidik->has($g->ptk_id))
+            ->pluck('ptk_id')
+            ->values()
+            ->all();
+        $opsiIds = collect($session->getJson(route('dashboard.analisis-pembelajaran.opsi'))->json('guru'))
+            ->pluck('ptk_id')
+            ->all();
+        $this->assertSame($dukIds, $opsiIds);
+
+        // Simpan jam dengan mapel masih kosong.
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
+            'rombongan_belajar_id' => $rombelId,
+            'mata_pelajaran_id'    => null,
+            'nama_mata_pelajaran'  => '',
+            'ptk_id'               => $guruBaru,
+            'jam'                  => 2,
+        ])->assertOk()->assertJsonPath('total', 2);
+
+        $this->assertSame(1, DB::table('pembelajaran_analisis')
+            ->where('rombongan_belajar_id', $rombelId)
+            ->where('ptk_id', $guruBaru)
+            ->whereNull('mata_pelajaran_id')
+            ->count());
+
+        // Baris guru lain dengan mapel lalu mapel diubah dan dikosongkan.
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
+            'rombongan_belajar_id' => $rombelId,
+            'mata_pelajaran_id'    => 'MAPEL-A',
+            'nama_mata_pelajaran'  => 'Mapel Awal',
+            'ptk_id'               => $guruLama,
+            'jam'                  => 3,
+        ])->assertOk();
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-simpan'), [
+            'ptk_id'              => $guruLama,
+            'mapel_lama'          => 'MAPEL-A',
+            'mapel_baru'          => 'MAPEL-B',
+            'nama_mata_pelajaran' => 'Mapel Ganti',
+        ])->assertOk();
+
+        $row = DB::table('pembelajaran_analisis')
+            ->where('rombongan_belajar_id', $rombelId)
+            ->where('ptk_id', $guruLama)
+            ->first();
+        $this->assertSame('MAPEL-B', $row->mata_pelajaran_id);
+        $this->assertSame('Mapel Ganti', $row->nama_mata_pelajaran);
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-simpan'), [
+            'ptk_id'              => $guruLama,
+            'mapel_lama'          => 'MAPEL-B',
+            'mapel_baru'          => null,
+            'nama_mata_pelajaran' => '',
+        ])->assertOk();
+
+        $row = DB::table('pembelajaran_analisis')->where('id', $row->id)->first();
+        $this->assertNull($row->mata_pelajaran_id);
+        $this->assertSame('', $row->nama_mata_pelajaran);
+
+        // Pilih mapel untuk guru yang belum punya baris jam tetap tersimpan (rencana mapel).
+        $guruPlan = $this->buatGuru('Guru QA Rencana ' . substr(uniqid(), -4));
+        $simpanPlan = $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-simpan'), [
+            'ptk_id'              => $guruPlan,
+            'mapel_lama'          => null,
+            'mapel_baru'          => 'MAPEL-PLAN',
+            'nama_mata_pelajaran' => 'Mapel Rencana',
+        ])->assertOk()->json();
+        $this->assertNotEmpty($simpanPlan['plan_id'] ?? null);
+        $this->assertSame(1, DB::table('analisis_mapel_guru')
+            ->where('ptk_id', $guruPlan)
+            ->where('mata_pelajaran_id', 'MAPEL-PLAN')
+            ->count());
+
+        // Halaman menampilkan baris rencana mapel guru tersebut.
+        $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'input']))
+            ->assertOk()
+            ->assertSee('Guru QA Rencana', false)
+            ->assertSee('data-plan-id="' . $simpanPlan['plan_id'] . '"', false);
+
+        // Tambah baris mapel baru, ubah, lalu hapus.
+        $tambah = $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-tambah'), [
+            'ptk_id' => $guruPlan,
+        ])->assertOk()->json('plan_id');
+        $this->assertNotEmpty($tambah);
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-simpan'), [
+            'ptk_id'              => $guruPlan,
+            'mapel_lama'          => null,
+            'mapel_baru'          => 'MAPEL-KEDUA',
+            'nama_mata_pelajaran' => 'Mapel Kedua',
+            'plan_id'             => $tambah,
+        ])->assertOk();
+        $this->assertSame('MAPEL-KEDUA', DB::table('analisis_mapel_guru')->where('id', $tambah)->value('mata_pelajaran_id'));
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-hapus'), [
+            'ptk_id'  => $guruPlan,
+            'plan_id' => $tambah,
+        ])->assertOk();
+        $this->assertSame(0, DB::table('analisis_mapel_guru')->where('id', $tambah)->count());
+
+        // Hapus mapel baris nyata ikut menghapus jam & jadwal analisisnya.
+        $idJadwal = $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
+            'rombongan_belajar_id' => $rombelId,
+            'mata_pelajaran_id'    => 'MAPEL-HAPUS',
+            'nama_mata_pelajaran'  => 'Mapel Hapus',
+            'ptk_id'               => $guruBaru,
+            'jam'                  => 2,
+        ])->assertOk();
+        $this->assertSame(2, (int) DB::table('pembelajaran_analisis')
+            ->where('rombongan_belajar_id', $rombelId)
+            ->where('ptk_id', $guruBaru)
+            ->where('mata_pelajaran_id', 'MAPEL-HAPUS')
+            ->sum('jam_mengajar_per_minggu'));
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-mapel-hapus'), [
+            'ptk_id'   => $guruBaru,
+            'mapel_id' => 'MAPEL-HAPUS',
+        ])->assertOk();
+        $this->assertSame(0, DB::table('pembelajaran_analisis')
+            ->where('ptk_id', $guruBaru)
+            ->where('mata_pelajaran_id', 'MAPEL-HAPUS')
+            ->count());
+    }
+
+    public function test_ringkasan_analisis_menampilkan_grafik_dari_input(): void
+    {
+        $session = $this->withSession($this->adminSession());
+        $rombelId = $this->buatRombel('QA GRAFIK ' . substr(uniqid(), -4));
+        $guruId = $this->buatGuru('Guru QA Grafik ' . substr(uniqid(), -4));
+
+        $session->postJson(route('dashboard.analisis-pembelajaran.grid-simpan'), [
+            'rombongan_belajar_id' => $rombelId,
+            'mata_pelajaran_id'    => 'QA-GRF',
+            'nama_mata_pelajaran'  => 'Mapel QA Grafik',
+            'ptk_id'               => $guruId,
+            'jam'                  => 4,
+        ])->assertOk();
+
+        $page = $session->get(route('dashboard.analisis-pembelajaran.index', ['tab' => 'dashboard']));
+        $page->assertOk()
+            ->assertSee('analisisChartPayload', false)
+            ->assertSee('chartBebanGuru', false)
+            ->assertSee('chartStatusGuru', false)
+            ->assertSee('chartLinier', false)
+            ->assertSee('chartJamTingkat', false)
+            ->assertSee('chartTopMapel', false)
+            ->assertSee('Guru QA Grafik')
+            ->assertSee('Mapel QA Grafik');
     }
 
     public function test_mapel_dapodik_tidak_otomatis_masuk_referensi(): void
