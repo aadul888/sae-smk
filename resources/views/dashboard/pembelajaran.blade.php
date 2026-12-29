@@ -13,7 +13,7 @@
                 @if ($sumber === 'manual')
                     Pembelajaran hasil input manual dari menu Analisis Pembelajaran.
                 @else
-                    Struktur kurikulum, jam mengajar, dan guru pengampu dari Dapodik.
+                    Jam mengajar dan guru pengampu dari Dapodik.
                 @endif
             </p>
         </div>
@@ -23,28 +23,6 @@
                 title="Tarik Data Dapodik" aria-label="Tarik Data Dapodik">
                 <i class="fas fa-cloud-arrow-down"></i>
             </a>
-        </div>
-    </div>
-
-    <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
-        <div class="periode-nav-desktop">
-            <a href="{{ route('dashboard.pembelajaran.index') }}"
-                class="periode-nav-tab {{ $sumber === 'dapodik' ? 'active' : '' }}">
-                <i class="fas fa-cloud-arrow-down"></i> Dapodik
-            </a>
-            <a href="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}"
-                class="periode-nav-tab {{ $sumber === 'manual' ? 'active' : '' }}">
-                <i class="fas fa-pen-to-square"></i> Input Manual
-            </a>
-        </div>
-        <div class="periode-nav-mobile">
-            <div class="periode-mobile-select-box" style="margin-bottom: 0;">
-                <label><i class="fas fa-filter text-primary me-1"></i> Pilih Sumber:</label>
-                <select id="sumberPembelajaranMobile" class="periode-mobile-select form-select">
-                    <option value="{{ route('dashboard.pembelajaran.index') }}" @selected($sumber === 'dapodik')>Dapodik</option>
-                    <option value="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}" @selected($sumber === 'manual')>Input Manual</option>
-                </select>
-            </div>
         </div>
     </div>
 
@@ -95,6 +73,28 @@
                     {{ number_format($summary['jam'], 0, ',', '.') }} JP
                 </div>
                 <div class="dash-stat-label">Total Jam / Minggu</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="periode-nav-wrapper" style="margin-bottom: 20px;">
+        <div class="periode-nav-desktop">
+            <a href="{{ route('dashboard.pembelajaran.index') }}"
+                class="periode-nav-tab {{ $sumber === 'dapodik' ? 'active' : '' }}">
+                <i class="fas fa-cloud-arrow-down"></i> Dapodik
+            </a>
+            <a href="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}"
+                class="periode-nav-tab {{ $sumber === 'manual' ? 'active' : '' }}">
+                <i class="fas fa-pen-to-square"></i> Input Manual
+            </a>
+        </div>
+        <div class="periode-nav-mobile">
+            <div class="periode-mobile-select-box" style="margin-bottom: 0;">
+                <label><i class="fas fa-filter text-primary me-1"></i> Pilih Sumber:</label>
+                <select id="sumberPembelajaranMobile" class="periode-mobile-select form-select">
+                    <option value="{{ route('dashboard.pembelajaran.index') }}" @selected($sumber === 'dapodik')>Dapodik</option>
+                    <option value="{{ route('dashboard.pembelajaran.index', ['sumber' => 'manual']) }}" @selected($sumber === 'manual')>Input Manual</option>
+                </select>
             </div>
         </div>
     </div>
