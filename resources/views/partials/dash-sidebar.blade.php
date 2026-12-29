@@ -382,6 +382,17 @@
                             </a>
                         @endif
 
+                        @if ($can('menu_kalender_pendidikan'))
+                            <a href="{{ route('dashboard.kalender-pendidikan.index') }}"
+                                class="dash-nav-sublink {{ request()->routeIs('dashboard.kalender-pendidikan*') ? 'active' : '' }}">
+                                <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-days"></i></span>
+                                <span class="nav-label">Kalender Pendidikan</span>
+                                @if (($n = $notifBadge(route('dashboard.kalender-pendidikan.index'))) > 0)
+                                    <span class="dash-nav-count">{{ $n }}</span>
+                                @endif
+                            </a>
+                        @endif
+
                         {{-- Analisis Pembelajaran (submenu Master Data, sebelum Pembelajaran) --}}
                         @if ($can('menu_analisis_pembelajaran'))
                             <a href="{{ route('dashboard.analisis-pembelajaran.index') }}"
@@ -405,17 +416,6 @@
                                 class="dash-nav-sublink {{ request()->routeIs('dashboard.jadwal-kbm*') && !request()->routeIs('dashboard.jadwal-kbm.manual*') ? 'active' : '' }}">
                                 <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-alt"></i></span>
                                 <span class="nav-label">Jadwal KBM</span>
-                            </a>
-                        @endif
-
-                        @if ($can('menu_kalender_pendidikan'))
-                            <a href="{{ route('dashboard.kalender-pendidikan.index') }}"
-                                class="dash-nav-sublink {{ request()->routeIs('dashboard.kalender-pendidikan*') ? 'active' : '' }}">
-                                <span class="nav-icon sub-icon"><i class="fas fa-fw fa-calendar-days"></i></span>
-                                <span class="nav-label">Kalender Pendidikan</span>
-                                @if (($n = $notifBadge(route('dashboard.kalender-pendidikan.index'))) > 0)
-                                    <span class="dash-nav-count">{{ $n }}</span>
-                                @endif
                             </a>
                         @endif
 
