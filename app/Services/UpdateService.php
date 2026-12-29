@@ -138,6 +138,8 @@ class UpdateService
                 if (str_contains($gitBranch, ' ') || str_contains($gitBranch, 'fatal:')) {
                     $gitBranch = 'main';
                 }
+                $remoteLogs = [];
+                $this->normalizeOriginToHttps($gitCmd, $remoteLogs);
                 @shell_exec($gitCmd . ' fetch origin ' . escapeshellarg($gitBranch) . ' 2>&1');
 
                 // Hitung selisih dari baseline terpasang, bukan dari HEAD mentah.
@@ -479,6 +481,10 @@ class UpdateService
                 $branch = 'main';
             }
 
+            // Remote SSH (git@github.com:...) gagal di server tanpa known_hosts:
+            // "Host key verification failed". Repo SAE publik, jadi pakai HTTPS.
+            $this->normalizeOriginToHttps($gitCmd, $logs);
+
             // 1b. Reset file lokal yang termodifikasi (storage/.gitignore dll) agar tidak block pull
             @shell_exec($gitCmd . ' reset --hard HEAD 2>&1');
             @shell_exec($gitCmd . ' checkout -- . 2>&1');
@@ -489,6 +495,7 @@ class UpdateService
             if ($fetchOut) {
                 $logs[] = "[GIT FETCH] " . $fetchOut;
             }
+            $fetchFailed = $fetchOut !== '' && $this->isGitCommandError($fetchOut);
 
             // Deteksi kendala permission fatal pada repository git (misal direktori .git/objects dimiliki root)
             $hasFetchPermissionError = !empty($fetchOut) && (
@@ -506,8 +513,13 @@ class UpdateService
 
             $gitPullSuccess = false;
 
-            // 1d. Coba pull hanya jika fetch tidak mengalami error permission fatal
-            if (!$hasFetchPermissionError) {
+            // 1d. Pull hanya bila fetch sukses. Bila fetch gagal (host key/SSH/auth),
+            //     hard reset ke origin/<branch> hanya mengembalikan ref LAMA (stale)
+            //     dan menyamar sebagai sukses — lebihan justru downgrade vendor.
+            //     Jangan pull/reset; langsung ke fallback ZIP.
+            if ($fetchFailed) {
+                $logs[] = "[GIT FETCH GAGAL] Fetch origin tidak berhasil; pull & reset ke ref lokal dilewati agar kode tidak tertahan di commit lama. Beralih ke fallback ZIP.";
+            } elseif (!$hasFetchPermissionError) {
                 $pullOutput = @shell_exec($gitCmd . ' pull --no-rebase origin ' . escapeshellarg($branch) . ' 2>&1');
                 $pullText = trim($pullOutput ?: 'No output');
                 $logs[] = "[GIT PULL ($branch)] " . $pullText;
@@ -600,6 +612,10 @@ class UpdateService
 
         // 3. Jalankan Migrasi Database (hanya bila kode & dependensi siap)
         if ($codeSynced && $depsOk) {
+            // Bersihkan manifest cache SEBELUM migrate: setelah composer menghapus
+            // paket dev (mis. laravel/sail), services.php lama membuat artisan gagal
+            // boot. optimize:clear di bawah baru jalan setelah migrasi.
+            $this->clearBootstrapCache($logs);
             try {
                 Artisan::call('migrate', ['--force' => true]);
                 $logs[] = "[MIGRATE] " . trim(Artisan::output());
@@ -977,6 +993,49 @@ class UpdateService
     /**
      * Download dan ekstrak ZIP repositori untuk server tanpa Git CLI
      */
+    /**
+     * Ubah remote SSH GitHub jadi HTTPS agar fetch/pull tidak memerlukan
+     * known_hosts atau kunci SSH (repo SAE publik, akses anonim cukup).
+     */
+    protected function normalizeOriginToHttps(string $gitCmd, array &$logs): void
+    {
+        $url = trim((string) @shell_exec($gitCmd . ' remote get-url origin 2>&1') ?: '');
+        if ($url === '' || $this->isGitCommandError($url)) {
+            return;
+        }
+
+        $isSsh = str_starts_with($url, 'git@') || str_starts_with($url, 'ssh://');
+        if (!$isSsh || stripos($url, 'github.com') === false) {
+            return;
+        }
+
+        $https = 'https://github.com/' . self::GITHUB_REPO . '.git';
+        @shell_exec($gitCmd . ' remote set-url origin ' . escapeshellarg($https) . ' 2>&1');
+        $logs[] = "[GIT REMOTE] Remote SSH dialihkan ke HTTPS: {$https}";
+    }
+
+    /**
+     * Hapus manifest cache bootstrap (services/packages/config/routes/events)
+     * sebelum migrasi. Setelah composer install --no-dev, services.php lama bisa
+     * masih menunjuk provider paket dev yang sudah dihapus (mis. laravel/sail)
+     * sehingga artisan gagal boot: "include(...laravel/sail...): Failed to open stream".
+     */
+    protected function clearBootstrapCache(array &$logs): int
+    {
+        $removed = 0;
+        foreach (['packages.php', 'services.php', 'config.php', 'routes-v7.php', 'events.php'] as $name) {
+            $path = base_path('bootstrap/cache/' . $name);
+            if (is_file($path) && @unlink($path)) {
+                $removed++;
+            }
+        }
+        if ($removed > 0) {
+            $logs[] = "[CACHE] {$removed} berkas cache bootstrap lama dibersihkan sebelum migrasi.";
+        }
+
+        return $removed;
+    }
+
     protected function deployFromGitHubZip(string $branch = 'main'): array
     {
         $logs = [];

@@ -171,4 +171,47 @@ class UpdateServiceDependencyTest extends TestCase
         $this->assertFalse($method->invoke($svc, 'Composer version 2.11-dev 2026-09-03'));
         $this->assertFalse($method->invoke($svc, 'git version 2.55.0.windows.4'));
     }
+
+    /**
+     * Regresi (server smkn1cgn): fetch gagal "Host key verification failed"
+     * -> kode tetap di-reset ke origin/main LAMA dan dianggap sukses,
+     * lalu composer men-downgrade vendor ke lock lama. Fetch gagal harus
+     * melewati pull/reset dan langsung fallback ZIP.
+     */
+    public function test_failed_fetch_skips_pull_and_stale_hard_reset(): void
+    {
+        $src = file_get_contents(app_path('Services/UpdateService.php'));
+
+        $posFetchFlag = strpos($src, '$fetchFailed =');
+        $posGuard = strpos($src, 'if ($fetchFailed)');
+        $posPull = strpos($src, "pull --no-rebase origin");
+        $posReset = strpos($src, 'reset --hard origin/');
+
+        $this->assertNotFalse($posFetchFlag, 'Deteksi fetch gagal tidak ditemukan.');
+        $this->assertNotFalse($posGuard, 'Cabang if ($fetchFailed) tidak ditemukan.');
+        $this->assertNotFalse($posPull);
+        $this->assertNotFalse($posReset);
+
+        $this->assertLessThan($posPull, $posGuard, 'Fetch gagal harus dicek SEBELUM pull.');
+        $this->assertLessThan($posReset, $posGuard, 'Fetch gagal harus dicek SEBELUM reset --hard origin.');
+        $this->assertStringContainsString('normalizeOriginToHttps', $src, 'Remote SSH harus dialihkan ke HTTPS.');
+    }
+
+    /**
+     * Regresi (server smkn1cgn): composer --no-dev menghapus laravel/sail,
+     * tetapi bootstrap/cache/services.php lama masih menyebut SailServiceProvider
+     * sehingga artisan migrate gagal boot. Cache harus dibersihkan SEBELUM migrate.
+     */
+    public function test_bootstrap_cache_cleared_before_migrate(): void
+    {
+        $src = file_get_contents(app_path('Services/UpdateService.php'));
+
+        $posClear = strpos($src, '$this->clearBootstrapCache($logs)');
+        $posMigrate = strpos($src, "Artisan::call('migrate'");
+
+        $this->assertNotFalse($posClear, 'Pemanggilan clearBootstrapCache() tidak ditemukan.');
+        $this->assertNotFalse($posMigrate);
+        $this->assertLessThan($posMigrate, $posClear, 'Cache bootstrap harus dibersihkan SEBELUM migrate.');
+        $this->assertStringContainsString("'services.php'", $src);
+    }
 }
