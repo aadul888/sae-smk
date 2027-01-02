@@ -50,6 +50,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 syncToggleState();
             });
         }
+
+        // Saat viewport berubah (rotasi, kembali dari aplikasi lain, atau PWA
+        // yang dibuka ulang dalam lebar berbeda), pastikan mode drawer/margin
+        // dan status tombol menu selalu sinkron dengan lebar saat ini.
+        const syncLayoutMode = () => {
+            if (window.innerWidth > 1024) {
+                sidebar.classList.remove("open");
+                if (backdrop) backdrop.classList.remove("open");
+            }
+            updateSidebarToggleTooltip(document.documentElement.classList.contains("sidebar-mini"));
+            syncToggleState();
+        };
+        window.addEventListener("resize", syncLayoutMode);
+        window.addEventListener("orientationchange", syncLayoutMode);
+        window.addEventListener("pageshow", syncLayoutMode);
+
         syncToggleState();
     }
 

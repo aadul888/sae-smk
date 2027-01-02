@@ -6,7 +6,7 @@
    PRECACHE_ASSETS. Tanpa itu perangkat lama tetap menyajikan berkas basi.
    ========================================================================== */
 
-const CACHE_NAME = "sae-pwa-v1.9.16";
+const CACHE_NAME = "sae-pwa-v1.9.17";
 const OFFLINE_URL = "/offline";
 
 // Aset inti yang di-precache saat instalasi service worker

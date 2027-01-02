@@ -181,7 +181,7 @@
         width: 100%;
     }
     .dash-toggle-btn {
-        display: block;
+        display: inline-flex;
     }
     .dash-backdrop.open {
         display: block;
@@ -189,6 +189,12 @@
 }
 
 @media (max-width: 768px) {
+    /* Di ponsel, tombol menu ada di pill nav bawah (mobile-bottom-nav) —
+       hindari tombol ganda di header yang berebut ruang dengan brand. */
+    .dash-header .dash-toggle-btn {
+        display: none !important;
+    }
+
     .dash-header {
         /* Sama seperti desktop: bar aksi transparan dalam alur halaman
            (bukan bar tetap dengan latar), sehingga tidak tampak sebagai

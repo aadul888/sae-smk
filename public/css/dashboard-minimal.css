@@ -19,7 +19,12 @@
     .dash-body {
         padding: 20px 24px 32px;
     }
+}
 
+/* Sidebar penuh + margin konten hanya di desktop. Rentang 769–1024px adalah
+   mode tablet/PWA: sidebar off-canvas (dashboard-mobile-nav.css) sehingga
+   .dash-main TIDAK boleh diberi margin-left. */
+@media (min-width: 1025px) {
     .dash-main {
         margin-left: 248px;
     }
@@ -147,10 +152,6 @@
 /* --------------------------------------------------------------------------
    3. Sidebar: tanpa foto (foto hanya di header), ikon peran + menu padat
    -------------------------------------------------------------------------- */
-.dash-sidebar {
-    width: 248px;
-}
-
 .dash-sidebar-header {
     height: 64px;
     padding: 0 16px;

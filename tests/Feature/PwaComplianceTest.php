@@ -75,6 +75,35 @@ class PwaComplianceTest extends TestCase
     }
 
     /**
+     * Tombol sidebar header wajib tersedia agar mode tablet/PWA (769–1024px)
+     * tidak terjebak tanpa cara membuka sidebar.
+     */
+    public function test_dashboard_header_has_sidebar_toggle_for_tablet_and_pwa(): void
+    {
+        $header = file_get_contents(resource_path('views/partials/dash-header.blade.php'));
+        $this->assertStringContainsString('id="dashToggleBtn"', $header);
+        $this->assertStringContainsString('dash-toggle-btn', $header);
+
+        // Rentang tablet (769–1024) memakai sidebar off-canvas: margin konten
+        // 248px hanya boleh berlaku di desktop (>=1025px).
+        $minimalCss = file_get_contents(public_path('css/dashboard-minimal.css'));
+        $this->assertMatchesRegularExpression(
+            '/@media\s*\(min-width:\s*1025px\)\s*\{[^}]*\.dash-main\s*\{[^}]*margin-left:\s*248px/s',
+            $minimalCss
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/@media\s*\(min-width:\s*769px\)\s*\{(?:(?!@media).)*\.dash-main\s*\{[^}]*margin-left/s',
+            $minimalCss
+        );
+
+        // Tombol drawer tablet tampil, tetapi disembunyikan di ponsel karena
+        // pill nav bawah sudah memiliki tombol Menu.
+        $mobileNavCss = file_get_contents(public_path('css/dashboard-mobile-nav.css'));
+        $this->assertStringContainsString('.dash-toggle-btn', $mobileNavCss);
+        $this->assertStringContainsString('display: none !important;', $mobileNavCss);
+    }
+
+    /**
      * Test that layouts contain the PWA manifest link.
      */
     public function test_home_page_contains_manifest_link(): void
