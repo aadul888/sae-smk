@@ -14,15 +14,26 @@
                         Peminjaman Alat
                     </h2>
                     <p style="margin: 2px 0 0 0; font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">
-                        Peminjaman alat praktik, pengembalian, dan cek kondisi.
+                        @if ($isSelfService)
+                            Ajukan peminjaman alat, bahan, ruang, dan aset sekolah atas nama Anda.
+                        @else
+                            Peminjaman alat/bahan praktik, ruang, aset, pengembalian, dan cek kondisi.
+                        @endif
                     </p>
+                    @if ($isSelfService)
+                        <span class="badge badge-info" style="margin-top: var(--space-3);">
+                            <i class="fas fa-user me-1"></i> Peminjaman Saya
+                        </span>
+                    @endif
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">
-                <a href="{{ route('dashboard.laboran.peminjaman-alat.cetak', request()->query()) }}" class="btn btn-outline"
-                    title="Cetak Kartu Peminjaman Alat (A4)" aria-label="Cetak Kartu Peminjaman Alat">
-                    <i class="fas fa-print"></i>
-                </a>
+                @if ($canPrint)
+                    <a href="{{ route('dashboard.laboran.peminjaman-alat.cetak', request()->query()) }}" class="btn btn-outline"
+                        title="Cetak Kartu Peminjaman Alat (A4)" aria-label="Cetak Kartu Peminjaman Alat">
+                        <i class="fas fa-print"></i>
+                    </a>
+                @endif
                 @if ($canUpdate && $statTerlambat > 0)
                     <button type="button" class="btn btn-outline" id="btnTandaiTerlambat"
                         title="Tandai Semua Peminjaman Terlambat ({{ $statTerlambat }})"
@@ -30,11 +41,13 @@
                         <i class="fas fa-clock-rotate-left" style="color: var(--danger, #ef4444);"></i>
                     </button>
                 @endif
-                @if ($canCreate)
+                @if ($canImport)
                     <button type="button" class="btn btn-outline" id="btnOpenImportPeminjaman"
                         title="Import Peminjaman via Excel" aria-label="Import Peminjaman via Excel">
                         <i class="fas fa-file-excel text-success"></i>
                     </button>
+                @endif
+                @if ($canCreate)
                     <button type="button" class="btn btn-primary" id="btnOpenPeminjaman"
                         title="Ajukan Peminjaman Baru" aria-label="Ajukan Peminjaman Baru">
                         <i class="fas fa-plus"></i>
@@ -76,7 +89,7 @@
         </div>
 
         {{-- 2b. Tab: Peminjaman ↔ Sarana Kegiatan Rapat (satu halaman). --}}
-        @include('dashboard.laboran.partials.peminjaman-tabs')
+        @include('dashboard.laboran.partials.peminjaman-tabs', ['hideRapatTab' => $isSelfService])
 
         {{-- 3. Datatable --}}
         <div class="card datatable-card-wrapper" id="tableDataContainer">
@@ -259,9 +272,13 @@
 
         @include('dashboard.laboran.partials.peminjaman-modal-ajukan')
 
-        @include('dashboard.laboran.partials.peminjaman-modal-kembali')
+        @if ($canUpdate)
+            @include('dashboard.laboran.partials.peminjaman-modal-kembali')
+        @endif
 
-        @include('dashboard.laboran.partials.peminjaman-modal-import')
+        @if ($canImport)
+            @include('dashboard.laboran.partials.peminjaman-modal-import')
+        @endif
     </div>
 
         @push('scripts')

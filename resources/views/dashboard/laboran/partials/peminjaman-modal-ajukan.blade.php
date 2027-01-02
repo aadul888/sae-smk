@@ -3,44 +3,62 @@
             style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999 !important; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
             <div class="card" style="width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; padding: var(--space-10); border-radius: var(--radius-lg);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-9);">
-                    <h3 style="margin: 0; font-size: var(--text-xl); font-weight: var(--font-bold); color: var(--text-color);">Ajukan Peminjaman Alat</h3>
+                    <h3 style="margin: 0; font-size: var(--text-xl); font-weight: var(--font-bold); color: var(--text-color);">Ajukan Peminjaman</h3>
                     <button type="button" data-close="modalPeminjaman" style="background: none; border: none; font-size: var(--text-xl); color: var(--text-muted); cursor: pointer;" title="Tutup">&times;</button>
                 </div>
 
                 <form id="formPeminjaman" method="POST" action="{{ route('dashboard.laboran.peminjaman-alat.store') }}">
                     @csrf
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; margin-bottom: var(--space-7);">
-                        <div>
-                            <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
-                                Tipe Peminjam <span style="color: var(--danger, #ef4444);">*</span>
-                            </label>
-                            <select name="peminjam_tipe" id="pjTipe" class="form-control" required>
-                                @foreach ($tipeList as $k => $v)
-                                    <option value="{{ $k }}">{{ $v }}</option>
-                                @endforeach
-                            </select>
+                    @if (($isSelfService ?? false) && !empty($selfPeminjam))
+                        {{-- Pengajuan mandiri GTK: identitas dikunci sesuai akun yang masuk. --}}
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; margin-bottom: var(--space-7);">
+                            <div>
+                                <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">Tipe Peminjam</label>
+                                <input type="text" class="form-control" value="{{ $tipeList[$selfPeminjam['tipe']] ?? $selfPeminjam['tipe'] }}" readonly>
+                                <input type="hidden" name="peminjam_tipe" id="pjTipe" value="{{ $selfPeminjam['tipe'] }}">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">Nama Peminjam</label>
+                                <input type="text" id="pjNama" class="form-control" value="{{ $selfPeminjam['nama'] }}" readonly>
+                                <input type="hidden" name="peminjam_id" id="pjId" value="{{ $selfPeminjam['id'] }}">
+                            </div>
                         </div>
-                        <div>
-                            <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
-                                Nama Peminjam <span style="color: var(--danger, #ef4444);">*</span>
-                            </label>
+                    @else
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; margin-bottom: var(--space-7);">
+                            <div>
+                                <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                                    Tipe Peminjam <span style="color: var(--danger, #ef4444);">*</span>
+                                </label>
+                                <select name="peminjam_tipe" id="pjTipe" class="form-control" required>
+                                    @foreach ($tipeList as $k => $v)
+                                        <option value="{{ $k }}">{{ $v }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
+                                    Nama Peminjam <span style="color: var(--danger, #ef4444);">*</span>
+                                </label>
 
-                            {{-- Live search: ketik nama / NISN / NIP / NIPD, atau ketik manual untuk peminjam umum --}}
-                            <input type="search" name="peminjam_nama" id="pjNama" class="form-control" required
-                                placeholder="Cari siswa/GTK atau ketik nama..." autocomplete="off"
-                                data-people-search="{{ route('dashboard.people.search') }}" data-people-kind="siswa"
-                                data-people-target="#pjId" data-people-type-target="#pjTipe"
-                                data-people-unit-target="#pjKelas" data-people-clear-unit-on-input="true">
-                            <input type="hidden" name="peminjam_id" id="pjId">
+                                {{-- Live search: ketik nama / NISN / NIP / NIPD, atau ketik manual untuk peminjam umum --}}
+                                <input type="search" name="peminjam_nama" id="pjNama" class="form-control" required
+                                    placeholder="Cari siswa/GTK atau ketik nama..." autocomplete="off"
+                                    data-people-search="{{ route('dashboard.people.search') }}" data-people-kind="siswa"
+                                    data-people-target="#pjId" data-people-type-target="#pjTipe"
+                                    data-people-unit-target="#pjKelas" data-people-clear-unit-on-input="true">
+                                <input type="hidden" name="peminjam_id" id="pjId">
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; margin-bottom: var(--space-7);">
-                        <div>
-                            <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">Kelas / Unit Kerja</label>
-                            <input type="text" name="peminjam_kelas" id="pjKelas" class="form-control" placeholder="Contoh: XI TKJ 1 / Guru Kejuruan">
-                        </div>
+                    <div style="display: grid; grid-template-columns: {{ ($isSelfService ?? false) ? '1fr' : '1fr 1fr' }}; gap: var(--space-6); align-items: start; margin-bottom: var(--space-7);">
+                        @unless ($isSelfService ?? false)
+                            <div>
+                                <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">Kelas / Unit Kerja</label>
+                                <input type="text" name="peminjam_kelas" id="pjKelas" class="form-control" placeholder="Contoh: XI TKJ 1 / Guru Kejuruan">
+                            </div>
+                        @endunless
                         <div>
                             <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">Lokasi Pengambilan</label>
                             <div class="people-autocomplete">
@@ -73,19 +91,19 @@
                         </div>
                     </div>
 
-                    {{-- Pilih Alat Terpadu (Laboratorium & Sarpras) --}}
+                    {{-- Pilih Alat/Bahan/Ruang Terpadu (Laboratorium & Sarpras) --}}
                     <div class="form-group" style="margin-bottom: var(--space-7);">
                         <label style="display: block; font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-3); color: var(--text-color);">
-                            Pilih Alat yang Dipinjam <span style="color: var(--danger, #ef4444);">*</span>
+                            Pilih Alat / Bahan / Ruang yang Dipinjam <span style="color: var(--danger, #ef4444);">*</span>
                         </label>
                         <p style="font-size: var(--text-xs); color: var(--text-muted); margin: 0 0 var(--space-4);">
-                            <i class="fas fa-magnifying-glass me-1"></i> Cari alat/ruang, klik hasilnya untuk menambahkan, lalu isi jumlah yang dipinjam.
+                            <i class="fas fa-magnifying-glass me-1"></i> Cari alat/bahan/aset/ruang, klik hasilnya untuk menambahkan, lalu isi jumlah yang dipinjam.
                         </p>
 
                         {{-- Kolom pencarian dengan daftar hasil (dropdown) --}}
                         <div class="people-autocomplete" style="margin-bottom: var(--space-5);">
                             <input type="search" id="pjAlatCari" class="form-control" autocomplete="off"
-                                placeholder="Cari alat / aset / ruang — nama, kode, atau merk...">
+                                placeholder="Cari alat / bahan / aset / ruang — nama, kode, atau merk...">
                             <div id="pjAlatHasil" class="people-autocomplete-results" role="listbox"></div>
                         </div>
 

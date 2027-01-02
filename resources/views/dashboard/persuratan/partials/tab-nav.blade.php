@@ -12,8 +12,17 @@
     $isSuratKeluar = request()->routeIs('dashboard.persuratan.keluar*') && request('tab') !== 'ekspedisi' && request('tab') !== 'template' && request('tab') !== 'autocrat';
     $isEkspedisi = request()->routeIs('dashboard.persuratan.keluar*') && request('tab') === 'ekspedisi';
     $isPengaturan = request()->routeIs('dashboard.persuratan.pengaturan*');
+    $isPengajuan = request()->routeIs('dashboard.persuratan.pengajuan*');
 
     $daftarTab = [
+        [
+            'izin'    => [],
+            'label'   => 'Pengajuan Surat',
+            'ringkas' => 'Pengajuan Surat',
+            'url'     => route('dashboard.persuratan.pengajuan.index'),
+            'icon'    => 'fas fa-file-circle-plus',
+            'aktif'   => $isPengajuan,
+        ],
         [
             'izin'    => ['menu_persuratan'],
             'label'   => 'Dashboard',
@@ -65,6 +74,7 @@
     ];
 
     $daftarTab = array_values(array_filter($daftarTab, function ($item) use ($bolehAkses) {
+        if (empty($item['izin'])) return true;
         foreach ($item['izin'] as $izin) {
             if ($bolehAkses($izin)) return true;
         }

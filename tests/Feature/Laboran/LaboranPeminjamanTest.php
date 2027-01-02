@@ -432,4 +432,273 @@ class LaboranPeminjamanTest extends LaboranTestCase
         $this->assertNull($item->aset_id);
         $this->assertSame($ruang->nama_ruang, $item->nama_item);
     }
+
+    // =========================================================================
+    // Peminjaman mandiri Guru/Tendik (GTK)
+    // =========================================================================
+
+    private function gtkSession(
+        string $role = 'guru',
+        string $uid = 'guru-mandiri-uji',
+        string $ptkId = 'ptk-guru-mandiri-uji',
+        string $nama = 'Guru Mandiri Uji'
+    ): array {
+        return ['user' => [
+            'id'           => $uid,
+            'pengguna_id'  => $uid,
+            'username'     => $role . '-mandiri',
+            'name'         => $nama,
+            'nama'         => $nama,
+            'role'         => $role,
+            'peran_id_str' => $role === 'guru' ? 'Guru' : 'Tenaga Kependidikan',
+            'ptk_id'       => $ptkId,
+        ]];
+    }
+
+    public function test_gtk_pengajuan_mandiri_menampilkan_katalog_dan_form_terkunci(): void
+    {
+        $this->seedItems();
+
+        $bahanId = DB::table('laboran_bahan_alat')->insertGetId([
+            'ruang_lab_nama' => 'Lab Kimia',
+            'kode_item'      => 'TST-BHP-' . uniqid(),
+            'nama_item'      => 'Pupuk Organik Uji',
+            'jenis'          => 'bahan_habis_pakai',
+            'stok_total'     => 10,
+            'stok_tersedia'  => 10,
+            'satuan'         => 'kg',
+            'kondisi'        => 'baik',
+            'jurusan_id'     => self::JUR_TKJ,
+            'created_at'     => now(),
+            'updated_at'     => now(),
+        ]);
+
+        $asetId = DB::table('sarpras_aset')->insertGetId([
+            'kode_aset'           => 'TST-MANDIRI-' . uniqid(),
+            'nama_barang'         => 'Proyektor Mandiri Uji',
+            'kategori'            => 'alat',
+            'kondisi'             => 'baik',
+            'jumlah'              => 2,
+            'jumlah_baik'         => 2,
+            'satuan'              => 'unit',
+            'status_ketersediaan' => 'tersedia',
+            'jurusan_id'          => self::JUR_TKJ,
+            'created_at'          => now(),
+            'updated_at'          => now(),
+        ]);
+
+        $ruang = DB::table('sarpras_ruang')->orderBy('id')->first();
+        $this->assertNotNull($ruang, 'Butuh minimal satu ruang master untuk uji.');
+
+        $session = $this->gtkSession('guru', 'guru-mandiri-1', 'ptk-guru-mandiri-1', 'Ibu Guru Mandiri');
+        $html = $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.index'))
+            ->assertStatus(200)
+            ->getContent();
+
+        // Identitas peminjam dikunci sesuai sesi.
+        $this->assertStringContainsString('Peminjaman Saya', $html);
+        $this->assertStringContainsString('value="Ibu Guru Mandiri" readonly', $html);
+        $this->assertStringContainsString('name="peminjam_tipe" id="pjTipe" value="guru"', $html);
+        $this->assertStringNotContainsString('data-people-search="' . route('dashboard.people.search') . '"', $html);
+        $this->assertStringContainsString('id="daftarLokasiPeminjaman"', $html);
+
+        // Hanya aksi pengajuan mandiri yang tersedia.
+        $this->assertStringContainsString('id="btnOpenPeminjaman"', $html);
+        $this->assertStringNotContainsString('id="btnOpenImportPeminjaman"', $html);
+        $this->assertStringNotContainsString('title="Cetak Kartu Peminjaman Alat (A4)"', $html);
+        $this->assertStringNotContainsString('Sarana Kegiatan Rapat', $html);
+
+        // Katalog terpadu: alat & bahan lintas jurusan, aset Sarpras, dan ruang.
+        $this->assertStringContainsString('Cangkul Uji', $html);
+        $this->assertStringContainsString('Switch Cisco Uji', $html);
+        $this->assertStringContainsString('Pupuk Organik Uji', $html);
+        $this->assertStringContainsString('Bahan Habis Pakai', $html);
+        $this->assertStringContainsString('Proyektor Mandiri Uji', $html);
+        $this->assertStringContainsString($ruang->nama_ruang, $html);
+        $this->assertStringContainsString('"id":' . $bahanId, $html);
+        $this->assertStringContainsString('"id":' . $asetId, $html);
+    }
+
+    public function test_gtk_pengajuan_mandiri_memaksa_identitas_dan_jurusan(): void
+    {
+        [$alatAtph] = $this->seedItems();
+        $session = $this->gtkSession('guru', 'guru-mandiri-2', 'ptk-guru-mandiri-2', 'Guru Mandiri Dua');
+
+        $this->withSession($session)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.store'), [
+                // Sengaja memalsukan identitas & jurusan.
+                'peminjam_tipe'           => 'siswa',
+                'peminjam_id'             => 'siswa-palsu',
+                'peminjam_nama'           => 'Nama Palsu',
+                'peminjam_kelas'          => 'X Palsu',
+                'jurusan_id'              => self::JUR_TKJ,
+                'keperluan'               => 'Praktik mandiri',
+                'tanggal_pinjam'          => now()->toDateString(),
+                'tanggal_kembali_rencana' => now()->addDays(2)->toDateString(),
+                'item_ids'                => [$alatAtph],
+                'item_jumlah'             => [$alatAtph => 1],
+            ])
+            ->assertStatus(200);
+
+        $pinjam = DB::table('laboran_peminjaman')->latest('id')->first();
+        $this->assertNotNull($pinjam);
+        $this->assertSame('guru', $pinjam->peminjam_tipe);
+        $this->assertSame('ptk-guru-mandiri-2', $pinjam->peminjam_id);
+        $this->assertSame('Guru Mandiri Dua', $pinjam->peminjam_nama);
+        $this->assertNull($pinjam->peminjam_kelas);
+        $this->assertSame('guru-mandiri-2', $pinjam->pengaju_id);
+        $this->assertSame(self::JUR_ATPH, $pinjam->jurusan_id);
+        $this->assertSame('diajukan', $pinjam->status);
+    }
+
+    public function test_gtk_hanya_melihat_dan_membuka_pengajuan_sendiri(): void
+    {
+        $this->seedItems();
+        $session = $this->gtkSession('tendik', 'tendik-mandiri-3', 'ptk-tendik-mandiri-3', 'Tendik Mandiri Tiga');
+
+        $insert = function (array $extra) {
+            return DB::table('laboran_peminjaman')->insertGetId(array_merge([
+                'jurusan_id'              => self::JUR_ATPH,
+                'nomor_pinjam'            => 'PJM/UJI/' . uniqid(),
+                'peminjam_tipe'           => 'guru',
+                'peminjam_nama'           => 'Peminjam',
+                'keperluan'               => 'Uji cakupan',
+                'tanggal_pinjam'          => now()->toDateString(),
+                'tanggal_kembali_rencana' => now()->addDays(2)->toDateString(),
+                'jumlah_item'             => 1,
+                'status'                  => 'diajukan',
+                'created_at'              => now(),
+                'updated_at'              => now(),
+            ], $extra));
+        };
+
+        // Cocok lewat kolom pengaju_id meski peminjam_id berbeda.
+        $milikSendiri = $insert([
+            'pengaju_id'    => 'tendik-mandiri-3',
+            'peminjam_tipe' => 'tendik',
+            'peminjam_id'   => 'ptk-identitas-lama',
+            'peminjam_nama' => 'Nama Lama Sendiri',
+        ]);
+        // Baris lama tanpa pengaju_id: cocok lewat tipe + ptk_id.
+        $warisan = $insert([
+            'peminjam_tipe' => 'tendik',
+            'peminjam_id'   => 'ptk-tendik-mandiri-3',
+            'peminjam_nama' => 'Nama Warisan',
+        ]);
+        // Milik GTK lain.
+        $milikOrangLain = $insert([
+            'pengaju_id'    => 'guru-lain-9',
+            'peminjam_tipe' => 'tendik',
+            'peminjam_id'   => 'ptk-tendik-lain-9',
+            'peminjam_nama' => 'Tendik Orang Lain',
+        ]);
+
+        $nomorSendiri     = DB::table('laboran_peminjaman')->where('id', $milikSendiri)->value('nomor_pinjam');
+        $nomorWarisan     = DB::table('laboran_peminjaman')->where('id', $warisan)->value('nomor_pinjam');
+        $nomorOrangLain   = DB::table('laboran_peminjaman')->where('id', $milikOrangLain)->value('nomor_pinjam');
+
+        $html = $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.index'))
+            ->assertStatus(200)
+            ->getContent();
+
+        $this->assertStringContainsString($nomorSendiri, $html);
+        $this->assertStringContainsString($nomorWarisan, $html);
+        $this->assertStringNotContainsString($nomorOrangLain, $html);
+
+        $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.show', $milikSendiri))
+            ->assertStatus(200);
+        $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.show', $warisan))
+            ->assertStatus(200);
+        $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.show', $milikOrangLain))
+            ->assertStatus(404);
+    }
+
+    public function test_staf_laboran_tetap_melihat_dan_memproses_pengajuan_gtk(): void
+    {
+        [$alatAtph] = $this->seedItems();
+        $guru = $this->gtkSession('guru', 'guru-mandiri-4', 'ptk-guru-mandiri-4', 'Guru Mandiri Empat');
+
+        $this->withSession($guru)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.store'), [
+                'keperluan'               => 'Praktik untuk diproses staf',
+                'tanggal_pinjam'          => now()->toDateString(),
+                'tanggal_kembali_rencana' => now()->addDays(2)->toDateString(),
+                'item_ids'                => [$alatAtph],
+                'item_jumlah'             => [$alatAtph => 1],
+            ])
+            ->assertStatus(200);
+
+        $pinjam = DB::table('laboran_peminjaman')->latest('id')->first();
+        $laboran = $this->laboranSession(self::JUR_ATPH);
+
+        $html = $this->withSession($laboran)
+            ->get(route('dashboard.laboran.peminjaman-alat.index'))
+            ->assertStatus(200)
+            ->getContent();
+        $this->assertStringContainsString($pinjam->nomor_pinjam, $html);
+
+        $this->withSession($laboran)
+            ->putJson(route('dashboard.laboran.peminjaman-alat.status', $pinjam->id), ['status' => 'disetujui'])
+            ->assertStatus(200);
+        $this->withSession($laboran)
+            ->putJson(route('dashboard.laboran.peminjaman-alat.status', $pinjam->id), ['status' => 'dipinjam'])
+            ->assertStatus(200);
+        $this->assertSame('dipinjam', DB::table('laboran_peminjaman')->where('id', $pinjam->id)->value('status'));
+    }
+
+    public function test_gtk_tidak_dapat_menjalankan_aksi_staf(): void
+    {
+        [$alatAtph] = $this->seedItems();
+        $session = $this->gtkSession('guru', 'guru-mandiri-5', 'ptk-guru-mandiri-5', 'Guru Mandiri Lima');
+
+        $this->withSession($session)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.store'), [
+                'keperluan'               => 'Praktik aksi staf',
+                'tanggal_pinjam'          => now()->toDateString(),
+                'tanggal_kembali_rencana' => now()->addDays(2)->toDateString(),
+                'item_ids'                => [$alatAtph],
+                'item_jumlah'             => [$alatAtph => 1],
+            ])
+            ->assertStatus(200);
+
+        $id = (int) DB::table('laboran_peminjaman')->latest('id')->value('id');
+
+        $this->withSession($session)
+            ->putJson(route('dashboard.laboran.peminjaman-alat.status', $id), ['status' => 'disetujui'])
+            ->assertStatus(403);
+        $this->withSession($session)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.kembalikan', $id), ['kondisi_kembali' => 'baik'])
+            ->assertStatus(403);
+        $this->withSession($session)
+            ->deleteJson(route('dashboard.laboran.peminjaman-alat.destroy', $id))
+            ->assertStatus(403);
+        $this->withSession($session)
+            ->getJson(route('dashboard.laboran.peminjaman-alat.template'))
+            ->assertStatus(403);
+        $this->withSession($session)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.import'), [])
+            ->assertStatus(403);
+    }
+
+    public function test_peran_di_luar_gtk_dan_staf_ditolak(): void
+    {
+        $session = ['user' => [
+            'id'          => 'siswa-mandiri-6',
+            'pengguna_id' => 'siswa-mandiri-6',
+            'nama'        => 'Siswa Uji',
+            'role'        => 'peserta_didik',
+        ]];
+
+        $this->withSession($session)
+            ->get(route('dashboard.laboran.peminjaman-alat.index'))
+            ->assertStatus(403);
+        $this->withSession($session)
+            ->postJson(route('dashboard.laboran.peminjaman-alat.store'), [])
+            ->assertStatus(403);
+    }
 }

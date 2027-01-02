@@ -228,12 +228,14 @@ return function () {
         // 7. Peminjaman Alat Khusus Jurusan / Laboran
         //    Terbuka juga untuk Teknisi & pengelola Sarpras (sidebar Pelaksanaan).
         Route::prefix('peminjaman-alat')->name('peminjaman-alat.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'index'])->name('index')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,read');
+            // index/store/show dapat diakses staf berwenang ATAU guru/tendik
+            // untuk pengajuan mandiri (hak akses & cakupan data dicek controller).
+            Route::get('/', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'index'])->name('index');
             Route::get('/template', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'templateExcel'])->name('template')->middleware('permission:menu_laboran|menu_laboran_peminjaman|menu_teknisi|menu_sarpras,read');
             Route::post('/import', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'importExcel'])->name('import')->middleware('permission:menu_laboran|menu_laboran_peminjaman|menu_teknisi|menu_sarpras,create');
-            Route::post('/', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'store'])->name('store')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,create');
+            Route::post('/', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'store'])->name('store');
             Route::get('/cetak', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'cetak'])->name('cetak')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,read');
-            Route::get('/{id}', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'show'])->name('show')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,read');
+            Route::get('/{id}', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'show'])->name('show');
             Route::put('/{id}/status', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'updateStatus'])->name('status')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,update');
             Route::post('/{id}/kembalikan', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'kembalikan'])->name('kembalikan')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,update');
             Route::delete('/{id}', [\App\Http\Controllers\Laboran\LaboranPeminjamanController::class, 'destroy'])->name('destroy')->middleware('permission:menu_laboran|menu_teknisi|menu_sarpras,delete');

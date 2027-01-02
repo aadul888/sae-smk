@@ -33,11 +33,23 @@
                     <span class="dash-nav-count">{{ $n }}</span>
                 @endif
             </a>
+            <a href="{{ route('dashboard.persuratan.pengajuan.index') }}"
+                class="dash-nav-link {{ request()->routeIs('dashboard.persuratan.pengajuan*') ? 'active' : '' }}">
+                <span class="nav-icon"><i class="fas fa-fw fa-file-circle-plus"></i></span>
+                <span class="nav-label">Pengajuan Surat</span>
+            </a>
             <a href="{{ route('dashboard.aduan-bullying.index') }}"
                 class="dash-nav-link {{ request()->routeIs('dashboard.aduan-bullying*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
                 <span class="nav-label">Aduan Bullying</span>
             </a>
+            @unless ($can('menu_laboran') || $can('menu_sarpras') || $can('menu_teknisi'))
+                <a href="{{ route('dashboard.laboran.peminjaman-alat.index') }}"
+                    class="dash-nav-link {{ request()->routeIs('dashboard.laboran.peminjaman-alat*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-fw fa-hand-holding"></i></span>
+                    <span class="nav-label">Peminjaman Alat &amp; Ruang</span>
+                </a>
+            @endunless
         @endif
         @if ($hasAkademik)
             <div class="dash-nav-group {{ $isAkademikActive ? 'open active-group' : '' }}">

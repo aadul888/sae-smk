@@ -8,6 +8,7 @@
 --}}
 @php
     $pjTab = request()->routeIs('dashboard.teknisi.sarana-rapat*') ? 'rapat' : 'peminjaman';
+    $hideRapatTab = $hideRapatTab ?? false;
 @endphp
 <div class="periode-nav-wrapper">
     <div class="periode-nav-desktop">
@@ -15,9 +16,11 @@
             class="periode-nav-tab {{ $pjTab === 'peminjaman' ? 'active' : '' }}">
             <i class="fas fa-hand-holding"></i> Peminjaman
         </a>
-        <a href="{{ route('dashboard.teknisi.sarana-rapat.index') }}"
-            class="periode-nav-tab {{ $pjTab === 'rapat' ? 'active' : '' }}">
-            <i class="fas fa-people-roof"></i> Sarana Kegiatan Rapat
-        </a>
+        @unless ($hideRapatTab)
+            <a href="{{ route('dashboard.teknisi.sarana-rapat.index') }}"
+                class="periode-nav-tab {{ $pjTab === 'rapat' ? 'active' : '' }}">
+                <i class="fas fa-people-roof"></i> Sarana Kegiatan Rapat
+            </a>
+        @endunless
     </div>
 </div>

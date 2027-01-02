@@ -8,10 +8,22 @@
                 <span class="dash-nav-count">{{ $n }}</span>
             @endif
         </a>
+        <a href="{{ route('dashboard.persuratan.pengajuan.index') }}"
+            class="dash-nav-link {{ request()->routeIs('dashboard.persuratan.pengajuan*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="fas fa-fw fa-file-circle-plus"></i></span>
+            <span class="nav-label">Pengajuan Surat</span>
+        </a>
         <a href="{{ route('dashboard.aduan-bullying.index') }}"
             class="dash-nav-link {{ request()->routeIs('dashboard.aduan-bullying*') ? 'active' : '' }}">
             <span class="nav-icon"><i class="fas fa-fw fa-bullhorn"></i></span>
             <span class="nav-label">Aduan Bullying</span>
+        </a>
+    @endif
+    @if ($role === 'tendik' && !($can('menu_laboran') || $can('menu_sarpras') || $can('menu_teknisi')))
+        <a href="{{ route('dashboard.laboran.peminjaman-alat.index') }}"
+            class="dash-nav-link {{ request()->routeIs('dashboard.laboran.peminjaman-alat*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="fas fa-fw fa-hand-holding"></i></span>
+            <span class="nav-label">Peminjaman Alat &amp; Ruang</span>
         </a>
     @endif
     @php
@@ -165,6 +177,11 @@
                         @endif
                     </a>
                 @endif
+                <a href="{{ route('dashboard.persuratan.pengajuan.index') }}"
+                    class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.pengajuan*') ? 'active' : '' }}">
+                    <span class="nav-icon sub-icon"><i class="fas fa-fw fa-file-circle-plus"></i></span>
+                    <span class="nav-label">Pengajuan Surat</span>
+                </a>
                 @if ($can('menu_pengaturan_persuratan') || $can('menu_persuratan'))
                     <a href="{{ route('dashboard.persuratan.pengaturan.index') }}"
                         class="dash-nav-sublink {{ request()->routeIs('dashboard.persuratan.pengaturan*') ? 'active' : '' }}">

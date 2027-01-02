@@ -105,6 +105,12 @@ class GuruDashboardStatsService
             'status_presensi'       => 'Hadir Tepat Waktu',
             'hari_efektif_bulan_ini' => $hebBulanIni,
             'hari_efektif_berjalan' => $hebBulanBerjalan,
+            'no_surat_masuk_terakhir' => Table::exists('persuratan')
+                ? (DB::table('persuratan')->where('jenis_surat', 'masuk')->orderByDesc('id')->value('nomor_surat') ?: '-')
+                : '-',
+            'no_surat_keluar_terakhir' => Table::exists('persuratan')
+                ? (DB::table('persuratan')->where('jenis_surat', 'keluar')->orderByDesc('id')->value('nomor_surat') ?: '-')
+                : '-',
         ];
 
         $hariIni = match (now()->dayOfWeekIso) {

@@ -348,7 +348,13 @@ Route::prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/persuratan/dokumen/{id}/view', [\App\Http\Controllers\SuratMasukController::class, 'viewDokumen'])->name('persuratan.dokumen.view')->whereNumber('id');
     Route::get('/persuratan/dokumen/{id}/download', [\App\Http\Controllers\SuratMasukController::class, 'downloadDokumen'])->name('persuratan.dokumen.download')->whereNumber('id');
 
-    // 5. Legacy / Unified Persuratan Endpoints
+    // 5. Pengajuan Pembuatan Surat Guru/Tendik (akses & persetujuan dicek controller)
+    Route::get('/persuratan/pengajuan', [\App\Http\Controllers\PersuratanPengajuanController::class, 'index'])->name('persuratan.pengajuan.index');
+    Route::post('/persuratan/pengajuan', [\App\Http\Controllers\PersuratanPengajuanController::class, 'store'])->name('persuratan.pengajuan.store');
+    Route::post('/persuratan/pengajuan/{id}/setujui', [\App\Http\Controllers\PersuratanPengajuanController::class, 'setujui'])->name('persuratan.pengajuan.setujui')->whereNumber('id');
+    Route::post('/persuratan/pengajuan/{id}/tolak', [\App\Http\Controllers\PersuratanPengajuanController::class, 'tolak'])->name('persuratan.pengajuan.tolak')->whereNumber('id');
+
+    // 6. Legacy / Unified Persuratan Endpoints
     Route::post('/persuratan', [\App\Http\Controllers\PersuratanController::class, 'store'])->name('persuratan.store')->middleware('permission:menu_persuratan,create');
     Route::get('/persuratan/{id}', [\App\Http\Controllers\PersuratanController::class, 'show'])->name('persuratan.show')->middleware('permission:menu_persuratan,read')->whereNumber('id');
     Route::put('/persuratan/{id}', [\App\Http\Controllers\PersuratanController::class, 'update'])->name('persuratan.update')->middleware('permission:menu_persuratan,update')->whereNumber('id');

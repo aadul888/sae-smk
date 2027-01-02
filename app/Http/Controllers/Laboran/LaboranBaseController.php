@@ -137,7 +137,7 @@ abstract class LaboranBaseController extends Controller
      *         adalah pengguna aktif. Bila pengguna tidak menjadi penanggung jawab
      *         ruang manapun, filter dilewati (tetap memakai cakupan jurusan).
      */
-    protected function itemOptions(array $context, ?string $jenis = null, bool $hanyaPenanggungJawab = false)
+    protected function itemOptions(array $context, string|array|null $jenis = null, bool $hanyaPenanggungJawab = false)
     {
         $q = DB::table('laboran_bahan_alat as lba')
             ->leftJoin('jurusan_meta as jm', 'lba.jurusan_id', '=', 'jm.jurusan_id')
@@ -149,7 +149,9 @@ abstract class LaboranBaseController extends Controller
 
         LaboranScope::apply($q, 'lba.jurusan_id', $context);
 
-        if ($jenis) {
+        if (is_array($jenis)) {
+            $q->whereIn('lba.jenis', $jenis);
+        } elseif ($jenis) {
             $q->where('lba.jenis', $jenis);
         }
 

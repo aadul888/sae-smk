@@ -173,6 +173,46 @@
 
 
 
+    {{-- Nomor Surat Masuk & Keluar Terakhir + Akses Pengajuan Surat --}}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px;">
+        <div class="card" style="padding: 14px 18px; border-radius: var(--radius-lg, 12px); display: flex; align-items: center; gap: 12px;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-lg, 12px); background: rgba(59,130,246,0.15); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div style="min-width: 0;">
+                <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                    No. Surat Masuk Terakhir
+                </div>
+                <div style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--primary-hover, #2563eb); font-family: monospace; overflow-wrap: anywhere;">
+                    {{ $stats['no_surat_masuk_terakhir'] ?? '-' }}
+                </div>
+            </div>
+        </div>
+        <div class="card" style="padding: 14px 18px; border-radius: var(--radius-lg, 12px); display: flex; align-items: center; gap: 12px;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-lg, 12px); background: rgba(16,185,129,0.15); color: var(--success, #10b981); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <div style="min-width: 0;">
+                <div style="font-size: var(--text-xs, 0.75rem); color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                    No. Surat Keluar Terakhir
+                </div>
+                <div style="font-size: var(--text-md, 1rem); font-weight: 800; color: var(--success, #10b981); font-family: monospace; overflow-wrap: anywhere;">
+                    {{ $stats['no_surat_keluar_terakhir'] ?? '-' }}
+                </div>
+            </div>
+        </div>
+        <a href="{{ route('dashboard.persuratan.pengajuan.index') }}" class="card"
+            style="padding: 14px 18px; border-radius: var(--radius-lg, 12px); display: flex; align-items: center; gap: 12px; text-decoration: none;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-lg, 12px); background: rgba(99,102,241,0.15); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: var(--text-xl, 1.25rem); flex-shrink: 0;">
+                <i class="fas fa-file-circle-plus"></i>
+            </div>
+            <div style="min-width: 0;">
+                <div style="font-size: var(--text-md, 1rem); font-weight: 700; color: var(--text-color);">Pengajuan Pembuatan Surat</div>
+                <div style="font-size: var(--text-sm, 0.8125rem); color: var(--text-muted);">Ajukan permintaan surat ke administrasi persuratan</div>
+            </div>
+        </a>
+    </div>
+
     @php
         $isLiburHariIni = ($statusHariIni['is_libur'] ?? false) || ($statusHariIni['libur_gtk'] ?? false);
     @endphp

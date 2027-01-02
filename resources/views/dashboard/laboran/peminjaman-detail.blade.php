@@ -17,6 +17,11 @@
                         {{ $peminjaman->peminjam_nama }} &bull;
                         {{ $tipeList[$peminjaman->peminjam_tipe] ?? $peminjaman->peminjam_tipe }}
                     </p>
+                    @if (!empty($isSelfService))
+                        <span class="badge badge-info" style="margin-top: var(--space-3);">
+                            <i class="fas fa-user me-1"></i> Peminjaman Saya
+                        </span>
+                    @endif
                 </div>
             </div>
             <div class="dash-banner-actions dash-banner-access">

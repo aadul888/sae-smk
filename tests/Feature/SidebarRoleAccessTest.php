@@ -66,6 +66,7 @@ class SidebarRoleAccessTest extends TestCase
         $this->assertStringNotContainsString('Data Kebutuhan MBG', $html);
         $this->assertStringNotContainsString('e-Izin Siswa', $html);
         $this->assertStringNotContainsString('Layanan Digital', $html);
+        $this->assertStringContainsString('Peminjaman Alat &amp; Ruang', $html);
     }
 
     public function test_regular_tendik_sidebar_does_not_show_unauthorized_menus(): void
@@ -85,6 +86,7 @@ class SidebarRoleAccessTest extends TestCase
         $this->assertStringNotContainsString('Data Kebutuhan MBG', $html);
         $this->assertStringNotContainsString('e-Izin Siswa', $html);
         $this->assertStringNotContainsString('Layanan Digital', $html);
+        $this->assertStringContainsString('Peminjaman Alat &amp; Ruang', $html);
     }
 
     public function test_peserta_didik_sidebar_does_not_show_mbg_or_layanan_digital(): void

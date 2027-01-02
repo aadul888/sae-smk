@@ -54,6 +54,11 @@
                                 <span class="nav-label">Buku Ekspedisi</span>
                             </a>
                         @endif
+                        <a href="{{ route('dashboard.persuratan.pengajuan.index') }}"
+                            class="dash-nav-nested-link {{ request()->routeIs('dashboard.persuratan.pengajuan*') ? 'active' : '' }}">
+                            <span class="nav-icon nested-icon"><i class="fas fa-fw fa-file-circle-plus"></i></span>
+                            <span class="nav-label">Pengajuan Surat</span>
+                        </a>
                         @if ($can('menu_pengaturan_persuratan') || $can('menu_persuratan'))
                             <a href="{{ route('dashboard.persuratan.pengaturan.index') }}"
                                 class="dash-nav-nested-link {{ request()->routeIs('dashboard.persuratan.pengaturan*') ? 'active' : '' }}">

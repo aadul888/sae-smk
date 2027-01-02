@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Laboran;
 
+use App\Http\Controllers\Laboran\Concerns\PeminjamanKatalog;
+use App\Http\Controllers\Laboran\Concerns\PeminjamanMandiri;
 use App\Services\LaboranPeminjamanImportService;
 use App\Support\LaboranScope;
 use Carbon\Carbon;
@@ -17,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 class LaboranPeminjamanController extends LaboranBaseController
 {
+    use PeminjamanKatalog;
+    use PeminjamanMandiri;
+
     public const STATUS = [
         'diajukan'     => 'Diajukan',
         'disetujui'    => 'Disetujui',
@@ -51,18 +56,34 @@ class LaboranPeminjamanController extends LaboranBaseController
             || $this->can($aksi, 'menu_teknisi')
             || $this->can($aksi, 'menu_sarpras');
 
+        $punyaAksesStaf = $any('read') || $any('create') || $any('update') || $any('delete');
+        $gtk = in_array($this->sessionRole(), ['guru', 'tendik'], true);
+        $selfService = !$punyaAksesStaf && $gtk;
+
         return [
-            'canCreate' => $any('create'),
-            'canRead'   => $any('read'),
-            'canUpdate' => $any('update'),
-            'canDelete' => $any('delete'),
+            'canCreate'     => $any('create') || $selfService,
+            'canRead'       => $any('read') || $selfService,
+            'canUpdate'     => $any('update'),
+            'canDelete'     => $any('delete'),
+            'canImport'     => $any('create'),
+            'canPrint'      => $any('read'),
+            'isSelfService' => $selfService,
         ];
     }
+
 
     public function index(Request $request)
     {
         [$res, $context] = $this->boot($request);
         if ($res) return $res;
+
+        $abilities = $this->abilities();
+        if (!$abilities['canRead']) {
+            abort(403, 'Anda tidak memiliki akses ke halaman peminjaman.');
+        }
+        $selfService = $abilities['isSelfService'];
+        $katalogContext = $this->katalogContext($context, $selfService);
+        $me = $this->penggunaSaatIni();
 
         $search        = trim((string) $request->query('q', ''));
         $statusFilter  = trim((string) $request->query('status', ''));
@@ -73,7 +94,7 @@ class LaboranPeminjamanController extends LaboranBaseController
             ->leftJoin('jurusan_meta as jm', 'p.jurusan_id', '=', 'jm.jurusan_id')
             ->select('p.*', 'jm.nama_jurusan', 'jm.singkatan');
 
-        LaboranScope::apply($query, 'p.jurusan_id', $context);
+        $this->scopePeminjaman($query, $context, $selfService, 'p');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -93,7 +114,7 @@ class LaboranPeminjamanController extends LaboranBaseController
         }
 
         $statBase = DB::table('laboran_peminjaman');
-        LaboranScope::apply($statBase, 'jurusan_id', $context);
+        $this->scopePeminjaman($statBase, $context, $selfService);
 
         $statTotal     = (clone $statBase)->count();
         $statDiajukan  = (clone $statBase)->where('status', 'diajukan')->count();
@@ -122,16 +143,23 @@ class LaboranPeminjamanController extends LaboranBaseController
                 'statTotal', 'statDiajukan', 'statDipinjam', 'statTerlambat'),
             $this->abilities(),
             [
-                'context'        => $context,
-                'scopeBadge'     => LaboranScope::badge($context),
-                'itemOptions'    => $this->itemOptions($context, 'alat'),
-                'sumberPeminjaman' => $this->sumberPeminjamanOptions($context),
+                'context'        => $katalogContext,
+                'scopeBadge'     => $selfService
+                    ? ['label' => 'Peminjaman Saya', 'tone' => 'info', 'icon' => 'fa-user']
+                    : LaboranScope::badge($context),
+                'itemOptions'    => $this->itemOptions($katalogContext, ['alat', 'bahan_habis_pakai']),
+                'sumberPeminjaman' => $this->sumberPeminjamanOptions($katalogContext),
                 'ruangOptions'   => $this->ruangOptions(),
                 'lokasiOptions'  => $this->lokasiOptions(),
                 'statusList'     => self::STATUS,
                 'tipeList'       => self::PEMINJAM_TIPE,
                 'kondisiList'    => self::KONDISI,
                 'jurusanOptions' => LaboranScope::jurusanOptions($context),
+                'selfPeminjam'   => $selfService ? [
+                    'tipe' => $me['role'],
+                    'id'   => $me['ptkId'] !== '' ? $me['ptkId'] : $me['uid'],
+                    'nama' => $me['nama'],
+                ] : null,
             ]
         ));
     }
@@ -256,10 +284,19 @@ class LaboranPeminjamanController extends LaboranBaseController
         [$res, $context] = $this->boot($request);
         if ($res) return $res;
 
-        $peminjaman = $this->findScoped('laboran_peminjaman', $id, $context);
+        $abilities = $this->abilities();
+        if (!$abilities['canRead']) {
+            abort(403, 'Anda tidak memiliki akses ke halaman peminjaman.');
+        }
+        $selfService = $abilities['isSelfService'];
+
+        $peminjaman = $selfService
+            ? $this->findSelfScoped('laboran_peminjaman', $id)
+            : $this->findScoped('laboran_peminjaman', $id, $context);
         if (!$peminjaman) {
             abort(404, 'Data peminjaman tidak ditemukan atau di luar cakupan jurusan Anda.');
         }
+        $katalogContext = $this->katalogContext($context, $selfService);
 
         $items = DB::table('laboran_peminjaman_item')
             ->where('peminjaman_id', $id)
@@ -272,14 +309,16 @@ class LaboranPeminjamanController extends LaboranBaseController
 
         return view('dashboard.laboran.peminjaman-detail', array_merge(
             compact('peminjaman', 'items', 'jurusan'),
-            $this->abilities(),
+            $abilities,
             [
-                'context'     => $context,
-                'scopeBadge'  => LaboranScope::badge($context),
+                'context'     => $katalogContext,
+                'scopeBadge'  => $selfService
+                    ? ['label' => 'Peminjaman Saya', 'tone' => 'info', 'icon' => 'fa-user']
+                    : LaboranScope::badge($context),
                 'statusList'  => self::STATUS,
                 'tipeList'    => self::PEMINJAM_TIPE,
                 'kondisiList' => self::KONDISI,
-                'itemOptions' => $this->itemOptions($context, 'alat'),
+                'itemOptions' => $this->itemOptions($katalogContext, ['alat', 'bahan_habis_pakai']),
                 'ruangOptions' => $this->ruangOptions(),
             ]
         ));
@@ -290,8 +329,15 @@ class LaboranPeminjamanController extends LaboranBaseController
         [$res, $context] = $this->boot($request);
         if ($res) return $res;
 
+        $abilities = $this->abilities();
+        if (!$abilities['canCreate']) {
+            abort(403, 'Anda tidak memiliki akses untuk mengajukan peminjaman.');
+        }
+        $selfService = $abilities['isSelfService'];
+        $katalogContext = $this->katalogContext($context, $selfService);
+
         $data = $request->validate([
-            'peminjam_tipe'           => 'required|in:siswa,guru,tendik,umum',
+            'peminjam_tipe'           => ($selfService ? 'nullable' : 'required') . '|in:siswa,guru,tendik,umum',
             'peminjam_id'             => 'nullable|string|max:50',
             'peminjam_nama'           => 'nullable|string|max:150',
             'peminjam_kelas'          => 'nullable|string|max:100',
@@ -319,12 +365,23 @@ class LaboranPeminjamanController extends LaboranBaseController
             'aset_jumlah.*.min'     => 'Jumlah aset minimal 1.',
         ]);
 
-        // Otomatisasi data peminjam berdasarkan ID terpilih
-        $peminjamNama = trim((string) ($data['peminjam_nama'] ?? ''));
-        $peminjamKelas = trim((string) ($data['peminjam_kelas'] ?? ''));
-        $peminjamId = trim((string) ($data['peminjam_id'] ?? ''));
+        // Otomatisasi data peminjam berdasarkan ID terpilih.
+        // Pengajuan mandiri GTK: identitas selalu diambil dari sesi, bukan input
+        // (mencegah peminjaman atas nama orang lain / manipulasi tipe).
+        $me = $this->penggunaSaatIni();
+        if ($selfService) {
+            $peminjamTipe  = $me['role'];
+            $peminjamId    = $me['ptkId'] !== '' ? $me['ptkId'] : $me['uid'];
+            $peminjamNama  = $me['nama'];
+            $peminjamKelas = '';
+        } else {
+            $peminjamTipe  = $data['peminjam_tipe'];
+            $peminjamNama  = trim((string) ($data['peminjam_nama'] ?? ''));
+            $peminjamKelas = trim((string) ($data['peminjam_kelas'] ?? ''));
+            $peminjamId    = trim((string) ($data['peminjam_id'] ?? ''));
+        }
 
-        if ($data['peminjam_tipe'] === 'siswa' && $peminjamId !== '') {
+        if ($peminjamTipe === 'siswa' && $peminjamId !== '') {
             $siswa = DB::table('peserta_didik as pd')
                 ->leftJoin('rombongan_belajar as rb', 'pd.rombongan_belajar_id', '=', 'rb.rombongan_belajar_id')
                 ->where('pd.peserta_didik_id', $peminjamId)
@@ -333,7 +390,7 @@ class LaboranPeminjamanController extends LaboranBaseController
                 $peminjamNama = $siswa->nama;
                 $peminjamKelas = $siswa->rombel_nama ?: $peminjamKelas;
             }
-        } elseif (in_array($data['peminjam_tipe'], ['guru', 'tendik'], true) && $peminjamId !== '') {
+        } elseif (in_array($peminjamTipe, ['guru', 'tendik'], true) && $peminjamId !== '') {
             $gtk = DB::table('gtk')->where('ptk_id', $peminjamId)->first(['nama', 'nip', 'jenis_ptk_id_str']);
             if ($gtk) {
                 $peminjamNama = $gtk->nama;
@@ -359,7 +416,7 @@ class LaboranPeminjamanController extends LaboranBaseController
             $labItems = DB::table('laboran_bahan_alat')->whereIn('id', $labItemIds)->get();
             $jumlahMap = $data['item_jumlah'] ?? [];
             foreach ($labItems as $item) {
-                if (!LaboranScope::allows($item->jurusan_id ?? null, $context)) {
+                if (!LaboranScope::allows($item->jurusan_id ?? null, $katalogContext)) {
                     return $this->respond($request, false, 'Alat "' . $item->nama_item . '" berada di luar cakupan jurusan Anda.', 422);
                 }
 
@@ -378,7 +435,7 @@ class LaboranPeminjamanController extends LaboranBaseController
             $asetJumlahMap = $data['aset_jumlah'] ?? [];
             $dipinjamMap = $this->unitDipinjamAset($asetItems->pluck('id')->all());
             foreach ($asetItems as $aset) {
-                if (!$this->asetDalamCakupan($aset->jurusan_id ?? null, $context)) {
+                if (!$this->asetDalamCakupan($aset->jurusan_id ?? null, $katalogContext)) {
                     return $this->respond($request, false, 'Aset "' . $aset->nama_barang . '" berada di luar cakupan jurusan Anda.', 422);
                 }
 
@@ -411,11 +468,15 @@ class LaboranPeminjamanController extends LaboranBaseController
             $ruangTerpilih = DB::table('sarpras_ruang')->whereIn('id', $ruangIds)->get();
         }
 
-        $id = DB::table('laboran_peminjaman')->insertGetId([
-            'jurusan_id'              => LaboranScope::jurusanForWrite($data['jurusan_id'] ?? null, $context),
+        $jurusanHeader = $selfService
+            ? $this->jurusanDariPilihan($labItems, $asetItems)
+            : LaboranScope::jurusanForWrite($data['jurusan_id'] ?? null, $context);
+
+        $header = [
+            'jurusan_id'              => $jurusanHeader,
             'ruang_lab_nama'          => $data['ruang_lab_nama'] ?? null,
             'nomor_pinjam'            => $this->generateNomor('laboran_peminjaman', 'nomor_pinjam', 'PJM'),
-            'peminjam_tipe'           => $data['peminjam_tipe'],
+            'peminjam_tipe'           => $peminjamTipe,
             'peminjam_id'             => $peminjamId !== '' ? $peminjamId : null,
             'peminjam_nama'           => $peminjamNama,
             'peminjam_kelas'          => $peminjamKelas !== '' ? $peminjamKelas : null,
@@ -428,7 +489,18 @@ class LaboranPeminjamanController extends LaboranBaseController
             'catatan'                 => $data['catatan'] ?? null,
             'created_at'              => now(),
             'updated_at'              => now(),
-        ]);
+        ];
+
+        if ($this->adaKolomPengaju()) {
+            $pengajuId = $selfService
+                ? $me['uid']
+                : (string) ($context['user_id'] ?? $me['uid']);
+            if ($pengajuId !== '') {
+                $header['pengaju_id'] = $pengajuId;
+            }
+        }
+
+        $id = DB::table('laboran_peminjaman')->insertGetId($header);
 
         $jumlahMap = $data['item_jumlah'] ?? [];
         foreach ($labItems as $item) {
@@ -695,235 +767,6 @@ class LaboranPeminjamanController extends LaboranBaseController
         return $this->respond($request, true, 'Data peminjaman berhasil dihapus.');
     }
 
-    /**
-     * Jumlah unit aset yang sedang dipinjam pada peminjaman aktif.
-     *
-     * @param  array<int,int|string>  $asetIds
-     * @return array<int,float>  aset_id => total unit dipinjam
-     */
-    protected function unitDipinjamAset(array $asetIds): array
-    {
-        if (empty($asetIds)) {
-            return [];
-        }
-
-        return DB::table('laboran_peminjaman_item as lpi')
-            ->join('laboran_peminjaman as lp', 'lpi.peminjaman_id', '=', 'lp.id')
-            ->whereIn('lpi.aset_id', $asetIds)
-            ->whereIn('lp.status', $this->statusMenahanUnit())
-            ->groupBy('lpi.aset_id')
-            ->selectRaw('lpi.aset_id, SUM(lpi.jumlah) as total')
-            ->pluck('total', 'lpi.aset_id')
-            ->map(fn ($v) => (float) $v)
-            ->all();
-    }
-
-    /**
-     * Status peminjaman yang unitnya masih dianggap terpakai (belum kembali).
-     *
-     * @return array<int,string>
-     */
-    protected function statusMenahanUnit(): array
-    {
-        return ['disetujui', 'dipinjam', 'terlambat'];
-    }
-
-    /**
-     * Hitung unit aset yang masih dapat dipinjam.
-     *
-     * Aset Sarpras memuat banyak unit (kolom `jumlah`), sehingga peminjaman
-     * sebagian unit TIDAK boleh mengunci seluruh aset. Unit tersedia =
-     * jumlah - rusak ringan - rusak berat - unit yang sedang dipinjam.
-     * Nilai `jumlah` yang tidak diisi (null/0) dianggap tidak diketahui dan
-     * hanya mengandalkan `status_ketersediaan`.
-     */
-    protected function unitTersediaAset(object $aset, array $dipinjamMap): float
-    {
-        $jumlah = (float) ($aset->jumlah ?? 0);
-        if ($jumlah <= 0) {
-            return 0;
-        }
-
-        $rusak = (float) ($aset->jumlah_rusak_ringan ?? 0) + (float) ($aset->jumlah_rusak_berat ?? 0);
-        $dipakai = (float) ($dipinjamMap[$aset->id] ?? 0);
-
-        return max(0, $jumlah - $rusak - $dipakai);
-    }
-
-    /**
-     * Daftar aset Sarpras dalam cakupan jurusan (untuk pilihan alat pinjam).
-     *
-     * Aset Sarpras dipakai sebagai sumber alat yang dapat dipinjam selain
-     * inventaris laboratorium. Seluruh aset dalam cakupan ditampilkan, beserta
-     * jumlah unit yang masih tersedia agar peminjaman sebagian tetap terbuka.
-     */
-    protected function asetOptions(array $context)
-    {
-        $q = DB::table('sarpras_aset as sa')
-            ->leftJoin('sarpras_ruang as sr', 'sa.ruang_id', '=', 'sr.id')
-            ->select(
-                'sa.id',
-                'sa.kode_aset',
-                'sa.nama_barang',
-                'sa.kategori',
-                'sa.merk_tipe',
-                'sa.kondisi',
-                'sa.jumlah',
-                'sa.jumlah_rusak_ringan',
-                'sa.jumlah_rusak_berat',
-                'sa.satuan',
-                'sa.status_ketersediaan',
-                'sa.jurusan_id',
-                'sr.nama_ruang as ruang_nama'
-            )
-            ->orderBy('sa.nama_barang');
-
-        // Aset milik jurusan lain disembunyikan; aset tanpa jurusan (umum sekolah)
-        // tetap tampil karena dapat dipinjam lintas jurusan.
-        if (!$context['unrestricted']) {
-            $ids = $context['jurusan_ids'];
-            $q->where(function ($w) use ($ids) {
-                $w->whereNull('sa.jurusan_id')->orWhere('sa.jurusan_id', '');
-                if (!empty($ids)) {
-                    $w->orWhereIn('sa.jurusan_id', $ids);
-                }
-            });
-        }
-
-        $rows = $q->get();
-        $dipinjamMap = $this->unitDipinjamAset($rows->pluck('id')->all());
-
-        foreach ($rows as $row) {
-            $row->unit_dipinjam = (float) ($dipinjamMap[$row->id] ?? 0);
-            $row->unit_tersedia = $this->unitTersediaAset($row, $dipinjamMap);
-        }
-
-        return $rows;
-    }
-
-    /**
-     * Katalog tunggal sumber peminjaman (alat lab + aset Sarpras + ruang).
-     * Dikirim sekali sebagai JSON ke modal: pengguna mencari, menambahkan alat,
-     * lalu mengisi kuantitas — daftar panjang tidak lagi dirender di HTML.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    protected function sumberPeminjamanOptions(array $context): array
-    {
-        $out = [];
-
-        foreach ($this->itemOptions($context, 'alat') as $io) {
-            $stok = (int) $io->stok_tersedia;
-            $out[] = [
-                'tipe'    => 'lab',
-                'id'      => (int) $io->id,
-                'nama'    => $io->nama_item,
-                'kode'    => $io->kode_item,
-                'merk'    => $io->merk,
-                'stok'    => $stok,
-                'satuan'  => $io->satuan ?: 'unit',
-                'lokasi'  => $io->ruang_lab_nama,
-                'group'   => 'Inventaris Lab — ' . ($io->nama_jurusan ?: ($io->jurusan_id ?: 'Tanpa Jurusan')),
-                'label'   => 'Alat Lab',
-                'cari'    => strtolower(trim(($io->nama_item ?? '') . ' ' . ($io->kode_item ?? '') . ' ' . ($io->merk ?? '') . ' ' . ($io->nama_jurusan ?? '') . ' ' . ($io->singkatan ?? ''))),
-            ];
-        }
-
-        foreach ($this->asetOptions($context) as $ao) {
-            $tersedia = (int) floor((float) ($ao->unit_tersedia ?? 0));
-            $tidakBisa = in_array($ao->status_ketersediaan ?? 'tersedia', ['dipinjam', 'hilang'], true) || $tersedia <= 0;
-            $out[] = [
-                'tipe'    => 'aset',
-                'id'      => (int) $ao->id,
-                'nama'    => $ao->nama_barang,
-                'kode'    => $ao->kode_aset,
-                'merk'    => $ao->merk_tipe,
-                'stok'    => $tidakBisa ? 0 : $tersedia,
-                'satuan'  => $ao->satuan ?: 'unit',
-                'lokasi'  => $ao->ruang_nama,
-                'group'   => 'Aset Sarpras',
-                'label'   => 'Aset Sarpras',
-                'cari'    => strtolower(trim(($ao->nama_barang ?? '') . ' ' . ($ao->kode_aset ?? '') . ' ' . ($ao->merk_tipe ?? '') . ' ' . ($ao->kategori ?? '') . ' ' . ($ao->ruang_nama ?? ''))),
-            ];
-        }
-
-        foreach ($this->ruangOptions() as $ro) {
-            $out[] = [
-                'tipe'    => 'ruang',
-                'id'      => (int) $ro->id,
-                'nama'    => $ro->nama_ruang,
-                'kode'    => $ro->kode_ruang,
-                'merk'    => null,
-                'stok'    => 1,
-                'satuan'  => null,
-                'lokasi'  => $ro->gedung,
-                'group'   => 'Ruang & Bangunan',
-                'label'   => 'Ruang',
-                'cari'    => strtolower(trim(($ro->nama_ruang ?? '') . ' ' . ($ro->kode_ruang ?? '') . ' ' . ($ro->gedung ?? ''))),
-            ];
-        }
-
-        return $out;
-    }
-
-    /**
-     * Daftar ruang/bangunan master Sarpras untuk pilihan peminjaman terpadu.
-     */
-    protected function ruangOptions()
-    {
-        if (!\App\Support\Table::exists('sarpras_ruang')) {
-            return collect();
-        }
-
-        return DB::table('sarpras_ruang')
-            ->select('id', 'kode_ruang', 'nama_ruang', 'gedung', 'kondisi')
-            ->orderBy('nama_ruang')
-            ->get();
-    }
-
-    /**
-     * Apakah aset berada dalam cakupan jurusan pengguna?
-     * Aset tanpa jurusan dianggap milik umum sekolah sehingga boleh dipinjam.
-     */
-    protected function asetDalamCakupan(?string $asetJurusanId, array $context): bool
-    {
-        if ($context['unrestricted']) {
-            return true;
-        }
-
-        if ($asetJurusanId === null || trim($asetJurusanId) === '') {
-            return true;
-        }
-
-        return in_array($asetJurusanId, $context['jurusan_ids'], true);
-    }
-
-    /**
-     * Sinkronkan `status_ketersediaan` aset setelah unit dipinjam/dikembalikan.
-     *
-     * Status hanya menjadi `dipinjam` bila seluruh unit habis terpakai, agar
-     * peminjaman sebagian tidak mengunci aset untuk peminjam lain. Status
-     * `hilang` tidak ditimpa.
-     */
-    protected function syncStatusAset(int $asetId): void
-    {
-        $aset = DB::table('sarpras_aset')->where('id', $asetId)->first();
-        if (!$aset) {
-            return;
-        }
-
-        if (($aset->status_ketersediaan ?? '') === 'hilang') {
-            return;
-        }
-
-        $dipinjamMap = $this->unitDipinjamAset([$asetId]);
-        $tersedia = $this->unitTersediaAset($aset, $dipinjamMap);
-
-        DB::table('sarpras_aset')->where('id', $asetId)->update([
-            'status_ketersediaan' => $tersedia > 0 ? 'tersedia' : 'dipinjam',
-            'updated_at'          => now(),
-        ]);
-    }
 
     /**
      * Tandai peminjaman yang melewati tenggat sebagai terlambat.
